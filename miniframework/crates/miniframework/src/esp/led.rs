@@ -56,7 +56,11 @@ fn code(state: State) -> u8 {
 
 /// Drives the light from health until a write fails. `show(None)` is dark;
 /// `show(Some(rgb))` is lit (a plain LED ignores the colour).
-fn run(mut light: Light, color: [u8; 3], mut show: impl FnMut(Option<[u8; 3]>) -> Result<(), sys::EspError>) {
+fn run(
+    mut light: Light,
+    color: [u8; 3],
+    mut show: impl FnMut(Option<[u8; 3]>) -> Result<(), sys::EspError>,
+) {
     STARTED.store(true, Relaxed);
     let mut errors = 0u32;
     let mut error_until = 0u64;
@@ -119,7 +123,12 @@ fn pixel(pin: AnyOutputPin<'static>, light: Light, color: [u8; 3]) -> Result<(),
         )
     };
     let (zero, one) = (symbol(300, 900)?, symbol(800, 400)?);
-    let latch = Symbol::new_half_split(config.resolution, PinState::Low, PinState::Low, Duration::from_micros(300))?;
+    let latch = Symbol::new_half_split(
+        config.resolution,
+        PinState::Low,
+        PinState::Low,
+        Duration::from_micros(300),
+    )?;
     let mut queue = channel.queue([CopyEncoder::new()?]);
     let transmit = TransmitConfig {
         queue_non_blocking: true,
@@ -135,7 +144,9 @@ fn pixel(pin: AnyOutputPin<'static>, light: Light, color: [u8; 3]) -> Result<(),
         }
         // The queue keeps its copy of the frame until RMT is done with it.
         queue.push(&symbols, &transmit)?;
-        queue.channel().wait_all_done(Some(Duration::from_millis(20)))
+        queue
+            .channel()
+            .wait_all_done(Some(Duration::from_millis(20)))
     });
     // Stop the peripheral before the queue's buffers go; if that fails, keep
     // them (a few bytes) rather than free memory RMT may still read.
@@ -158,13 +169,21 @@ pub fn start(led: Led, psram_stack: bool) {
         led.phrase
     );
     // Never writes flash, so its stack may live in PSRAM (RMT needs a little more).
-    let stack = if matches!(led.output, LedOutput::Ws2812 { .. }) { 6 * 1024 } else { 4096 };
+    let stack = if matches!(led.output, LedOutput::Ws2812 { .. }) {
+        6 * 1024
+    } else {
+        4096
+    };
     let spawned = spawn_worker(c"mf-led", stack, psram_stack, move || match led.output {
         LedOutput::Gpio {
             mut driver,
             active_high,
         } => run(light, [0, 0, 0], |lit| {
-            driver.set_level(if lit.is_some() == active_high { Level::High } else { Level::Low })
+            driver.set_level(if lit.is_some() == active_high {
+                Level::High
+            } else {
+                Level::Low
+            })
         }),
         LedOutput::Ws2812 { pin, color } => {
             if let Err(e) = pixel(pin, light, color) {

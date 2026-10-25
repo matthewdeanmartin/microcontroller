@@ -28,6 +28,8 @@ pub mod oauth;
 pub mod ops;
 #[cfg(feature = "ops")]
 pub mod ops_actions;
+#[cfg(feature = "ota")]
+pub mod ota;
 #[cfg(feature = "ops")]
 pub mod planned_restart;
 #[cfg(feature = "queue")]

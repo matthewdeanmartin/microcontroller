@@ -2,6 +2,7 @@ SHELL := bash
 .DEFAULT_GOAL := help
 
 APP := apps/housemetrics
+TRACKER := apps/issue_tracker
 CARGO ?= cargo
 
 # Which physical board (apps/housemetrics/boards.py). Each has its own
@@ -18,13 +19,18 @@ ifneq ($(CONFIG_$(BOARD)),)
 export HOUSEMETRICS_CONFIG := $(CONFIG_$(BOARD))
 endif
 
-.PHONY: help test test-rust test-web test-tools fixtures check run web web-dev bundle run-bundle certs firmware flash image-check update probe bench
+.PHONY: help test test-rust test-tracker run-tracker tracker-ota-drill tracker-relayout ota-key tracker-ota tracker-web tracker-web-dev run-tracker-bundle tracker-certs tracker-firmware tracker-first-install tracker-flash test-web test-tools fixtures check run web web-dev bundle run-bundle certs firmware flash image-check update probe bench
 
 help:
 	@printf '%s\n' \
 	  'make test        Rust tests (framework + app) and TypeScript decoder tests' \
 	  'make check       test + clippy + fmt check + Angular build' \
 	  'make run         housemetrics on http://127.0.0.1:8080 (API only)' \
+	  'make run-tracker  the issue tracker on http://127.0.0.1:8090 (TRACKER_ADMIN_PASSWORD, TRACKER_DATA)' \
+	  'make test-tracker issue tracker tests, clippy and fmt' \
+	  'make tracker-web-dev  tracker UI dev server on :4200 (proxies to :8090; TRACKER=https://ops.local for the board)' \
+	  'make run-tracker-bundle  desktop tracker with its built UI on :8090' \
+	  'make tracker-ota      build, sign and send an update to ops.local over Wi-Fi' \
 	  'make web-dev     Angular dev server on http://localhost:4200 (proxies /api to :8080)' \
 	  'make run-bundle  build the Angular app and serve UI + API from :8080' \
 	  '' \
@@ -40,9 +46,97 @@ help:
 
 test: test-rust test-web test-tools
 
-test-rust:
+test-rust: test-tracker
 	cd crates/miniframework && $(CARGO) test
 	cd $(APP) && $(CARGO) test
+
+# The issue tracker (apps/issue_tracker, for ops.local).
+test-tracker:
+	cd $(TRACKER) && $(CARGO) test && $(CARGO) clippy --all-targets -- -D warnings && $(CARGO) fmt --check
+
+run-tracker:
+	cd $(TRACKER) && $(CARGO) run
+
+# ops.local: the tracker on the Waveshare S3 Touch LCD 2 (apps/issue_tracker/DEPLOY.md).
+TRACKER_OUT := C:/tmp/mfw-ops
+TRACKER_MAC := 28:84:85:88:ce:28
+FACTORY_BACKUP := ../factory-backups/esp32s3-touch-lcd-2-288488ce28.bin
+FACTORY_SHA256 := 18ea27787cf75099633258738d60b671a09f5b81684235c05942e3fbcf4cc24a
+
+tracker-certs:
+	bash tools/certs.sh $(TRACKER) ops
+
+# The tracker's Angular app (web/projects/tracker), built into the firmware.
+tracker-web:
+	cd web && npx ng build tracker
+	node tools/bundle-web.mjs web/dist/tracker/browser $(TRACKER)/.embuild/web
+
+# Angular dev server on :4200 against `make run-tracker` (or TRACKER=https://ops.local).
+tracker-web-dev:
+	cd web && npx ng serve tracker --port 4200
+
+# The desktop tracker serving the built UI too, on :8090.
+run-tracker-bundle: tracker-web
+	cd $(TRACKER) && $(CARGO) run --features bundled-web
+
+# One stamp per make run: the firmware reports it, the bundle carries it.
+ifndef TRACKER_BUILD
+TRACKER_BUILD := $(shell git rev-parse --short HEAD)$(shell git diff --quiet || echo +)-$(shell date -u +%Y%m%d%H%M%S)
+endif
+export TRACKER_BUILD
+
+tracker-firmware: tracker-web
+	CHIP=esp32s3 FLASH_SIZE=16MB APP_LIMIT=0x300000 CARGO_TARGET_DIR=$(TRACKER_OUT) \
+	  MINIFRAMEWORK_ENV=$(abspath ../../mastomini/mastomini_rs/.env) \
+	  bash tools/build-firmware.sh $(TRACKER) issue_tracker-esp32
+
+# First install over the factory demo (needs its verified backup).
+tracker-first-install:
+	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn' >&2; exit 2; }
+	CARGO_TARGET_DIR=$(TRACKER_OUT) bash tools/flash-s3.sh $(TRACKER) issue_tracker-esp32 "$(PORT)" \
+	  --confirm-mac $(TRACKER_MAC) --factory-backup $(FACTORY_BACKUP) --factory-sha256 $(FACTORY_SHA256)
+
+# One time, over USB: move ops.local from its first layout (partitions-v1.csv,
+# one app slot) to the OTA layout. Keeps NVS (tokens, Wi-Fi); erases otadata
+# and the storage partition (it moves), so export issues first.
+tracker-relayout:
+	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn' >&2; exit 2; }
+	CARGO_TARGET_DIR=$(TRACKER_OUT) bash tools/flash-s3.sh $(TRACKER) issue_tracker-esp32 "$(PORT)" \
+	  --confirm-mac $(TRACKER_MAC) --previous-layout $(TRACKER)/partitions-v1.csv
+
+# The household's update signing key (once; never replaced, never printed).
+ota-key:
+	cd crates/miniframework && $(CARGO) run -q --features ota --example ota_tool -- keygen ../../.local/ota
+
+OTA_TOOL = cd crates/miniframework && $(CARGO) run -q --features ota --example ota_tool --
+TRACKER_IMAGE = $(TRACKER_OUT)/xtensa-esp32s3-espidf/release/issue_tracker-esp32.bin
+TRACKER_URL ?= https://ops.local
+
+# Build, sign and send an update to ops.local over Wi-Fi (no USB).
+tracker-ota: tracker-firmware
+	$(OTA_TOOL) bundle --seed ../../.local/ota/ota.seed --app issue_tracker \
+	  --board "ISSUE_TRACKER-BOARD:ops:ops.local;" --chip esp32s3 \
+	  --version "0.1.0+$(TRACKER_BUILD)" \
+	  $(TRACKER_IMAGE) ../../.local/ota/issue_tracker.mfw
+	bash tools/ota-push.sh $(TRACKER_URL) .local/ota/issue_tracker.mfw $(TRACKER)/.env TRACKER_ADMIN_PASSWORD $(TRACKER)/certs/household-ca.crt
+
+# OTA drills: an update that must roll back by itself (DRILL=panic: crashes
+# at boot; DRILL=unhealthy: fails its trial minute). Passes when it does.
+tracker-ota-drill:
+	@case "$(DRILL)" in panic|unhealthy) ;; *) echo 'Set DRILL=panic or DRILL=unhealthy' >&2; exit 2 ;; esac
+	TRACKER_DRILL=$(DRILL) "$(MAKE)" tracker-firmware TRACKER_BUILD=$(TRACKER_BUILD)-drill-$(DRILL)
+	$(OTA_TOOL) bundle --seed ../../.local/ota/ota.seed --app issue_tracker \
+	  --board "ISSUE_TRACKER-BOARD:ops:ops.local;" --chip esp32s3 \
+	  --version "0.1.0+$(TRACKER_BUILD)-drill-$(DRILL)" \
+	  $(TRACKER_IMAGE) ../../.local/ota/drill.mfw
+	@bash tools/ota-push.sh $(TRACKER_URL) .local/ota/drill.mfw $(TRACKER)/.env TRACKER_ADMIN_PASSWORD $(TRACKER)/certs/household-ca.crt; \
+	  code=$$?; if [ $$code -eq 3 ]; then echo "Drill passed: $(DRILL) rolled back by itself."; \
+	  else echo "Drill FAILED: expected a rollback (exit 3), got $$code" >&2; exit 1; fi
+
+# Later updates over USB: the same layout only.
+tracker-flash:
+	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn' >&2; exit 2; }
+	CARGO_TARGET_DIR=$(TRACKER_OUT) bash tools/flash-s3.sh $(TRACKER) issue_tracker-esp32 "$(PORT)" --confirm-mac $(TRACKER_MAC)
 
 # The TypeScript decoders are tested against bytes the Rust encoders wrote.
 fixtures:

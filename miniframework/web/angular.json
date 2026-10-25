@@ -70,6 +70,69 @@
           }
         }
       }
+    },
+    "tracker": {
+      "projectType": "application",
+      "root": "projects/tracker",
+      "sourceRoot": "projects/tracker/src",
+      "prefix": "it",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/tracker",
+            "browser": "projects/tracker/src/main.ts",
+            "tsConfig": "projects/tracker/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/tracker/public"
+              }
+            ],
+            "styles": [
+              "projects/tracker/src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "250kB",
+                  "maximumError": "400kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "tracker:build:production"
+            },
+            "development": {
+              "buildTarget": "tracker:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "projects/tracker/proxy.conf.mjs"
+          }
+        }
+      }
     }
   }
 }

@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
 # Usage: bash tools/build-firmware.sh <app-dir> <bin-name> [cargo args...]
 #
-# Builds an ESP32-S2 firmware image for an app (Git Bash, Windows ESP-IDF
+# Builds an ESP32 firmware image for an app (Git Bash, Windows ESP-IDF
 # install at C:\Espressif; elsewhere, source ESP-IDF's and espup's export
 # scripts first). Produces <bin>.bin plus the bootloader and partition table
 # next to the ELF. Never touches a board.
+#
+# The chip and sizes default to housemetrics' ESP32-S2 Mini; another board
+# sets CHIP (esp32s3), FLASH_SIZE (16MB), APP_LIMIT (the app partition's
+# size), NO_WEB=1 (no bundled Angular app) and CARGO_TARGET_DIR.
 set -euo pipefail
 [[ $# -ge 2 ]] || { echo 'Usage: bash tools/build-firmware.sh <app-dir> <bin-name>' >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 app=$(cd "$1" && pwd)
 bin=$2
 shift 2
-target=xtensa-esp32s2-espidf
-export MCU=esp32s2
+chip=${CHIP:-esp32s2}
+target=xtensa-$chip-espidf
+export MCU=$chip
+flash_size=${FLASH_SIZE:-4MB}
+limit=$(( ${APP_LIMIT:-0x3E0000} ))
 
-[[ -f $app/.embuild/web/assets.rs ]] || { echo "No web bundle: run 'make web' first." >&2; exit 1; }
+[[ -n ${NO_WEB:-} || -f $app/.embuild/web/assets.rs ]] || { echo "No web bundle: run 'make web' first." >&2; exit 1; }
 
 # esp-idf-sys generates a CMake project elsewhere; a relative partition
 # table path would resolve there. Point it at this app's file explicitly.
@@ -32,7 +39,10 @@ CARGO_WORKSPACE_DIR=$(native "$app")
 ESP_IDF_SYS_ROOT_CRATE=$(grep -m1 '^name = ' "$app/Cargo.toml" | cut -d'"' -f2)
 
 # A short build fingerprint the board reports in /api/v1/sys.
-export HOUSEMETRICS_BUILD
+export HOUSEMETRICS_BUILD TRACKER_BUILD
+# A caller may stamp the build itself (make tracker-ota: the same string goes
+# into the update bundle, so the board can say which one it runs).
+TRACKER_BUILD=${TRACKER_BUILD:-$(cd "$root" && git rev-parse --short HEAD 2>/dev/null || echo dev)$(cd "$root" && git diff --quiet 2>/dev/null || echo +)}
 HOUSEMETRICS_BUILD=$(cd "$root" && git rev-parse --short HEAD 2>/dev/null || echo dev)$(cd "$root" && git diff --quiet 2>/dev/null || echo +)
 
 idf=/c/Espressif/frameworks/esp-idf-v5.5.3
@@ -64,10 +74,9 @@ cd "$app"
   --bin "$bin" --target "$target" -Z build-std=std,panic_abort "$@"
 
 out="${CARGO_TARGET_DIR:-$app/target}/$target/release"
-"$python" -m esptool --chip esp32s2 elf2image --flash_mode dio --flash_size 4MB \
+"$python" -m esptool --chip "$chip" elf2image --flash_mode dio --flash_size "$flash_size" \
   --output "$out/$bin.bin" "$out/$bin"
 size=$(stat -c %s "$out/$bin.bin")
-limit=$(( 0x3E0000 ))
 (( size <= limit )) || { echo "Firmware is $size bytes; the app partition holds $limit." >&2; exit 1; }
 # The bootloader and partition table esp-idf-sys built for this app.
 build_dir=$(ls -td "$out"/build/esp-idf-sys-*/out/build 2>/dev/null | head -1)

@@ -1,6 +1,23 @@
 # Over-the-air updates
 
-Status: **design**, revised October 4, 2026. Nothing here is implemented.
+Status: **OTA-1 built and the ops.local board prepared, 2026-10-24.** Built:
+the `ota` feature (`src/ota.rs`: bundle format, Ed25519 check before any
+write, streamed SHA-256, size, chip id and board-marker checks, `FileSlot`
+for the desktop, tests), `esp::ota` (sector-by-sector writes into the spare
+slot, a 60 s trial gate with bootloader rollback, `restart_soon`), the
+`ota_tool` example (`keygen`, `bundle`), `tools/ota-push.sh`, and the first
+app, issue_tracker: `GET/POST /api/v1/ota` (admin, streamed) plus an
+upload card on its Admin page. Also built: the one-time re-layout path in
+`tools/flash-s3.sh --previous-layout` and boardsafe (`relayout`: only from
+exactly the previous table). **OTA-2 on ops.local, 2026-10-24:** re-laid
+out over USB once; a real update over Wi-Fi was kept; the crash-at-boot and
+failed-trial drills rolled back by themselves (`make tracker-ota-drill`).
+The power-pull drills are still to do (they need hands on the board).
+
+Deviation: on Xtensa, `ed25519-compact` must build with `opt-level = "z"`
+(an app's `[profile.release.package.ed25519-compact]`). Fully inlined, one
+function exceeds the 256 KiB `l32r` literal range and fails to link. It
+adds ~180 KB to the image.
 Related: [NanaCoin migration](../../../nanacoin/nanacoin_rs/spec/MINIFRAMEWORK_MIGRATION.md).
 
 ## Why

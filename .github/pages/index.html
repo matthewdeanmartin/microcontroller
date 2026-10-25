@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>microcontroller demos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      :root { --bg: #f7f7f5; --card: #fff; --text: #1d1d1b; --muted: #66645e; --line: #e2e0da; color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #20201e; --text: #eceae4; --muted: #a29f96; --line: #383631; } }
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      main { max-width: 760px; margin: 0 auto; padding: 40px 16px; }
+      h1 { margin: 0 0 6px; }
+      p { color: var(--muted); }
+      ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+      a { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; text-decoration: none; }
+      a:hover { border-color: var(--text); }
+      b { font-size: 19px; }
+      span { display: block; color: var(--muted); font-size: 14.5px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Demos</h1>
+      <p>Browser-only demos of projects in <a style="display:inline;padding:0;border:0;background:none;text-decoration:underline" href="https://github.com/matthewdeanmartin/microcontroller">microcontroller</a>.
+        Each runs without its board: the server is faked in the page and the data stays in your browser.</p>
+      <ul>
+        <li><a href="https://matthewdeanmartin.github.io/partylocal/"><b>🎉 party</b><span>Clubs, events and RSVPs for a household (ESP32-S3). Club House, plus the UI prototypes it came from. Now in its own repository, partylocal.</span></a></li>
+        <li><a href="./nanacoin/"><b>🪙 NanaCoin</b><span>A family ledger (ESP32-S3), with an in-memory ledger behind the client.</span></a></li>
+      </ul>
+    </main>
+  </body>
+</html>

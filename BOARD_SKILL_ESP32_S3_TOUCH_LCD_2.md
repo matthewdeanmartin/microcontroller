@@ -46,7 +46,7 @@ device. Tell them apart by MAC (esptool's `flash_id` prints it):
 |---|---|---|
 | `ac:eb:e6:1e:13:40` | C6 LCD 1.47 | Game Matcher |
 | `28:84:85:b1:70:e4` | S3 Touch LCD 1.47 | Waveshare demo |
-| `28:84:85:88:ce:28` | **S3 Touch LCD 2 (this one)** | Waveshare diagnostics |
+| `28:84:85:88:ce:28` | **S3 Touch LCD 2 (this one)** | issue tracker (ops.local) since 2026-10-24; factory backup below |
 | `ac:a7:04:2c:38:b8` | S3 (mastomini-bots) | mastomini-bots |
 
 Probing a board with esptool **resets it**. That's harmless for a board

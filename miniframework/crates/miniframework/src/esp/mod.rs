@@ -61,6 +61,8 @@ use std::time::{Duration, Instant};
 
 mod incidents;
 mod led;
+#[cfg(feature = "ota")]
+pub mod ota;
 mod wifi;
 use wifi::Radio;
 pub use wifi::WifiSetup;
@@ -183,7 +185,11 @@ impl Led {
 
     /// One WS2812 RGB pixel, lit `color` (RGB; keep it dim, e.g. `[0, 0, 24]`).
     /// The pixel can't be detected, so a wrong pin just shows nothing.
-    pub fn ws2812(pin: impl Into<AnyOutputPin<'static>>, color: [u8; 3], phrase: &'static str) -> Self {
+    pub fn ws2812(
+        pin: impl Into<AnyOutputPin<'static>>,
+        color: [u8; 3],
+        phrase: &'static str,
+    ) -> Self {
         Self {
             output: LedOutput::Ws2812 {
                 pin: pin.into(),
@@ -428,6 +434,10 @@ fn start_inner(
                             "Wi-Fi connect failed ({e}); last disconnect reason {}; retrying",
                             STATS.wifi_last_reason.load(Relaxed)
                         );
+                        // Start each attempt from a clean station, as the
+                        // background reconnect does: a half-finished join
+                        // must not wedge every later one.
+                        let _ = wifi.disconnect();
                         std::thread::sleep(Duration::from_secs(2));
                     }
                 }
@@ -949,10 +959,11 @@ fn log_health() {
 /// error in the log every 5 s (the S2's USB console attaches late), and
 /// explain it as plain text on HTTP port 8080 (no TLS, almost no memory)
 /// for anyone who can reach the board. Wi-Fi stays up if it got that far.
-/// Never returns.
+/// Never returns: after [`FAIL_RESTART`] it restarts the board.
 pub fn fail(error: &str) -> ! {
     use std::io::Write as _;
     SIGNALS.fatal();
+    let failed = Instant::now();
     let (app, host) = IDENTITY.get().copied().unwrap_or(("board", "board"));
     let listener = TcpListener::bind(("0.0.0.0", 8080))
         .and_then(|l| l.set_nonblocking(true).map(|_| l))
@@ -988,9 +999,23 @@ pub fn fail(error: &str) -> ! {
                 "HTTP/1.0 500 Startup failed\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n{text}"
             );
         }
+        // A board that failed to start must not need someone to press RST:
+        // after a power cut the cause (a router still booting, a slow
+        // card) is often gone minutes later. The report above stays up
+        // until then, and the next boot's log keeps it (logcap).
+        if failed.elapsed() >= FAIL_RESTART {
+            log::error!(
+                "startup failed {} s ago; restarting to try again",
+                FAIL_RESTART.as_secs()
+            );
+            unsafe { sys::esp_restart() };
+        }
         std::thread::sleep(Duration::from_millis(200));
     }
 }
+
+/// How long [`fail`] shows its report before restarting the board.
+pub const FAIL_RESTART: Duration = Duration::from_secs(5 * 60);
 
 /// Free PSRAM a compression needs: ~230 KiB of compressor tables, the
 /// output, and the helper's 96 KiB stack, with room to spare.
@@ -1769,9 +1794,18 @@ fn log_scan(wifi: &mut esp_idf_svc::wifi::BlockingWifi<esp_idf_svc::wifi::EspWif
             let list: Vec<String> = aps
                 .iter()
                 .take(10)
-                .map(|ap| format!("{} (ch {}, {} dBm, {:?})", ap.ssid, ap.channel, ap.signal_strength, ap.auth_method))
+                .map(|ap| {
+                    format!(
+                        "{} (ch {}, {} dBm, {:?})",
+                        ap.ssid, ap.channel, ap.signal_strength, ap.auth_method
+                    )
+                })
                 .collect();
-            log::warn!("Wi-Fi down; the radio sees {} networks: {}", aps.len(), list.join(", "));
+            log::warn!(
+                "Wi-Fi down; the radio sees {} networks: {}",
+                aps.len(),
+                list.join(", ")
+            );
         }
         Err(e) => log::warn!("Wi-Fi down; scan failed: {e}"),
     }

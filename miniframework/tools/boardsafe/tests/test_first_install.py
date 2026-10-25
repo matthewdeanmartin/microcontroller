@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from boardsafe.first_install import verify
+from boardsafe.first_install import factory_table, verify
 
 
 def table(name='factory', offset=0x10000):
@@ -43,3 +43,33 @@ def test_same_ledger_layout_still_requires_override():
     with pytest.raises(ValueError, match='explicit'):
         verify(table('ledger'), table('ledger'))
     verify(table('ledger'), table('ledger'), True)
+
+
+def backup_with(table_bytes):
+    image = bytearray(b'\xff' * 0x10000)
+    image[0x8000:0x8C00] = table_bytes
+    return bytes(image)
+
+
+def test_first_install_over_the_backed_up_factory_layout():
+    demo = table('app0')
+    backup = backup_with(demo)
+    sha = hashlib.sha256(backup).hexdigest()
+    assert verify(demo, table(), factory=factory_table(backup, sha)) == 'factory'
+    assert verify(table(), table(), factory=factory_table(backup, sha)) == 'same'
+    with pytest.raises(ValueError, match='recorded'):
+        factory_table(backup, '0' * 64)
+    with pytest.raises(ValueError, match='backed-up factory layout'):
+        verify(table('other'), table(), factory=factory_table(backup, sha))
+    with pytest.raises(ValueError, match='Unknown'):
+        verify(demo, table())
+
+
+def test_relayout_needs_exactly_the_previous_table():
+    old, new = table('factory'), table('ota_0')
+    assert verify(old, new, previous=old) == 'relayout'
+    assert verify(new, new, previous=old) == 'same'
+    with pytest.raises(ValueError, match='previous layout'):
+        verify(table('other'), new, previous=old)
+    with pytest.raises(ValueError, match='Unknown'):
+        verify(old, new)

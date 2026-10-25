@@ -73,7 +73,7 @@ change, not with the board's contents.
 
 Move to **keyed records in the `gmstate` NVS partition**, mastomini's style
 (`mastomini/mastomini_rs/src/store/`), which party will use too
-([party/spec/07](../../party/spec/07-storage-limits.md)). Domain state stays
+([party/spec/07](https://github.com/matthewdeanmartin/partylocal/blob/main/spec/07-storage-limits.md)). Domain state stays
 fully in RAM, as it is now. Only persistence and the undo path change.
 
 ### Records

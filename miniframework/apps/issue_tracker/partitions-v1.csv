@@ -1,0 +1,10 @@
+# The FIRST layout (factory slot, no OTA), kept so the relayout can prove the board holds exactly it.
+# issue_tracker on a 16 MB ESP32-S3. NVS holds tokens; the FAT `storage`
+# partition (wear levelled, ~12.9 MB) holds the issue journal and snapshot;
+# 64 KiB keeps a crash's backtrace for the next boot.
+# Name, Type, SubType, Offset, Size
+nvs, data, nvs, 0x9000, 0x6000,
+phy_init, data, phy, 0xf000, 0x1000,
+factory, app, factory, 0x10000, 0x300000,
+storage, data, fat, 0x310000, 0xCE0000,
+coredump, data, coredump, 0xFF0000, 0x10000,

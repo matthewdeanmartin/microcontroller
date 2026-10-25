@@ -1,0 +1,64 @@
+[package]
+name = "issue_tracker"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "A generic household issue tracker (REST API, dedup by fingerprint, append-only journal), built on miniframework"
+license = "MIT"
+publish = false
+default-run = "issue_tracker"
+build = "build.rs"
+
+[[bin]]
+name = "issue_tracker"
+path = "src/bin/desktop.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "issue_tracker-esp32"
+path = "src/bin/esp32.rs"
+required-features = ["esp32"]
+
+[features]
+default = ["desktop"]
+desktop = []
+esp32 = ["miniframework/esp32", "miniframework/coredump", "miniframework/tls", "miniframework/ota", "dep:esp-idf-svc", "dep:embuild", "bundled-web"]
+# Embed the Angular app (run `make tracker-web` first).
+bundled-web = []
+
+[dependencies]
+miniframework = { path = "../../crates/miniframework", default-features = false, features = ["gzip", "ops", "ota"] }
+sha2 = { version = "0.10", default-features = false }
+getrandom = "0.2"
+crc32fast = "1.4"
+log = "0.4"
+
+# The app depends on esp-idf-svc directly (not only through miniframework)
+# so its build script receives ESP-IDF's link arguments.
+[target.'cfg(target_os = "espidf")'.dependencies]
+esp-idf-svc = { version = "=0.52.1", optional = true, features = ["experimental"] }
+
+[build-dependencies]
+embuild = { version = "0.33", optional = true, features = ["espidf"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.esp-idf-sys]
+esp_idf_version = "v5.5.3"
+esp_idf_sdkconfig_defaults = ["sdkconfig.defaults"]
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/mdns", version = "1.8.2" }
+bindings_header = "src/mdns_bindings.h"
+
+# Xtensa l32r literals reach 256 KiB: fully inlined, ed25519-compact makes one
+# function far larger than that and fails to link. Size-first keeps it small.
+[profile.release.package.ed25519-compact]
+opt-level = "z"
