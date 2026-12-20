@@ -1,0 +1,110 @@
+{
+  "account": "Local Test",
+  "controls": [
+    {
+      "kind": "row",
+      "label": "Viewing night",
+      "value": "Astronomy Club   ·   6 going   ·   going",
+      "time": 1798074000,
+      "target": "?page=event&id=1",
+      "method": "GET"
+    },
+    {
+      "kind": "row",
+      "label": "Holiday potluck",
+      "value": "Kitchen Table   ·   12 going   ·   scheduled",
+      "time": 1798153200,
+      "target": "?page=event&id=2",
+      "method": "GET"
+    },
+    {
+      "kind": "row",
+      "label": "Repair café",
+      "value": "Makers Club   ·   4 going   ·   maybe",
+      "time": 1798473600,
+      "target": "?page=event&id=3",
+      "method": "GET"
+    }
+  ],
+  "heading": "Upcoming events",
+  "navigation": [
+    {
+      "kind": "link",
+      "label": "Upcoming",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=upcoming",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "Past events",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=past",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "Clubs",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=clubs",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "My events",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=mine",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "My clubs",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=joined",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "Notices (0)",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=notices",
+      "time": 0,
+      "value": ""
+    },
+    {
+      "kind": "link",
+      "label": "Account",
+      "method": "GET",
+      "name": "",
+      "next": "",
+      "options": [],
+      "target": "?page=account",
+      "time": 0,
+      "value": ""
+    }
+  ],
+  "schema": "shoji.ui/1"
+}

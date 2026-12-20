@@ -88,7 +88,7 @@ fn main() {
 
     // The certificate and the board marker follow the hostname.
     println!("cargo:rerun-if-env-changed=TRACKER_HOSTNAME");
-    let host = std::env::var("TRACKER_HOSTNAME").unwrap_or_else(|_| "ops".into());
+    let host = std::env::var("TRACKER_HOSTNAME").unwrap_or_else(|_| "ops-api".into());
     for ext in ["crt", "key"] {
         let source = root.join(format!("certs/{host}.{ext}"));
         println!("cargo:rerun-if-changed={}", source.display());

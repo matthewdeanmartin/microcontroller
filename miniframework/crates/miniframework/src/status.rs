@@ -28,6 +28,13 @@
 //! means "serving".
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering::Relaxed};
 
+/// Wiring comes from the board profile. An absent LED stays `None` in BoardConfig.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wiring {
+    Gpio { active_high: bool },
+    Ws2812 { rgb: [u8; 3] },
+}
+
 /// Startup steps; a failed startup blinks the step's number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]

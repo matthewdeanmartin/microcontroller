@@ -12,7 +12,11 @@ upload card on its Admin page. Also built: the one-time re-layout path in
 exactly the previous table). **OTA-2 on ops.local, 2026-10-24:** re-laid
 out over USB once; a real update over Wi-Fi was kept; the crash-at-boot and
 failed-trial drills rolled back by themselves (`make tracker-ota-drill`).
-The power-pull drills are still to do (they need hands on the board).
+The power-pull drills are deferred by the owner (2026-10-24), not a gate for
+current hobby deployments. Use rigorous automated checks and the completed
+update/panic/unhealthy drills for now; physical power-loss behavior remains
+unverified. Bots OTA is built but its one-time USB migration is still pending.
+New boards are not available yet; expansion to them waits for delivery.
 
 Deviation: on Xtensa, `ed25519-compact` must build with `opt-level = "z"`
 (an app's `[profile.release.package.ed25519-compact]`). Fully inlined, one

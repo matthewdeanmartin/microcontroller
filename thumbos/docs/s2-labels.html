@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>S2 Mini labels · HouseMetrics and Ops</title>
+<style>
+body{font:16px/1.5 Segoe UI,Arial,sans-serif;color:#102240;margin:10mm;max-width:41em}
+h1{font-size:22px}section{display:flex;gap:5mm;margin:6mm 0}article{color:#000;box-sizing:border-box;display:grid;align-content:center;text-align:center;border:.2mm solid;width:29mm;height:12mm;font:700 9pt/1.25 Arial,sans-serif}
+small{font:700 8pt/1.3 Consolas,monospace;letter-spacing:.3pt}
+button{background:#102240;color:white;border:0;padding:9px 16px;cursor:pointer}
+@media print{body{margin:0}h1,p,button{display:none}}
+</style>
+<h1>ESP32-S2 Mini labels</h1>
+<p>After three slow blinks and a pause, look for four short flashes on HouseMetrics or three long flashes on Ops. These are the first letters of their healthy Morse signals.</p>
+<section>
+<article>HouseMetrics<small>F0-1C-9C · · · ·</small></article>
+<article>Ops Web<small>F0-7B-68 ━ ━ ━</small></article>
+</section>
+<p>Print at 100% for 29 × 12 mm labels. The last three bytes of the MAC identify each board even if its address changes.</p>
+<button onclick="window.print()">Print labels</button>
+</html>

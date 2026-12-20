@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-volume="@VOLUME@" data-edit="@WRITE@">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chonkster · File Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#087d7b;color:#111;font:15px/1.4 "Segoe UI",sans-serif}
+main,dialog{background:#c6c6c6;padding:4px;border:2px outset white;box-shadow:3px 3px #003836}
+main{width:min(940px,96%);margin:5vh auto}header{display:flex;align-items:center;gap:10px;padding:6px 10px;color:white;background:#000080;font-weight:bold}
+header svg{width:24px}header small{margin-left:auto;font-weight:normal}
+nav,footer,.bar{display:flex;align-items:center;gap:6px;padding:7px;flex-wrap:wrap}
+input,button,select{color:inherit;font:inherit;min-height:34px;max-width:100%;padding:4px 10px;border-radius:0}
+button,select{background:#c6c6c6;border:2px outset white;cursor:pointer}
+button:active,button[aria-current=true]{border-style:inset;background:#dedede}button:disabled{cursor:auto;color:#686868}
+input,.sunken{border:2px inset white;background:white}input{flex:1;min-width:100px}
+#path{background:#fff;padding:6px 10px;overflow-wrap:anywhere;font:15px/1.4 Consolas,monospace}
+#policy{margin-left:auto}#rows{height:clamp(230px,49vh,650px);overflow:auto}
+.item{display:grid;align-items:center;grid-template-columns:27px 1fr 110px 130px;gap:6px;padding:7px;width:100%;text-align:left;border:none;background:#fff}
+.item span{overflow-wrap:anywhere}.item small{text-align:right}.item:hover{background:#e7f1ff}
+.item[aria-current=true]{background:#000080;color:white}.icon{display:block;width:15px;height:19px;margin:auto;background:white;border:1px solid #222;box-shadow:1px 1px #888}
+.folder{width:21px;height:15px;background:#ffdf63;position:relative}.folder:before{content:"";position:absolute;top:-4px;left:-1px;width:10px;height:3px;border:1px solid black;background:#e3b83c}
+#message{padding:5px 8px;flex:1;min-width:130px;border:2px inset #eee;overflow-wrap:anywhere}#message.error{color:#830000}
+#usage{font-size:13px}footer{padding:5px}progress{max-width:120px}dialog{max-width:min(94vw,660px);width:100%;padding:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}
+@media(max-width:620px){main{width:100%;margin:0;min-height:100dvh}.item{grid-template-columns:22px 1fr 75px;min-height:43px}.date,header small{display:none}nav,.bar{gap:4px;padding:5px}button{min-height:39px;padding:4px 7px}#rows{height:42dvh}#policy{margin-left:0}#usage{width:100%}#find{min-width:100%}}
+</style>
+<main>
+<header><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="#d59b26" stroke="black" d="M1 18V2h9l3 3h9v13z"/><path fill="#ffdf63" stroke="black" d="M1 18 4 7h19l-3 11z"/></svg>File Manager<small>thumbOS &nbsp; • &nbsp; Chonkster</small></header>
+<nav><strong id="drive"></strong><button id="root">Files</button><button id="trash">Trash</button><button id="up">Up</button><span id="policy"></span></nav>
+<div class="sunken" id="path"></div>
+<div class="bar"><input id="find" type="search" placeholder="Filter this folder" aria-label="Filter this folder"><button id="go">Find</button><button id="refresh">Refresh</button><span id="usage"></span></div>
+<div class="bar" id="actions"></div>
+<div id="rows" class="sunken" aria-label="Directory"></div>
+<footer><div id="message" role="status"></div><progress hidden id="meter" max="100"></progress><button id="cancel" hidden>Cancel</button><button id="prev">Prev</button><button id="next">Next</button></footer>
+</main>
+<input type="file" id="pick" hidden>
+<dialog id="preview"><header>Text preview</header><pre id="text"></pre><form method="dialog"><button>Close</button></form></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),{volume,edit}=document.documentElement.dataset;
+const base='/api/v1/'+volume,write=edit==='true',letter=volume==='sd'?'D:':'S:';
+let parts=[],bin=false,selected=null,page=0,total=0,busy=false,filter='',listing=[];
+$('drive').textContent=volume==='sd'?'SD card (D:)':'Flash (S:)';
+$('policy').textContent=write?'File editor':'Read only';
+function bytes(n){let unit=0;while(n>=1024&&unit<3){n/=1024;unit++}return n.toFixed(unit?1:0)+' '+['B','KiB','MiB','GiB'][unit]}
+function tell(msg,error=false){$('message').textContent=msg;$('message').className=error?'error':''}
+function endpoint(op,name){return base+'/'+op+'?path='+encodeURIComponent([...parts,name].join('/'))}
+async function api(url,method='GET'){
+ const res=await fetch(url,{method,headers:{'X-ThumbOS':'1'},cache:'no-store'});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||'Request failed');
+ return data
+}
+async function run(task){
+ if(busy)return;busy=true;tell('Working…');
+ document.querySelector('main').inert=true;
+ try{await task()}catch(e){tell(e.message,true)}finally{busy=false;document.querySelector('main').inert=false}
+}
+function actions(){
+ const bar=$('actions');bar.replaceChildren();
+ function add(label,enabled,fn){
+  const b=document.createElement('button');b.textContent=label;b.disabled=!enabled;b.onclick=fn;bar.append(b);
+ }
+ const file=selected&&!selected.folder;
+ if(!bin){
+  add('Open',selected&&(selected.folder||selected.bytes<=65536),()=>openItem(selected));
+  add('Download',file,()=>{const a=document.createElement('a');a.href=endpoint('files',selected.name);a.download=selected.name;a.click()});
+  if(write){
+   add('Upload',true,()=>$('pick').click());
+   add('New folder',true,()=>change('folders'));
+   add('Rename',selected,()=>change('rename'));
+   add('To Trash',selected,()=>change('trash'));
+  }
+ }else if(write)add('Restore to root',selected,()=>change('restore'));
+ else bar.textContent='Restore requires an editor account.';
+}
+function openItem(row){
+ if(bin)return;
+ if(row.folder)return navigate([...parts,row.name],false);
+ if(row.bytes>65536)return tell('Download this file to open it.');
+ run(async()=>{
+  const r=await fetch(endpoint('files',row.name));if(!r.ok)throw Error('Could not open file');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await r.arrayBuffer());
+  if(text.includes('\0'))throw Error('Binary file. Use Download.');
+  $('text').textContent=text;$('preview').showModal();tell(row.name)
+ })
+}
+function render(){
+ selected=null;actions();$('rows').replaceChildren();
+ $('path').textContent=letter+' / '+(bin?'Trash':parts.join(' / '));
+ $('root').setAttribute('aria-current',!bin);$('trash').setAttribute('aria-current',bin);
+ $('up').disabled=!parts.length;$('prev').disabled=!page;$('next').disabled=(page+1)*64>=total;
+ for(const row of listing){
+  const b=document.createElement('button');b.className='item';
+  const icon=document.createElement('i');icon.className='icon'+(row.folder?' folder':'');
+  const name=document.createElement('span');name.textContent=row.name;
+  const size=document.createElement('small');size.textContent=row.folder?'Folder':bytes(row.bytes);
+  const date=document.createElement('small');date.className='date';date.textContent=new Date(row.modified*1000).toLocaleDateString();
+  b.append(icon,name,size,date);
+  b.onclick=()=>{if(selected===row)return openItem(row);selected=row;document.querySelector('.item[aria-current=true]')?.removeAttribute('aria-current');b.setAttribute('aria-current','true');actions();tell(row.name)};
+  $('rows').append(b)
+ }
+ if(!listing.length)$('rows').textContent=filter?'No matches':'Empty folder';
+ $('rows').scrollTop=0;tell(total+' items · Page '+(page+1));
+}
+async function load(to=parts,trash=bin,p=page,q=filter){
+ const data=await api(base+'/'+(trash?'trash':'folders')+'?'+new URLSearchParams({path:to.join('/'),page:p,q}));
+ parts=to;bin=trash;page=data.page;total=data.total;listing=data.entries;filter=q;$('find').value=q;render()
+}
+function navigate(to,trash){run(()=>load(to,trash,0,''))}
+function change(action){
+ const old=selected?.name;
+ let url;
+ if(action==='folders'||action==='rename'){
+  const n=prompt(action==='rename'?'Rename to':'New folder',action==='rename'?old:'');
+  if(!n)return;
+  if(/[\\/]/.test(n))return tell('Enter a single name.',true);
+  url=action==='folders'?endpoint(action,n):endpoint(action,old)+'&name='+encodeURIComponent(n)
+ }else{
+  if(action==='trash'&&!confirm('Move '+old+' to Trash?'))return;
+  url=endpoint(action,old)
+ }
+ run(async()=>{const r=await api(url,'POST');await load(parts,bin,0);tell(r.status)})
+}
+$('pick').onchange=()=>{
+ const file=$('pick').files[0];$('pick').value='';if(!file||busy)return;
+ if(file.size>2147483647)return tell('File exceeds the 2 GiB limit.',true);
+ const xhr=new XMLHttpRequest();busy=true;
+ const finish=()=>{busy=false;$('meter').hidden=$('cancel').hidden=true;for(const el of document.querySelectorAll('nav,.bar,#rows,#prev,#next'))el.inert=false};
+ xhr.open('PUT',endpoint('files',file.name));xhr.setRequestHeader('X-ThumbOS','1');
+ xhr.upload.onprogress=e=>{$('meter').value=100*e.loaded/Math.max(1,file.size);tell('Uploading '+bytes(e.loaded))};
+ xhr.onload=()=>{finish();if(xhr.status===201)run(()=>load(parts,bin,0));else{let msg='Upload failed';try{msg=JSON.parse(xhr.responseText).error||msg}catch{}tell(msg,true)}};
+ xhr.onabort=()=>{finish();tell('Upload stopped. Refresh to check the result.')};xhr.onerror=()=>{finish();tell('Upload connection lost.',true)};
+ $('cancel').onclick=()=>xhr.abort();$('meter').value=0;$('meter').hidden=$('cancel').hidden=false;
+ for(const el of document.querySelectorAll('nav,.bar,#rows,#prev,#next'))el.inert=true;
+ xhr.send(file)
+};
+$('prev').onclick=()=>run(()=>load(parts,bin,page-1));$('next').onclick=()=>run(()=>load(parts,bin,page+1));
+$('up').onclick=()=>navigate(parts.slice(0,-1),false);$('root').onclick=()=>navigate([],false);$('trash').onclick=()=>navigate([],true);
+$('go').onclick=()=>run(()=>load(parts,bin,0,$('find').value));$('find').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('refresh').onclick=()=>run(async()=>{await load(parts,bin,0);await usage()});
+async function usage(){const d=await api(base);$('usage').textContent=bytes(d.free)+' free'+(d.read_only?' · Write protected':'')}
+run(async()=>{await load();await usage()});
+</script></html>

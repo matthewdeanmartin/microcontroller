@@ -3,14 +3,14 @@ SHELL := bash
 
 APP := apps/housemetrics
 TRACKER := apps/issue_tracker
+OPS_WEB := apps/ops_web
+export TRACKER_HOSTNAME := ops-api
 CARGO ?= cargo
 
 # Which physical board (apps/housemetrics/boards.py). Each has its own
 # hostname, certificate, build directory and scrape list.
 BOARD ?= s2
 HOST_s2 := housemetrics
-HOST_s2v2 := housemetrics-v2
-CONFIG_s2v2 := $(CURDIR)/$(APP)/config/scrapes.json
 HOST ?= $(HOST_$(BOARD))
 export CARGO_TARGET_DIR ?= C:/tmp/mfw-$(BOARD)
 export HOUSEMETRICS_BOARD := $(BOARD)
@@ -28,14 +28,14 @@ help:
 	  'make run         housemetrics on http://127.0.0.1:8080 (API only)' \
 	  'make run-tracker  the issue tracker on http://127.0.0.1:8090 (TRACKER_ADMIN_PASSWORD, TRACKER_DATA)' \
 	  'make test-tracker issue tracker tests, clippy and fmt' \
-	  'make tracker-web-dev  tracker UI dev server on :4200 (proxies to :8090; TRACKER=https://ops.local for the board)' \
+	  'make tracker-web-dev  tracker UI dev server on :4200 (proxies to :8090; TRACKER=https://ops-api.local for the board)' \
 	  'make run-tracker-bundle  desktop tracker with its built UI on :8090' \
-	  'make tracker-ota      build, sign and send an update to ops.local over Wi-Fi' \
+	  'make tracker-ota      build, sign and send an update to ops-api.local over Wi-Fi' \
 	  'make web-dev     Angular dev server on http://localhost:4200 (proxies /api to :8080)' \
 	  'make run-bundle  build the Angular app and serve UI + API from :8080' \
 	  '' \
-	  'Board commands take BOARD=s2 (housemetrics.local, the default) or' \
-	  'BOARD=s2v2 (original S2, reserved for repurposing); see apps/housemetrics/boards.py' \
+	  'Board commands take BOARD=s2 (housemetrics.local); see apps/housemetrics/boards.py' \
+	  'make ops-web-firmware  build the separate ops.local Angular host (no flashing)' \
 	  'make certs       issue <host>.local certificate from the household CA' \
 	  'make firmware    build the firmware (no flashing); TRANSPORT=http|https|http2' \
 	  'make flash PORT=COMn CONFIRM_MAC=xx:xx:xx:xx:xx:xx  full-image write; known matching layout only (see DEPLOY_S2.md)' \
@@ -50,28 +50,49 @@ test-rust: test-tracker
 	cd crates/miniframework && $(CARGO) test
 	cd $(APP) && $(CARGO) test
 
-# The issue tracker (apps/issue_tracker, for ops.local).
+.PHONY: ops-web ops-web-certs ops-web-firmware test-ops-web run-ops-web
+ops-web:
+	cd web && npx ng build tracker
+	node tools/bundle-web.mjs web/dist/tracker/browser $(OPS_WEB)/.embuild/web
+
+ops-web-certs:
+	bash tools/certs.sh $(OPS_WEB) ops
+
+ops-web-firmware: ops-web-certs ops-web
+	CHIP=esp32s2 FLASH_SIZE=4MB CARGO_TARGET_DIR=C:/tmp/mfw-ui OPS_WEB_BUILD=$(TRACKER_BUILD) \
+	  MINIFRAMEWORK_ENV=$(abspath ../../mastomini/mastomini_rs/.env) \
+	  bash tools/build-firmware.sh $(OPS_WEB) ops_web-esp32 --features https
+
+test-ops-web: ops-web-certs ops-web
+	cd $(OPS_WEB) && $(CARGO) test --features bundled-web && $(CARGO) clippy --all-targets --features bundled-web -- -D warnings && $(CARGO) fmt --check
+
+run-ops-web: ops-web-certs ops-web
+	cd $(OPS_WEB) && $(CARGO) run --features bundled-web
+
+# The issue tracker (apps/issue_tracker, for ops-api.local).
 test-tracker:
 	cd $(TRACKER) && $(CARGO) test && $(CARGO) clippy --all-targets -- -D warnings && $(CARGO) fmt --check
 
 run-tracker:
 	cd $(TRACKER) && $(CARGO) run
 
-# ops.local: the tracker on the Waveshare S3 Touch LCD 2 (apps/issue_tracker/DEPLOY.md).
+# ops-api.local: the tracker on the S3 N16R8 DevKitC-1 (apps/issue_tracker/DEPLOY.md).
 TRACKER_OUT := C:/tmp/mfw-ops
-TRACKER_MAC := 28:84:85:88:ce:28
-FACTORY_BACKUP := ../factory-backups/esp32s3-touch-lcd-2-288488ce28.bin
-FACTORY_SHA256 := 18ea27787cf75099633258738d60b671a09f5b81684235c05942e3fbcf4cc24a
+# The migrated board already has the OTA layout; routine updates use tracker-ota.
+TRACKER_MAC := a4:cb:8f:d5:21:88
+# First-install inputs must be supplied for a future replacement board.
+FACTORY_BACKUP ?=
+FACTORY_SHA256 ?=
 
 tracker-certs:
-	bash tools/certs.sh $(TRACKER) ops
+	bash tools/certs.sh $(TRACKER) $(TRACKER_HOSTNAME)
 
 # The tracker's Angular app (web/projects/tracker), built into the firmware.
 tracker-web:
 	cd web && npx ng build tracker
 	node tools/bundle-web.mjs web/dist/tracker/browser $(TRACKER)/.embuild/web
 
-# Angular dev server on :4200 against `make run-tracker` (or TRACKER=https://ops.local).
+# Angular dev server on :4200 against `make run-tracker` (or TRACKER=https://ops-api.local).
 tracker-web-dev:
 	cd web && npx ng serve tracker --port 4200
 
@@ -85,7 +106,7 @@ TRACKER_BUILD := $(shell git rev-parse --short HEAD)$(shell git diff --quiet || 
 endif
 export TRACKER_BUILD
 
-tracker-firmware: tracker-web
+tracker-firmware: tracker-certs tracker-web
 	CHIP=esp32s3 FLASH_SIZE=16MB APP_LIMIT=0x300000 CARGO_TARGET_DIR=$(TRACKER_OUT) \
 	  MINIFRAMEWORK_ENV=$(abspath ../../mastomini/mastomini_rs/.env) \
 	  bash tools/build-firmware.sh $(TRACKER) issue_tracker-esp32
@@ -93,6 +114,7 @@ tracker-firmware: tracker-web
 # First install over the factory demo (needs its verified backup).
 tracker-first-install:
 	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn' >&2; exit 2; }
+	@[ -n "$(FACTORY_BACKUP)" ] && [ -n "$(FACTORY_SHA256)" ] || { echo 'First install requires a board-specific FACTORY_BACKUP and FACTORY_SHA256; the current board is already deployed.' >&2; exit 2; }
 	CARGO_TARGET_DIR=$(TRACKER_OUT) bash tools/flash-s3.sh $(TRACKER) issue_tracker-esp32 "$(PORT)" \
 	  --confirm-mac $(TRACKER_MAC) --factory-backup $(FACTORY_BACKUP) --factory-sha256 $(FACTORY_SHA256)
 
@@ -110,12 +132,12 @@ ota-key:
 
 OTA_TOOL = cd crates/miniframework && $(CARGO) run -q --features ota --example ota_tool --
 TRACKER_IMAGE = $(TRACKER_OUT)/xtensa-esp32s3-espidf/release/issue_tracker-esp32.bin
-TRACKER_URL ?= https://ops.local
+TRACKER_URL ?= https://$(TRACKER_HOSTNAME).local
 
-# Build, sign and send an update to ops.local over Wi-Fi (no USB).
+# Build, sign and send an update to ops-api.local over Wi-Fi (no USB).
 tracker-ota: tracker-firmware
 	$(OTA_TOOL) bundle --seed ../../.local/ota/ota.seed --app issue_tracker \
-	  --board "ISSUE_TRACKER-BOARD:ops:ops.local;" --chip esp32s3 \
+	  --board "ISSUE_TRACKER-BOARD:ops:$(TRACKER_HOSTNAME).local;" --chip esp32s3 \
 	  --version "0.1.0+$(TRACKER_BUILD)" \
 	  $(TRACKER_IMAGE) ../../.local/ota/issue_tracker.mfw
 	bash tools/ota-push.sh $(TRACKER_URL) .local/ota/issue_tracker.mfw $(TRACKER)/.env TRACKER_ADMIN_PASSWORD $(TRACKER)/certs/household-ca.crt
@@ -126,7 +148,7 @@ tracker-ota-drill:
 	@case "$(DRILL)" in panic|unhealthy) ;; *) echo 'Set DRILL=panic or DRILL=unhealthy' >&2; exit 2 ;; esac
 	TRACKER_DRILL=$(DRILL) "$(MAKE)" tracker-firmware TRACKER_BUILD=$(TRACKER_BUILD)-drill-$(DRILL)
 	$(OTA_TOOL) bundle --seed ../../.local/ota/ota.seed --app issue_tracker \
-	  --board "ISSUE_TRACKER-BOARD:ops:ops.local;" --chip esp32s3 \
+	  --board "ISSUE_TRACKER-BOARD:ops:$(TRACKER_HOSTNAME).local;" --chip esp32s3 \
 	  --version "0.1.0+$(TRACKER_BUILD)-drill-$(DRILL)" \
 	  $(TRACKER_IMAGE) ../../.local/ota/drill.mfw
 	@bash tools/ota-push.sh $(TRACKER_URL) .local/ota/drill.mfw $(TRACKER)/.env TRACKER_ADMIN_PASSWORD $(TRACKER)/certs/household-ca.crt; \
@@ -144,7 +166,7 @@ fixtures:
 
 # Deploy safety and probe logic (no board, no serial port).
 test-tools:
-	cd tools/boardsafe && uv run --group dev pytest -q
+	cd tools/boardsafe && PYTHONPATH=src uv run --no-project --no-build --with pytest python -m pytest -q
 
 test-web: fixtures
 	cd web && npx vitest run

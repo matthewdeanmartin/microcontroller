@@ -1,8 +1,26 @@
 # issue_tracker
 
-A generic household issue tracker on miniframework, for `ops.local`. Anything
+A generic household issue tracker on miniframework, for `ops-api.local`. Anything
 can file issues: the SRE bot, a board reporting its own bugs, a script, a person.
 Nothing in it is SRE-specific.
+
+Deployed on the ESP32-S3 N16R8 DevKitC-1 (`a4:cb:8f:d5:21:88`), migrated
+from the Waveshare screen board on October 31 with issues and tokens intact.
+See DEPLOY.md for backups, verification and the current deployment procedure.
+
+The headless N16R8 firmware enables the GPIO48 WS2812 status LED through
+the framework's existing diagnostic task:
+
+- POST: lights for 1.5 seconds, then flashes the reset reason.
+- Joining Wi-Fi: slow amber blink.
+- Healthy: blue `ops-api` in Morse, followed by three slow blinks.
+- Degraded: red, mostly on; stalled server: rapid red blinking.
+- Startup failure: repeating red flashes identifying the failed startup step.
+
+`/api/v1/sys` reports the LED task's state as `status`. GPIO48 follows the
+repository's N16R8 wiring and the owner confirmed visible blinking on this
+board. DevKitC-1 v1.1 variants use GPIO38, so a replacement board's pin and
+visible blinking must be checked rather than disabling the LED.
 
 - **REST API** at `/api/v1`, in any wire format the client negotiates (JSON,
   msgpack, CBOR, protobuf), like housemetrics.
@@ -49,4 +67,22 @@ Limits: title 200 bytes, body 16 KiB, comment 4 KiB, 16 labels
 
 - The P4 build (`esp32` binary, SD mount, Wi-Fi via the C6) is the next step on
   real hardware. Everything above runs on the desktop first.
-- The web UI (tracker sprint 2).
+- Tracker webhooks/email and richer text rendering. The Angular UI is built
+  and deployed on ops.local; see DEPLOY.md for the OTA deployment receipts.
+
+
+## Split UI and API hosts
+
+The tracker API and its troubleshooting copy of the Angular UI run at
+`https://ops-api.local`. The S2 frontend at `ops.local` uses the same
+Angular bundle; on that hostname its API requests and uploads go to
+`https://ops-api.local`. On the API board and localhost they stay same-origin.
+Both HTTP and HTTPS `ops.local` origins are explicitly allowed, including
+PATCH edits, Authorization/Content-Type preflights and readable error replies.
+Authentication remains bearer-token based; CORS does not grant write access.
+Trust the existing household CA on clients before cross-origin HTTPS calls.
+
+API consumers (including SRE bots) must use `https://ops-api.local`; the
+S2 is a static frontend, not an API proxy. Keep the S3 Angular assets bundled
+until the transfer issue is diagnosed. The S2 was deployed on October 28;
+see `../ops_web/README.md` for its firmware and live verification receipts.

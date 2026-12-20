@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Launch the built desktop directly, without invoking Cargo.
+set -euo pipefail
+cd "$(dirname "$0")"
+bin=${CARGO_TARGET_DIR:-target/desktop}/debug
+if [[ ! -f $bin/shoji-server.exe || ! -f $bin/shoji-bridge.exe ]]; then
+    echo 'Run make build in thumbos once before launching Fusuma.' >&2
+    exit 1
+fi
+case ${1:-} in
+    "") exec "$bin/shoji-server.exe" --desktop ;;
+    --native) exec "$bin/shoji-server.exe" --native-manager ;;
+    *) echo 'Usage: ./fusuma [--native]' >&2; exit 2 ;;
+esac

@@ -1,0 +1,10 @@
+/target/
+/.local/
+/.embuild/
+/certs/
+/sdkconfig
+
+/web/node_modules/
+/web/.angular/
+/web/dist/
+/web/.homemail-build.lock

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trusted Devices · thumbOS</title>
+<style>
+*{box-sizing:border-box}body{background:#087b7b;color:#111;font:16px/1.5 "Segoe UI",sans-serif;margin:0;min-height:100dvh;display:grid;place-items:center;padding:14px}
+main{width:min(460px,100%);padding:4px;background:#c6c6c6;border:2px outset white;box-shadow:3px 3px #014447}
+header{font-weight:bold;background:navy;color:white;padding:6px 10px}section{padding:12px}h1{font-size:22px;margin:0}
+input,button,a{display:block;width:100%;color:#111;text-decoration:none;font:inherit;margin:9px 0;padding:8px 12px}
+button,a{text-align:center;cursor:pointer;background:#c6c6c6;border:2px outset white}a:active,button:active{border-style:inset}
+input,output{background:white;border:2px inset white}output{display:block;text-align:center;font:bold 32px Consolas,monospace;color:navy;padding:15px}
+footer{border:2px inset #eee;padding:4px 7px;font-size:14px;overflow-wrap:anywhere}[hidden]{display:none}
+</style>
+<main><header>thumbOS &nbsp; • &nbsp; Trusted Devices</header>
+<section><h1>Chonkster</h1>
+<form hidden id="start"><p>Connect this browser to your account. Keep this page open until you approve it on your desktop.</p>
+<label>Device name<input id="name" maxlength="40" required placeholder="My phone" autocomplete="off"></label>
+<button>Request access</button></form>
+<div hidden id="waiting"><p>Open <strong>Trusted Devices</strong> on your desktop. Approve this device only if the codes match.</p>
+<output id="code"></output><p>This code expires in five minutes.</p></div>
+<div hidden id="active"><p id="identity"></p><a href="/api/v1/" id="files">File Manager</a>
+<a href="/" id="player">Media Player</a><button id="forget">Forget this browser</button></div></section>
+<footer role="status" id="status">Checking this browser…</footer></main>
+<script>
+const $=n=>document.getElementById(n);
+function status(s){$('status').textContent=s}
+let key,timer;
+async function api(path,data){
+ const r=await fetch('/devices/'+path,{method:data?'POST':'GET',cache:'no-store',headers:{'X-ThumbOS':'1','Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
+ const result=await r.json();if(!r.ok)throw Error(result.error||'Connection failed');return result
+}
+function show(d){
+ $('waiting').hidden=true;$('code').textContent='';key=null;
+ $('start').hidden=!!d.role;$('active').hidden=!d.role;
+ $('identity').textContent=d.role?d.name+' · '+d.user+' · '+d.role:'';
+ $('files').hidden=d.role==='viewer';$('player').hidden=!['viewer','matt','matt-edit'].includes(d.role);
+ status(d.role?'Paired with this browser':'Ready to pair')
+}
+function fail(e){show({});status(e.message)}
+async function poll(){
+ try{const d=await api('claim',{key});if(d.pending)timer=setTimeout(poll,3500);else show(d)}
+ catch(e){fail(e)}
+}
+$('start').onsubmit=async e=>{
+ e.preventDefault();$('start').hidden=true;status('Requesting access…');
+ try{
+  key=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+  const d=await api('request',{key,name:$('name').value});
+  $('code').textContent=d.code.slice(0,4)+' '+d.code.slice(4);$('waiting').hidden=false;status('Waiting for approval…');timer=setTimeout(poll,2500)
+ }catch(e){fail(e)}
+};
+$('forget').onclick=()=>{if(confirm('Remove this browser from Trusted Devices?'))api('logout',{}).then(show).catch(fail)};
+window.addEventListener('pagehide',()=>{clearTimeout(timer);key=null});
+window.addEventListener('pageshow',()=>api('me').then(show).catch(fail));
+</script></html>

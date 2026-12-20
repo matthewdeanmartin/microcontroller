@@ -1,5 +1,45 @@
 # Ops: boards an SRE bot can read, and later act on
 
+**Current status, 2026-10-24:** the older sprint numbering and next-work list
+below describe the October 19 plan. The subsequent SRE sprints 1-4 are built
+and deployed on bots; the tracker API, web UI and OTA are live on ops.local
+(temporary S3). The current epic is `mastomini/sprint/sre-0-overview.md`.
+Configuration/operational acceptance remains to be verified. Computer-managed
+configuration is proposed in `mastomini/sprint/board-compose.md`; it should
+remove manual token/URL copying before adding discovery and pairing. New
+boards have not arrived. Physical power-cut drills are deferred by the owner;
+automated tests are the current acceptance path. The notes below retain their
+historical evidence and must not be read as a current "no Sprint 4" claim.
+
+Later owner decision: configured restart permissions authorize execution
+without a human confirmation for every action. Bots now runs the USB-deployed implementation for multiple board permissions
+and bulk enable/disable. Its version-2 storage migration preserved all 16 bots
+and credentials; see the latest bots DEPLOY.md receipt. The
+board protocol still uses scoped credentials and one-use grants internally.
+Only installed restart actions are eligible; this does not add restart
+support to every board's firmware. Legacy per-action review remains compatible.
+
+### Memory forecasts and restart limits
+
+Rust drops owned allocations when their lifetime ends. A downward heap trend
+is not proof of a leak: retained caches/collection capacity, native ESP-IDF
+allocations and fragmentation can also explain it. Check free internal heap,
+largest contiguous internal block, allocation failures and workload together;
+PSRAM availability does not satisfy every internal/DMA allocation.
+There is no universal free-byte threshold at which an OTA release or HTTPS
+request stops working. Measure the peak headroom needed by that board/build.
+Espressif documents the largest-block comparison in
+[heap diagnostics](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/heap_debug.html).
+
+A planned remote restart requires a working network, TLS, request handler and
+installed action. It is an early recovery measure for an authorized board,
+not a garbage collector or a way to recover an already hung board. Watchdogs
+or an independent power control path handle the latter. Capture evidence and
+investigate recurring pressure instead of accepting endless restart cycles.
+The current forecast rule is heuristic and is off without configured board
+credentials/permission. Improvement: calibrate it against each board's healthy
+workload and largest-block/allocation-failure telemetry before relying on it.
+
 **Status:** Sprint 0 is deployed. Sprint 1 and the first Sprint 2 action path,
 approval UI and bounded trend reader are deployed on bots, Mastomini and the
 collector (2026-10-19). Configuration, operational acceptance and observation

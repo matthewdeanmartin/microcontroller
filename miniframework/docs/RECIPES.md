@@ -370,3 +370,22 @@ Gzip retains the existing bounded growing-output strategy and
 approximately 11 KiB decoder state. Verify actual heap numbers on hardware
 before deployment; desktop tests/Miri cannot execute ESP-IDF FFI or prove the
 hardware memory model, SDK thread safety or real allocation-failure behavior.
+
+## Add Morse status to a board profile
+
+Choose the output from the board's wiring. A chip type alone cannot identify an LED pin. Use `None` for boards with only a power light or no confirmed output. Assign the LED before `esp::start` so startup failures are visible. The application supplies its own short phrase.
+
+```rust
+use miniframework::{esp::Led, status::Wiring};
+
+// Example for the GPIO48 variant of the S3 N16R8
+config.led = Some(Led::morse(
+    peripherals.pins.gpio48,
+    Wiring::Ws2812 { rgb: [0, 20, 12] },
+    "Home Mail",
+)?);
+```
+
+For a single-colour output use `Wiring::Gpio { active_high: true }` or set `active_high` to false when the pin sinks current. The existing `Led::new`, `s2_mini` and `ws2812` constructors use the same status task. Budget 4 KiB of stack for GPIO or 6 KiB for RGB. The task may use PSRAM. It never writes flash.
+
+`GET /.well-known/miniframework` now includes `status:morse` and the output capability in `board.hardware` for a configured framework light. The live `status` field reports what the task is displaying. A blank status indicates that the task is absent or failed to start. Confirm the physical output on a new board. A WS2812 does not acknowledge writes.

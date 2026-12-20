@@ -1,7 +1,7 @@
 //! The issue tracker on a PC: `make run-tracker` (API on :8090).
 use miniframework::desktop::{serve, DesktopPlatform};
 use miniframework::kv::FileKv;
-use miniframework::{Config, Site};
+use miniframework::Site;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -26,7 +26,7 @@ fn main() -> std::io::Result<()> {
     let kv = Arc::new(FileKv::open(data.join("kv"))?);
     let app = issue_tracker::build(&data.join("issues"), kv, &password, true)?;
     #[allow(unused_mut)]
-    let mut config = Config::new("issue_tracker", "ops.local");
+    let mut config = issue_tracker::site_config("ops-api.local");
     #[cfg(feature = "bundled-web")]
     {
         config.assets = bundle::assets();

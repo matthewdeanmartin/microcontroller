@@ -1,0 +1,4 @@
+dependencies:
+  espressif/esp_wifi_remote: "1.6.5"
+  espressif/esp_hosted: "2.11.0"
+  espressif/mdns: "1.8.2"

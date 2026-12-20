@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media Player · thumbOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#007779;color:#121727;font:15px "Segoe UI",sans-serif;display:grid;place-items:center;padding:2vw}
+main{background:#cbcdd0;width:min(1120px,100%);min-width:0;border:2px solid;border-color:white #24242a #24242a white;padding:5px;box-shadow:6px 6px #003334}
+header{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#011b74,#175493);color:white;padding:7px 10px}header strong{font-size:18px}header span{margin-left:auto;letter-spacing:4px;font:14px Consolas,monospace}svg{width:25px;height:22px}
+section{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;padding:12px 8px 8px}
+section>*{min-width:0}.screen,aside,footer,.lcd{border:2px solid;border-color:#454851 white white}
+.screen{aspect-ratio:16/9;position:relative;background:#000}video{width:100%;height:100%;display:block;object-fit:contain}
+#idle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#87e3dc;letter-spacing:4px;background:#101820;pointer-events:none}
+#idle svg{height:72px;width:96px;margin:auto auto 16px}#idle[hidden]{display:none}
+.lcd{display:flex;gap:12px;align-items:center;background:#13222b;color:#89f5cb;padding:8px 10px;font:15px Consolas,monospace;margin:8px 0}
+#clock{white-space:nowrap;margin-left:auto;color:#fbdf8f}#mode{white-space:nowrap}button,input{font:inherit;color:inherit;border:2px solid;border-color:#fff #444 #444 white;padding:6px 11px;background:#cbcdd0;cursor:pointer}
+button:active{border-color:#444 white white #444}button:focus-visible{outline:1px dotted currentColor;outline-offset:-5px}button:disabled{color:#757575;cursor:default}
+.tool{display:flex;gap:5px;flex-wrap:wrap;align-items:center}#full{margin-left:auto}
+aside{background:#fafafa;display:flex;flex-direction:column}h2{margin:0;font-size:15px;color:white;background:#011b74;padding:9px 10px}
+input{cursor:text;background:white;min-width:0;margin:8px;border-color:#777 white white #777}
+#items{overflow:auto;max-height:440px;flex:1}#items button{display:block;text-align:left;width:100%;border:0;background:transparent;overflow-wrap:anywhere;padding:11px;border-bottom:1px solid #ccc}
+#items button:hover{background:#e3eef7}#items button[aria-pressed=true]{background:#011b74;color:white}small{display:block;margin-top:6px;opacity:.8}#reload{margin:7px}
+footer{margin:0 8px 6px;padding:5px 8px;overflow-wrap:anywhere;min-height:34px}
+@media(max-width:800px){section{grid-template-columns:1fr}#items{max-height:220px}body{padding:0;display:block}header span{display:none}.tool button{padding:6px}.lcd{font-size:13px}}
+</style>
+<main>
+<header><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="#fafafa" d="M0 0h24v20H0z"/><path fill="#017774" d="M2 2h20v16H2z"/><path fill="#fdd266" d="M8 4v12l10-6z"/></svg><strong>Media Player</strong> · thumbOS <span>SHOJI</span></header>
+<section><div>
+<div class="screen"><video controls preload="none" playsinline></video>
+<div id="idle"><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="#abc7cc" d="M2 1h44v34H2z"/><path fill="#00595b" d="M4 7h40v22H4z"/><path fill="#fadc83" d="M18 10v16l14-8z"/><path stroke="#101820" stroke-width="2" stroke-dasharray="4 3" d="M5 4h38M5 32h38"/></svg>THUMBOS MEDIA</div></div>
+<div class="lcd"><span id="mode">READY</span><span id="clock">00:00 / 00:00</span></div>
+<div class="tool"><button id="prev" title="Previous video">Previous</button><button id="play">Play</button><button id="stop">Stop</button><button id="next">Next</button><button id="full">Full screen</button></div>
+</div>
+<aside><h2 id="heading">Media library · SD</h2><button id="reveal" hidden style="margin:8px">Show titles</button><input type="search" placeholder="Find a video" aria-label="Find a video"><div id="items"></div><button id="reload">Refresh library</button></aside></section>
+<footer role="status" id="status">Reading library…</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), video=document.querySelector('video'),query=document.querySelector('input');
+let entries=[],filtered=[],chosen=null;
+const restricted=document.documentElement.dataset.private==='true';
+let exposed=!restricted,generation=0;
+function conceal(){
+ generation++;exposed=false;stop();entries=[];chosen=null;query.value='';render();
+ $('items').textContent='';$('reveal').textContent='Show titles';
+ query.hidden=$('reload').hidden=true;
+ status('Restricted library · Titles hidden');
+}
+$('reveal').onclick=()=>{
+ if(exposed)return conceal();
+ exposed=true;$('reveal').textContent='Hide library';query.hidden=$('reload').hidden=false;start();
+};
+function status(s){$('status').textContent=s}
+function clock(t){if(!Number.isFinite(t))return '00:00';let s=Math.floor(t);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].slice(s>=3600?0:1).map(n=>String(n).padStart(2,'0')).join(':')}
+function tick(){$('clock').textContent=clock(video.currentTime)+' / '+clock(video.duration)}
+function render(){
+ filtered=entries.filter(v=>v.name.toLowerCase().includes(query.value.toLowerCase()));
+ $('items').replaceChildren();
+ for(const v of filtered){
+  const b=document.createElement('button'), info=document.createElement('small');
+  b.textContent=v.name;b.setAttribute('aria-pressed',String(chosen?.id===v.id));
+  info.textContent=(v.bytes/1048576).toFixed(1)+' MiB';b.append(info);b.onclick=()=>select(v);
+  $('items').append(b);
+ }
+ if(!filtered.length)$('items').textContent=entries.length?'No matches':'No videos on the card';
+ for(const id of ['prev','next'])$(id).disabled=filtered.length<2;
+ $('play').disabled=!filtered.length&&!chosen;
+}
+function stop(){video.pause();video.removeAttribute('src');video.load();$('idle').hidden=false;$('mode').textContent='STOPPED';$('play').textContent='Play';tick()}
+function resume(){video.play().catch(e=>{if(e.name!=='AbortError')status('Unable to play. Check the connection and browser codec support.')})}
+function select(entry){if(!entry)return;chosen=entry;render();$('idle').hidden=true;status(entry.name);$('mode').textContent='LOADING';video.src='/video/'+entry.id;resume()}
+function step(n){const i=filtered.indexOf(chosen);select(filtered[i<0?0:(i+n+filtered.length)%filtered.length])}
+async function load(){
+ const id=++generation;
+ try{const res=await fetch('/api/media',{cache:'no-store'});if(!res.ok)throw Error();const data=await res.json();if(!exposed||id!==generation)return;entries=data;chosen=entries.find(v=>v.id===chosen?.id);render();status(entries.length+' video'+(entries.length===1?'':'s')+' on Chonkster · Select a title to play')}
+ catch{status('Library offline. Check the SD card and Wi-Fi, then refresh.')}
+}
+$('reload').onclick=load;query.oninput=render;
+$('play').onclick=()=>video.getAttribute('src')?(video.paused?resume():video.pause()):select(chosen||filtered[0]);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('stop').onclick=()=>{stop();status('Stopped')};
+$('full').onclick=()=>{if(video.requestFullscreen)video.requestFullscreen();else video.webkitEnterFullscreen?.()};
+video.ontimeupdate=video.ondurationchange=tick;
+video.onplaying=()=>{$('play').textContent='Pause';$('mode').textContent='PLAYING'};
+video.onwaiting=()=>{$('mode').textContent='BUFFERING'};
+video.onpause=()=>{$('play').textContent='Play';if(video.getAttribute('src'))$('mode').textContent='PAUSED'};
+video.onended=()=>{$('mode').textContent='FINISHED'};
+video.onerror=()=>{if(video.getAttribute('src')){$('mode').textContent='ERROR';status('Cannot play this video. Check the network and codec support.')}};
+async function start(){
+ const requested=location.hash.slice(1);
+ if(requested)history.replaceState(null,'',location.pathname);
+ render();
+ await load();
+ if(!/^[a-f0-9]{64}$/.test(requested)||!entries.length)return;
+ const enc=new TextEncoder();
+ for(const entry of entries){
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(entry.name)));
+  if(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')===requested){
+   chosen=entry;render();
+   $('items').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+   $('play').focus();status('Press Play   ·   '+entry.name);return;
+  }
+ }
+ status('The selected video is no longer in the library.');
+}
+if(restricted){
+ $('heading').textContent='matt · Restricted';$('reveal').hidden=false;conceal();
+ window.addEventListener('pagehide',conceal);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')conceal()});
+}else start();
+</script></html>

@@ -1,0 +1,190 @@
+<header>
+  <div class="brand"><span aria-hidden="true">✉</span> Home Mail</div>
+  @if(owner){
+  <div class="account">
+    <span>{{owner.split('@')[0]}}</span
+    ><button [disabled]="busy" (click)="logout()">Sign out</button>
+  </div>
+  }
+</header>
+<main>
+  @if(error){
+  <p class="alert" role="alert">{{error}}</p>
+  }@if(notice){
+  <p role="status">{{notice}}</p>
+  } @if(!owner){
+  <section class="signin">
+    <h1>Sign in</h1>
+    <form (submit)="$event.preventDefault();login()">
+      <label
+        >Name<input
+          autocomplete="username"
+          required
+          [value]="name"
+          (input)="name=$any($event.target).value" /></label
+      ><label
+        >Password<input
+          autocomplete="current-password"
+          type="password"
+          required
+          [value]="password"
+          (input)="password=$any($event.target).value" /></label
+      ><button class="primary" [disabled]="!ready||busy">
+        {{busy?'Connecting…':'Sign in'}}
+      </button>
+    </form>
+    <a href="/setup">First-time account setup</a>
+  </section>
+  } @else{
+  <div class="layout">
+    <aside>
+      <button class="primary" [disabled]="busy" (click)="composeNew()">
+        Compose
+      </button>
+      <nav aria-label="Folders">
+        @for(f of folders;track f){<button
+          [disabled]="busy"
+          [class.active]="folder===f && view!=='compose'"
+          (click)="choose(f)"
+        >
+          {{folderName(f)}}</button
+        >}
+      </nav>
+    </aside>
+    <section class="panel">
+      @if(view==='list'){
+      <div class="heading">
+        <h1>{{folderName(folder)}}</h1>
+        <button [disabled]="busy" (click)="refreshClick()">Refresh</button>
+      </div>
+      <input
+        class="search"
+        aria-label="Search downloaded mail"
+        placeholder="Search downloaded mail"
+        [value]="query"
+        (input)="query=$any($event.target).value"
+      />
+      <div class="display">
+        <label
+          ><input
+            type="checkbox"
+            [checked]="threaded"
+            (change)="threaded=$any($event.target).checked"
+          />
+          Conversations</label
+        ><select
+          aria-label="Sort messages"
+          (change)="sort=$any($event.target).value"
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="sender">By person</option>
+        </select>
+      </div>
+      @for(group of groups();track group.id){@if(group.items.length>1){<button
+        class="thread"
+        [attr.aria-expanded]="expanded.has(group.id)"
+        (click)="toggle(group.id)"
+      >
+        {{expanded.has(group.id)?'▾':'▸'}} {{group.items.length}} messages</button
+      >} @for(s of
+      (expanded.has(group.id)?group.items:group.items.slice(0,1));track
+      s.uid){<button
+        class="row"
+        [class.unread]="s.flags % 2 === 0"
+        [disabled]="busy"
+        (click)="show(s)"
+      >
+        <span class="sender">{{who(s)}}</span><time>{{date(s.date)}}</time
+        ><span class="subject">{{s.subject||'(No subject)'}}</span></button
+      >}}@empty{
+      <p class="empty">
+        {{busy?'Loading…':query?'No matching messages':'No messages yet'}}
+      </p>
+      }} @if(view==='message' && message){<button
+        [disabled]="busy"
+        (click)="choose(folder)"
+      >
+        ‹ {{folderName(folder)}}
+      </button>
+      <h1>{{message.subject||'(No subject)'}}</h1>
+      <p>{{message.from?.name}} &lt;{{message.from?.address}}&gt;</p>
+      <div class="body">{{body(message)}}</div>
+      @for(a of links;track a.url){<a
+        class="attachment"
+        [href]="a.url"
+        [download]="a.name"
+        >{{a.name}}</a
+      >}
+      <div class="actions">
+        <button [disabled]="busy" (click)="unread()">Mark unread</button>
+        <button [disabled]="busy" (click)="reply()">Reply</button
+        ><button [disabled]="busy" (click)="reply(true)">Forward</button
+        ><select
+          aria-label="Move to folder"
+          [disabled]="busy"
+          (change)="move($any($event.target).value)"
+        >
+          <option value="">Move to…</option>
+          @for(f of folders;track f){@if(f!==folder){
+          <option [value]="f">{{folderName(f)}}</option>
+          }}
+        </select>
+      </div>
+      } @if(view==='compose'){
+      <h1>{{draft.previous?'Edit draft':'New message'}}</h1>
+      <fieldset [disabled]="busy||!!pending">
+        <label
+          >To<input
+            list="people"
+            placeholder="Household name"
+            [value]="draft.to"
+            (input)="draft.to=$any($event.target).value;changed()" /></label
+        ><datalist id="people">
+          @for(p of people;track p){
+          <option [value]="p.split('@')[0]"></option>
+          }</datalist
+        ><label
+          >Subject<input
+            [value]="draft.subject"
+            (input)="draft.subject=$any($event.target).value;changed()" /></label
+        ><label
+          >Message<textarea
+            rows="9"
+            [value]="draft.text"
+            (input)="draft.text=$any($event.target).value;changed()"
+          ></textarea>
+        </label>
+        <label
+          >Attachment · 24 KiB maximum<input
+            type="file"
+            multiple
+            (change)="attach($any($event.target).files)" /></label
+        >@for(f of draft.files;track
+        $index){<span>{{f.name}}</span>}@if(draft.files?.length){<button
+          (click)="attach(null)"
+        >
+          Remove attachments</button
+        >}
+      </fieldset>
+      <div class="actions">
+        @if(pending){<button
+          class="primary"
+          [disabled]="busy"
+          (click)="submit(pending.route)"
+        >
+          Retry {{pending.route}}</button
+        >}@else{<button
+          class="primary"
+          [disabled]="busy"
+          (click)="submit('send')"
+        >
+          Send</button
+        ><button [disabled]="busy" (click)="submit('draft')">Save draft</button
+        >}
+      </div>
+      }
+    </section>
+  </div>
+  }
+</main>

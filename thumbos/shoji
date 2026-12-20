@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/desktop}
+export PYTHONUTF8=1 MSYS2_ARG_CONV_EXCL='*'
+cargo build --locked --quiet --bin shoji
+exec "$CARGO_TARGET_DIR/debug/shoji.exe" "$@"

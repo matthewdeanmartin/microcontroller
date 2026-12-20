@@ -1003,6 +1003,59 @@ mod tests {
     }
 
     #[test]
+    fn completed_tls_waits_when_room_disappears_during_handshake() {
+        let site = site();
+        let mut mux = Mux::new(limits(), 1024, 4096);
+        let handoff = crate::handoff::Handoff::new(2);
+        assert!(mux.has_room(true)); // handshake may start
+        let active = Pipe::new(true, GET);
+        *active.window.lock().unwrap() = Some(12);
+        mux.add(active.clone());
+        mux.turn(&site);
+        let waiting = Pipe::new(true, GET);
+        assert!(handoff.try_send(waiting.clone()).is_ok());
+        // By handshake completion, an active response occupies the only slot.
+        assert!(handoff.try_recv_if(mux.has_room(true)).is_none());
+        assert!(!handoff.is_empty());
+        assert!(waiting.written().is_empty());
+        *active.window.lock().unwrap() = None;
+        active.closed.store(true, Relaxed);
+        for _ in 0..3 {
+            mux.turn(&site);
+        }
+        assert!(active.written().ends_with("hello"));
+        mux.add(handoff.try_recv_if(mux.has_room(true)).unwrap());
+        for _ in 0..3 {
+            mux.turn(&site);
+        }
+        assert!(waiting.written().ends_with("hello"));
+        assert!(handoff.is_empty());
+    }
+
+    #[cfg(feature = "ops")]
+    #[test]
+    fn restart_drain_waits_for_queued_tls_sessions() {
+        let site = site();
+        let mut mux = Mux::new(limits(), 1024, 4096);
+        let handoff = crate::handoff::Handoff::new(2);
+        let queued = Pipe::new(true, GET);
+        assert!(handoff.try_send(queued.clone()).is_ok());
+        assert!(mux.close_idle());
+        assert!(
+            !handoff.is_empty(),
+            "empty mux alone is not safe to restart"
+        );
+        mux.add(handoff.try_recv_if(mux.has_room(true)).unwrap());
+        assert!(!mux.close_idle());
+        queued.closed.store(true, Relaxed);
+        for _ in 0..3 {
+            mux.turn(&site);
+        }
+        assert!(queued.written().ends_with("hello"));
+        assert!(mux.close_idle() && handoff.is_empty());
+    }
+
+    #[test]
     fn room_means_a_free_slot_or_an_idle_connection_to_evict() {
         let site = site();
         let mut mux = Mux::new(limits(), 1024, 4096);

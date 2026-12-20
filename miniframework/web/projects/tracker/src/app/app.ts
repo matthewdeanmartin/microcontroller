@@ -34,8 +34,8 @@ import { can } from './logic';
     <main><router-outlet /></main>
     <footer>
       <span>Anyone on the home network can read. Filing needs a token; changing issues needs a triage token.</span>
-      <a href="/trust" target="_blank" rel="noopener">Trust this board's certificate</a>
-      <a href="/.well-known/ops/health" target="_blank" rel="noopener">Health</a>
+      <a [href]="api.url('/trust')" target="_blank" rel="noopener">Trust this board's certificate</a>
+      <a [href]="api.url('/.well-known/ops/health')" target="_blank" rel="noopener">Health</a>
     </footer>
   `,
 })

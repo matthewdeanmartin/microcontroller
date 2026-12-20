@@ -1,0 +1,7 @@
+# Chonkster backup has erased padding from 0x59ccd0 to 0xa10000.
+# Keep executable code below 16 MiB, outside the factory program and storage.
+# Name, Type, SubType, Offset, Size
+factory, app, factory, 0x700000, 0x200000
+nvs, data, nvs, 0x1000000, 0x6000
+phy_init, data, phy, 0x100f000, 0x1000
+thumb, data, fat, 0x1200000, 0xe00000

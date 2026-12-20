@@ -16,6 +16,8 @@ pub mod events;
 pub mod fetch;
 #[cfg(feature = "http2")]
 pub mod h2;
+#[cfg(any(test, all(feature = "esp32", target_os = "espidf")))]
+mod handoff;
 pub mod http;
 pub mod incidents;
 pub mod influx;

@@ -186,6 +186,7 @@ impl Stats {
         // One atomic update of the sub-KiB remainder, so concurrent callers
         // can never both carry the same KiB (and wrap the counter).
         let mut kib = 0;
+        #[allow(deprecated)] // try_update is newer than the ESP toolchain.
         let _ = self.bytes_out.fetch_update(Relaxed, Relaxed, |rest| {
             let total = u64::from(rest) + bytes as u64;
             kib = (total / 1024) as u32;

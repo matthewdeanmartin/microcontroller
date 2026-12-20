@@ -190,6 +190,7 @@ impl<S, F> RateLimited<S, F> {
     }
 }
 fn count(counter: &AtomicU32) {
+    #[allow(deprecated)] // try_update is newer than the ESP toolchain.
     let _ = counter.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
         Some(n.saturating_add(1))
     });
@@ -211,6 +212,7 @@ where
             self.inner.handle(req, reply);
             return;
         };
+        #[allow(deprecated)] // try_update is newer than the ESP toolchain.
         let admitted = self
             .active
             .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {

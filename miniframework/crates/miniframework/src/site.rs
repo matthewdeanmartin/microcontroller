@@ -818,7 +818,16 @@ impl<S: Service> Site<S> {
                 psram_bytes: info.heap.psram_total,
                 mac: info.wifi.mac.clone(),
                 hostname: info.host.clone(),
-                hardware: a.hardware.iter().map(|h| h.to_string()).collect(),
+                hardware: a.capabilities({
+                    #[cfg(all(feature = "esp32", target_os = "espidf"))]
+                    {
+                        crate::esp::led_capability()
+                    }
+                    #[cfg(not(all(feature = "esp32", target_os = "espidf")))]
+                    {
+                        None
+                    }
+                }),
             },
             transports,
             links,

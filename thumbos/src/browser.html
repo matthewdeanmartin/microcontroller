@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager · thumbOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6fa;color:#162e39}
+header,nav,.row,footer,.brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:#123447;color:white;padding:15px 4vw;justify-content:space-between}
+.brand{font-size:20px;font-weight:650}.mark{width:23px;height:23px;background:linear-gradient(#123447,#123447) center/3px 100% no-repeat,linear-gradient(#123447,#123447) center/100% 3px no-repeat,#71e1cc}
+small,#status,#count{color:#516775;font-size:13px}header small{color:#b2dcd9;letter-spacing:1px;text-transform:uppercase}
+main{max-width:1260px;margin:36px auto;padding:0 3vw;display:grid;grid-template-columns:224px minmax(0,1fr);gap:28px}
+aside{padding-top:10px}aside button{width:100%;text-align:left;margin:3px 0}
+h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:13px;letter-spacing:1.2px;color:#516775;text-transform:uppercase;margin:0 0 8px}
+hr{border:0;border-bottom:1px solid #d8e1e9;margin:22px 0}
+button,input{font:inherit;color:inherit;border:1px solid #cbd6de;background:white;padding:6px 12px;border-radius:6px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:enabled,button.active{background:#d9f4ee;color:#004f4a;border-color:#78bdb0}
+button.primary{background:#006862;color:white;border-color:#006862}button.primary:hover:enabled{background:#10514d;color:white}
+#status{padding:12px 0;overflow-wrap:anywhere}#status.error{color:#a82720}
+section{min-width:0}.sheet{background:white;border:1px solid #d9e2e8;border-radius:10px;overflow:hidden}
+nav{margin:18px 0}nav button{padding:3px 7px;border:none;background:transparent;color:#006862;overflow-wrap:anywhere}
+.row{justify-content:space-between}form{display:flex;gap:6px}input{width:165px;min-width:0}
+.bar,footer{display:flex;gap:6px;flex-wrap:wrap;padding:12px;border-bottom:1px solid #e0e7ed}
+.bar button{font-size:14px;padding:5px 9px}footer{border:0;border-top:1px solid #e0e7ed;justify-content:space-between}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:11px 16px;overflow-wrap:anywhere}
+th{background:#f2f6f9;color:#526674;font-size:13px;font-weight:600}th:nth-child(2){width:24%}th:last-child{width:19%}
+td{border-bottom:1px solid #eef2f5}tr[data-item]{cursor:pointer}tr[data-item]:hover{background:#f0f8f8}tr.selected{background:#d9f4ee}
+i{display:inline-block;width:17px;height:13px;background:#ffbe43;border-radius:2px;margin-right:9px;position:relative}
+i.folder:before{content:"";position:absolute;top:-3px;width:8px;height:4px;background:inherit;border-radius:2px}
+i.file{width:13px;height:16px;background:#d0e7fd;border:1px solid #6087ad;top:2px;margin-right:13px}
+meter{width:100%;height:16px;accent-color:#006862}#scan{display:block;margin:10px 0}
+dialog{border:1px solid #cbd6de;border-radius:10px;max-width:min(700px,94vw);color:inherit}dialog::backdrop{background:#12344780}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto}
+@media(max-width:760px){main{display:flex;flex-direction:column;margin:14px auto;gap:12px}aside{order:2}aside button{width:auto}aside hr{margin:10px 0}th,td{padding:9px 8px}th:nth-child(2),td:nth-child(2){display:none}th:last-child{width:30%}.bar{gap:4px}.bar button{padding:5px 7px}header small{font-size:10px}}
+header label{display:flex;align-items:center;gap:8px;font-size:14px}
+select{font:inherit;padding:4px 8px;color:#123447;background:white;border:1px solid currentColor}
+body[data-era]{--desk:#008080;--face:#c0c0c0;--bar:#000080;--menu:#fff;--highlight:#000080;background:var(--desk);color:black;font:15px/1.35 Arial,sans-serif}
+body[data-era] header{background:var(--face);color:black;padding:6px 12px;border-bottom:1px solid black}
+body[data-era] :is(header small,h2,small,#count,#status){color:black}
+body[data-era] main{display:grid;grid-template-columns:215px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:0 8px;background:var(--face);padding:5px;border:1px solid black;box-shadow:5px 5px black;margin:24px auto;width:94%;min-height:75vh}
+body[data-era] section{display:contents}
+body[data-era] section>.row{grid-column:1/-1;grid-row:1;background:var(--bar);color:white;min-width:0;padding:4px 7px}
+body[data-era] h1{font:bold 17px Arial,sans-serif;overflow-wrap:anywhere}
+body[data-era] aside{grid-column:1;grid-row:2/5;padding:10px 5px;min-width:0}
+body[data-era] nav,body[data-era] .sheet,body[data-era] #status{grid-column:2}
+body[data-era] nav{align-self:start;margin:5px 0;padding:2px 5px}
+body[data-era] .sheet{border:1px solid black;min-height:48vh;border-radius:0;display:flex;flex-direction:column;overflow:visible}
+body[data-era] :is(button,input,dialog){font:inherit;padding:3px 8px;color:black;background:var(--face);border:2px outset white;border-radius:0}
+body[data-era] input{background:white;border:2px inset white}
+body[data-era] :is(button.active,tr.selected,button:enabled:hover){background:var(--highlight);color:white}
+body[data-era] button:active{border-style:inset}
+body[data-era] :is(th,td){padding:4px 10px;border:0;color:inherit}
+body[data-era] :is(footer,th,.bar){background:var(--face);color:black;border:0;padding:5px}
+body[data-era] footer{margin-top:auto;border-top:1px solid black}
+body[data-era] #status{padding:4px 6px;margin:5px 0 0;border:2px inset white}
+body[data-era] #status.error{color:#970000;background:white}
+body[data-era] i{border:1px solid black;border-radius:0}
+body[data-era="311"] aside{background:white;border:2px inset white;margin-top:6px}
+body[data-era="311"] nav{background:var(--bar);color:white;justify-content:center}
+body[data-era="311"] nav button{border:none;color:white;background:transparent}
+body[data-era="311"] h1{flex:1;text-align:center}
+body[data-era="311"] .bar{border-bottom:1px solid;border-top:1px solid}
+body[data-era="311"] i.folder{background:#ffff00}
+body:is([data-era="1"],[data-era="2"]){--highlight:#000;--desk:#aaa;--face:#fff;--bar:#55f;--menu:#5ff;font:16px/1.3 'Lucida Console',monospace}
+body[data-era="1"]{--menu:#ff5;--desk:white}
+body[data-era="1"] main{width:100%;max-width:none;margin:0;padding:1px;min-height:calc(100vh - 46px);box-shadow:none}
+body[data-era="2"] main{outline:5px solid #777;outline-offset:-4px;padding:6px;background:repeating-conic-gradient(black 0 25%,white 0 50%) 0 0/3px 3px}
+body:is([data-era="1"],[data-era="2"]) main{grid-template-columns:minmax(0,1fr);gap:0;grid-template-rows:auto auto auto 1fr auto auto}
+body:is([data-era="1"],[data-era="2"]) section>.row{grid-row:1;display:grid;grid-template-columns:1fr auto 1fr;border:1px solid black;padding:0 4px}
+body:is([data-era="1"],[data-era="2"]) h1{grid-column:2;background:black;padding:2px 6px;font:inherit}
+body:is([data-era="1"],[data-era="2"]) form{justify-self:end}
+body:is([data-era="1"],[data-era="2"]) :is(button,input){border:1px solid black}
+body:is([data-era="1"],[data-era="2"]) nav{grid-column:1;grid-row:3;align-self:stretch;margin:0;background:white;border:1px solid black;justify-content:start}
+body:is([data-era="1"],[data-era="2"]) .sheet{display:contents}
+body:is([data-era="1"],[data-era="2"]) .bar{grid-row:2;background:var(--menu);border:1px solid;padding:1px 5px}
+body:is([data-era="1"],[data-era="2"]) .bar button:not(:hover){background:transparent;border-color:transparent}
+body:is([data-era="1"],[data-era="2"]) table{grid-row:4;display:block;background:white;border:1px solid;padding:5px;min-height:40vh}
+body:is([data-era="1"],[data-era="2"]) :is(thead,td:not(:first-child),i,aside hr,aside h2,aside meter){display:none}
+body:is([data-era="1"],[data-era="2"]) tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
+body:is([data-era="1"],[data-era="2"]) tr,body:is([data-era="1"],[data-era="2"]) td{display:block;padding:0 3px;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body:is([data-era="1"],[data-era="2"]) td:has(i.folder)::before{content:'['}
+body:is([data-era="1"],[data-era="2"]) td:has(i.folder)::after{content:']'}
+body:is([data-era="1"],[data-era="2"]) footer{grid-row:5;border:1px solid;margin:0}
+body[data-era="1"] footer{background:#f55}
+body:is([data-era="1"],[data-era="2"]) aside{grid-row:6;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px;background:white;border:1px solid}
+body:is([data-era="1"],[data-era="2"]) aside button{width:auto;margin:2px}
+body:is([data-era="1"],[data-era="2"]) #status{grid-column:1;background:white;margin:0}
+@media(max-width:990px){
+ body:is([data-era="1"],[data-era="2"]) section>.row{display:flex;justify-content:center}
+ body[data-era] main{display:flex;flex-direction:column;min-height:0}
+ body[data-era] .sheet{min-height:0}
+ body[data-era] aside{order:4}
+ body[data-era] :is(input,button){max-width:100%}
+ body[data-era] header small{display:none}
+ body[data-era] h1{min-width:100%;text-align:center}
+ body[data-era] :is(td,th){padding:4px}
+ body[data-era] .row{justify-content:center}
+ body[data-era] form{max-width:100%}
+ body[data-era] form input{width:130px}
+}
+</style>
+<header><div class="brand"><span class="mark"></span>thumbOS</div><small>Chonkster · Shoji Web</small>
+<label>Style<select id="style"><option value="web">Shoji Web</option><option value="1">Windows 1</option><option value="2">Windows 2</option><option value="311">Windows 3.11</option><option value="95">Windows 95</option></select></label></header>
+<main>
+<aside><h2>Locations</h2><div id="places"></div><hr><h2 id="volume">Simulated SSD</h2><p id="mode"></p>
+<div id="drive"></div><small id="scan"></small><hr><h2>Windows host space</h2><meter id="usage"></meter><small id="space"></small></aside>
+<section>
+<div class="row"><h1 id="title">File Manager</h1>
+<form id="filter"><input type="search" id="query" placeholder="Filter by name" aria-label="Filter by name"><button>Find</button></form></div>
+<nav id="crumbs"></nav>
+<div class="sheet"><div class="bar" id="actions"></div>
+<table><thead><tr><th>Name</th><th>Modified</th><th>Size</th></tr></thead><tbody id="rows"></tbody></table>
+<footer><span id="count"></span><div id="pages" class="row"></div></footer></div>
+<div id="status" role="status">Connecting…</div>
+</section></main>
+<dialog id="copyDialog"><h1>Copy between drives</h1>
+<p id="copyLabel"></p><progress id="copyMeter"></progress>
+<p>The original stays on this drive.</p><button id="copyCancel">Cancel copy</button></dialog>
+<dialog id="preview"><h1 id="filename"></h1><pre id="text"></pre><form method="dialog"><button>Close</button></form></dialog>
+<input hidden type="file" id="picker">
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let ws,view,selected,pending,busy=false;
+const picker=$('style');
+function applyStyle(){
+  if(picker.value==='web')delete document.body.dataset.era;
+  else document.body.dataset.era=picker.value;
+}
+try{picker.value=localStorage.getItem('shojiStyle')||'web'}catch{}
+if(!picker.value)picker.value='web';
+applyStyle();
+picker.onchange=()=>{
+  applyStyle();
+  try{localStorage.setItem('shojiStyle',picker.value)}catch{}
+};
+function status(text,error=false){$('status').textContent=text;$('status').className=error?'error':''}
+function bytes(n){let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+' '+['B','KiB','MiB','GiB','TiB'][i]}
+function send(e){
+  return new Promise((resolve,reject)=>{
+    if(!ws||ws.readyState!==1||pending)return reject(Error('Display disconnected or busy'));
+    pending={resolve,reject};ws.send(JSON.stringify(e));
+  });
+}
+async function run(task){
+  if(busy)return;
+  busy=true;
+  try{
+    const r=await task();
+    if(r.type==='view'){render(r);status(r.status)}
+    if(r.type==='preview'){
+      $('filename').textContent=r.name+(r.truncated?' · first 8 KiB':'');
+      $('text').textContent=r.text;$('preview').showModal();
+    }
+  }catch(e){status(e.message,true)}
+  finally{busy=false}
+}
+function event(op,args={}){return run(()=>send({op,...args}))}
+function connect(){
+  ws=new WebSocket('ws://'+location.host+'/shoji/v1');
+  ws.onopen=()=>event('hello');
+  ws.onmessage=msg=>{
+    const r=JSON.parse(msg.data),p=pending;pending=null;
+    if(r.type==='error')p.reject(Error(r.message));else p.resolve(r);
+  };
+  ws.onclose=()=>{
+    pending?.reject(Error('Disconnected'));pending=null;
+    status('Disconnected. Retrying…',true);setTimeout(connect,1800);
+  };
+}
+function button(parent,label,fn,enabled=true,cls=''){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.className=cls;b.disabled=!enabled;b.onclick=fn;$(parent).append(b);
+}
+function controls(){
+  $('actions').replaceChildren();$('drive').replaceChildren();
+  for(const a of view.actions){
+    const needs=['item','rename','confirm','file'].includes(a.input);
+    const enabled=a.enabled&&(!needs||selected)&&(a.input!=='file'||!selected?.folder);
+    button(a.group==='Drive'?'drive':'actions',a.label,()=>action(a),!!enabled,a.op==='upload'?'primary':'');
+  }
+}
+async function crossCopy(op,name,size){
+  const dialog=$('copyDialog'),meter=$('copyMeter');
+  let stop=false;
+  $('copyCancel').onclick=()=>{stop=true};
+  dialog.oncancel=e=>{e.preventDefault();stop=true};
+  $('copyLabel').textContent='Checking destination…';
+  meter.max=2*size||1;meter.value=0;
+  dialog.showModal();
+  try{
+    let r=await send({op,name});
+    while(r.type==='ack'){
+      meter.value=r.offset;
+      const writing=r.offset<size;
+      $('copyLabel').textContent=(writing?'Copying ':'Verifying ')+bytes(writing?r.offset:r.offset-size)+' / '+bytes(size);
+      r=await send({op:stop?'cancel':'copy_step'});
+    }
+    return r;
+  }finally{dialog.close()}
+}
+function action(a){
+  const name=selected?.name||'',op=a.op;
+  if(op==='copy_sd'||op==='copy_flash')return run(()=>crossCopy(op,name,selected.bytes));
+  if(op==='upload')return $('picker').click();
+  if(op==='download')return run(()=>download(name));
+  let value='';
+  if(['name','rename'].includes(a.input)){
+    value=prompt(a.label,a.input==='rename'?name:'');if(!value)return;
+  }
+  if(a.input==='confirm'&&!confirm('Move '+name+' to Trash?'))return;
+  event(op,{name,value});
+}
+function render(v){
+  if(!view||v.path!==view.path||v.filter!==view.filter)$('query').value=v.filter;
+  view=v;selected=null;
+  for(const id of ['places','crumbs','pages','rows'])$(id).replaceChildren();
+  $('title').textContent=v.title;
+  if(v.disk.on_device)$('volume').textContent=v.disk.sd?'P4 SD card':'P4 internal flash';
+  button('places',v.disk.sd?'SD card (D:)':'SSD (S:)',()=>event('root'),true,v.trash?'':'active');
+  button('places','Trash',()=>event('bin'),true,v.trash?'active':'');
+  const d=v.disk;
+  $('mode').textContent=!d.mounted?'Ejected':d.read_only?'Read only':'Mounted · writable';
+  $('scan').textContent=d.scan;
+  $('usage').value=1-d.free/Math.max(d.capacity,1);
+  $('space').textContent=bytes(d.free)+' free of '+bytes(d.capacity);
+  v.breadcrumbs.forEach((part,i)=>{
+    if(i)$('crumbs').append(' / ');
+    button('crumbs',part,()=>event('ancestor',{size:i}));
+  });
+  controls();
+  for(const row of v.rows){
+    const tr=$('rows').insertRow();tr.dataset.item='';tr.tabIndex=0;
+    tr.title=row.name+' · '+(row.folder?'Folder':bytes(row.bytes));
+    const cell=tr.insertCell(),icon=document.createElement('i');
+    icon.className=row.folder?'folder':'file';cell.append(icon,row.name);
+    tr.insertCell().textContent=new Date(row.modified*1000).toLocaleDateString();
+    tr.insertCell().textContent=row.folder?'Folder':bytes(row.bytes);
+    tr.onclick=()=>{document.querySelector('tr.selected')?.classList.remove('selected');tr.className='selected';selected=row;controls()};
+    tr.ondblclick=()=>{if(!v.trash)event('open',{name:row.name})};
+    tr.onkeydown=e=>{if(e.key==='Enter')tr.ondblclick();if(e.key===' '){e.preventDefault();tr.click()}};
+  }
+  if(!v.rows.length){const cell=$('rows').insertRow().insertCell();cell.colSpan=3;cell.textContent=!d.mounted?'Mount the volume to browse files.':v.filter?'No matches':'Empty folder'}
+  $('count').textContent=v.total+(v.total===1?' item  ':' items  ')+v.clipboard;
+  button('pages','Refresh',()=>event('refresh'));
+  button('pages','Prev',()=>event('prev'),v.page>0);
+  button('pages','Next',()=>event('next'),(v.page+1)*64<v.total);
+  if(d.scanning)setTimeout(()=>event('refresh'),600);
+}
+$('filter').onsubmit=e=>{e.preventDefault();event('search',{value:$('query').value})};
+$('picker').onchange=()=>{
+  const file=$('picker').files[0];$('picker').value='';
+  if(file)run(async()=>{
+    try{
+      await send({op:'upload',name:file.name,size:file.size});
+      for(let i=0;i<file.size;i+=49152){
+        const data=new Uint8Array(await file.slice(i,i+49152).arrayBuffer());
+        await send({op:'write',size:i,value:btoa(String.fromCharCode(...data))});
+        status('Importing '+bytes(i+data.length)+' / '+bytes(file.size));
+      }
+      await send({op:'finish'});
+      return await send({op:'refresh'});
+    }catch(e){await send({op:'cancel'});throw e}
+  });
+};
+async function download(name){
+  const {offset}=await send({op:'download',name});
+  if(offset>64*1024*1024){await send({op:'cancel'});throw Error('Use Shoji Classic for exports over 64 MiB.')}
+  const parts=[];
+  while(true){
+    const r=await send({op:'read'});
+    parts.push(Uint8Array.from(atob(r.data),c=>c.charCodeAt(0)));
+    status('Exporting '+bytes(r.offset)+' / '+bytes(offset));
+    if(r.done)break;
+  }
+  const a=document.createElement('a');a.download=name;
+  a.href=URL.createObjectURL(new Blob(parts));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  return send({op:'refresh'});
+}
+connect();
+</script></html>

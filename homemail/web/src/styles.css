@@ -1,0 +1,236 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  font:
+    16px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #20322d;
+  background: #f3f5f1;
+}
+body {
+  margin: 0;
+}
+header {
+  background: #214c40;
+  color: white;
+  padding: 1rem max(1rem, calc((100vw - 68rem) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  font:
+    bold 1.55rem Georgia,
+    serif;
+  white-space: nowrap;
+}
+.brand span {
+  margin-right: 0.4rem;
+}
+.account,
+.actions,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.heading {
+  justify-content: space-between;
+}
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: 1.5rem 1rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1.5rem;
+}
+aside,
+nav,
+form,
+fieldset,
+label {
+  display: grid;
+  gap: 0.65rem;
+}
+aside {
+  align-self: start;
+}
+nav button {
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.active {
+  background: #dfebe3;
+  font-weight: 700;
+}
+.primary {
+  background: #21654f;
+  color: white;
+  border-color: #21654f;
+}
+.panel,
+.signin {
+  background: white;
+  border: 1px solid #d7dfd9;
+  border-radius: 0.8rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.signin {
+  max-width: 26rem;
+  margin: 8vh auto;
+}
+.signin form {
+  margin-bottom: 1.2rem;
+}
+h1 {
+  font:
+    600 2rem Georgia,
+    serif;
+  margin: 0.35rem 0 1rem;
+  overflow-wrap: anywhere;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #bac8bf;
+  border-radius: 0.4rem;
+  color: inherit;
+  background: white;
+}
+header button {
+  color: #214c40;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+input,
+textarea {
+  width: 100%;
+  min-width: 0;
+}
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+label {
+  gap: 0.2rem;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ce821f;
+}
+.search {
+  margin: 0.4rem 0 1rem;
+}
+.row {
+  display: grid;
+  gap: 0.15rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #e3e8e4;
+  border-radius: 0;
+  padding: 0.8rem 0.4rem;
+}
+.sender,
+.subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread .subject,
+.unread .sender {
+  font-weight: 700;
+}
+.row time {
+  color: #52635a;
+  font-size: 0.9rem;
+}
+.subject {
+  grid-column: 1/-1;
+}
+.empty {
+  padding: 2rem 0;
+  color: #58655e;
+}
+.alert {
+  background: #fff1d7;
+  padding: 0.8rem;
+}
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem 0;
+}
+.actions {
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+.attachment {
+  display: block;
+}
+.signin a,
+a {
+  color: #21654f;
+}
+@media (max-width: 650px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  aside > .primary {
+    margin-bottom: 0.5rem;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+    gap: 0.25rem;
+  }
+  main {
+    padding: 1rem 0.7rem;
+  }
+  .brand {
+    font-size: 1.25rem;
+  }
+  .account {
+    gap: 0.4rem;
+  }
+}
+
+.display,
+.display label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.display {
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.display input {
+  width: auto;
+}
+.thread {
+  margin-top: 0.6rem;
+  background: #edf3ed;
+  font-size: 0.85rem;
+}

@@ -25,6 +25,25 @@ pub struct AboutConfig {
     pub links: &'static [(&'static str, &'static str)],
 }
 
+impl AboutConfig {
+    pub(crate) fn capabilities(&self, led: Option<&str>) -> Vec<String> {
+        let mut hardware: Vec<_> = self.hardware.iter().map(|s| s.to_string()).collect();
+        if let Some(kind) = led {
+            if !self
+                .hardware
+                .iter()
+                .any(|h| *h == "led" || h.starts_with("led:"))
+            {
+                hardware.push(kind.into());
+            }
+            if !self.hardware.contains(&"status:morse") {
+                hardware.push("status:morse".into());
+            }
+        }
+        hardware
+    }
+}
+
 message! {
     pub struct AboutLink {
         /// `home`, `admin`, `metrics`, `sys`, `log`, `schema`, `trust`, `ca`, or app-defined.
@@ -76,6 +95,21 @@ mod tests {
     use crate::desktop::DesktopPlatform;
     use crate::site::{Config, Scratch};
     use crate::{http, Reply, Request, Service, Site};
+
+    #[test]
+    fn morse_capability_follows_the_board() {
+        let mut a = super::AboutConfig::default();
+        assert!(a.capabilities(None).is_empty());
+        assert_eq!(
+            a.capabilities(Some("led:gpio")),
+            ["led:gpio", "status:morse"]
+        );
+        a.hardware = &["sd-slot", "led:rgb"];
+        assert_eq!(
+            a.capabilities(Some("led:rgb")),
+            ["sd-slot", "led:rgb", "status:morse"]
+        );
+    }
 
     struct Nothing;
     impl Service for Nothing {

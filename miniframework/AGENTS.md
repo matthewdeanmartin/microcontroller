@@ -26,8 +26,9 @@ from a copy of one of them.
 - **Shell:** Git Bash, `make` targets. Python via `uv run` only. Firmware
   builds work from Git Bash (`tools/build-firmware.sh` sets up ESP-IDF).
 - **Never flash, erase, or reset a board without asking the user first.**
-  There are (at least) two S2 Minis: `80:65:99:f0:7b:68` runs housemetrics,
-  `80:65:99:f0:1c:9c` is NanaCoin's second bank. `tools/flash.sh` prints the
+  There are (at least) two S2 Minis: `80:65:99:f0:7b:68` is the ops.local
+  Angular host (`apps/ops_web`), and `80:65:99:f0:1c:9c` runs housemetrics.
+  `tools/flash.sh` prints the
   MAC and refuses to overwrite a NanaCoin ledger without
   `--replace-nanacoin`; that flag needs the user's explicit OK.
 - **Never create a certificate authority.** HTTPS certificates are signed by

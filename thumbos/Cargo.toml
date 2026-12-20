@@ -1,0 +1,44 @@
+[package]
+name = "thumbos"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+mailparse = { version="0.19",optional=true }
+getrandom = {version="0.3",optional=true}
+image = {version="0.25",default-features=false,features=["jpeg","png"],optional=true}
+native-tls = {version="0.2",optional=true}
+httparse = "1"
+percent-encoding = "2"
+webbrowser = {version="1.2",optional=true}
+mdns-sd = {version = "0.13", optional = true}
+time = {version = "0.3",features=["local-offset"], optional = true}
+shoji-model = { path = "shoji-model" }
+reqwest = { version = "0.13", default-features = false, features = ["blocking","native-tls-no-alpn","json","query"], optional = true }
+tempfile = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+fs2 = "0.4"
+sha2 = "0.10"
+tungstenite = "0.28"
+base64 = "0.22"
+eframe = { version = "0.33", default-features = false, features = ["default_fonts","glow","x11","wayland"], optional = true }
+rfd = { version = "0.17", optional = true }
+serialport = { version = "4", default-features = false }
+[features]
+default = ["desktop"]
+desktop = ["dep:mailparse","dep:image","dep:getrandom","dep:native-tls","dep:webbrowser","dep:mdns-sd","dep:time","dep:eframe", "dep:rfd", "dep:reqwest"]
+[[bin]]
+name = "shoji-server"
+required-features = ["desktop"]
+
+[[bin]]
+name = "shoji-media"
+required-features = ["desktop"]
+
+[profile.dev]
+debug = 0
+
+[[bin]]
+name = "shoji"
+required-features = ["desktop"]

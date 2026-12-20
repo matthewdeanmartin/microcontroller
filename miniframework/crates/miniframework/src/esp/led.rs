@@ -22,6 +22,12 @@ const TROUBLE: [u8; 3] = [32, 0, 0];
 /// Connecting (no Wi-Fi) on an RGB pixel.
 const CONNECTING: [u8; 3] = [24, 12, 0];
 
+static HARDWARE: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+
+pub(super) fn capability() -> Option<&'static str> {
+    HARDWARE.get().copied()
+}
+
 static STATE: AtomicU8 = AtomicU8::new(0);
 /// A light was started (boards without one report no status).
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -157,6 +163,10 @@ fn pixel(pin: AnyOutputPin<'static>, light: Light, color: [u8; 3]) -> Result<(),
 }
 
 pub fn start(led: Led, psram_stack: bool) {
+    let _ = HARDWARE.set(match &led.output {
+        LedOutput::Gpio { .. } => "led:gpio",
+        LedOutput::Ws2812 { .. } => "led:rgb",
+    });
     let reason = reset_reason();
     let light = Light::new(led.phrase, reason);
     let kind = match &led.output {

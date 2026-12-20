@@ -61,6 +61,10 @@ use std::time::{Duration, Instant};
 
 mod incidents;
 mod led;
+
+pub(crate) fn led_capability() -> Option<&'static str> {
+    led::capability()
+}
 #[cfg(feature = "ota")]
 pub mod ota;
 mod wifi;
@@ -169,6 +173,19 @@ pub(crate) enum LedOutput {
 }
 
 impl Led {
+    /// Bind a board-owned output to the common startup and health signals.
+    /// Only use a pin specified by the board profile. No GPIO is probed.
+    pub fn morse(
+        pin: impl OutputPin + Into<AnyOutputPin<'static>> + 'static,
+        wiring: crate::status::Wiring,
+        phrase: &'static str,
+    ) -> Result<Self, sys::EspError> {
+        match wiring {
+            crate::status::Wiring::Gpio { active_high } => Self::new(pin, active_high, phrase),
+            crate::status::Wiring::Ws2812 { rgb } => Ok(Self::ws2812(pin, rgb, phrase)),
+        }
+    }
+
     /// The ESP32-S2 Mini's blue LED.
     pub fn s2_mini(
         pin: impl OutputPin + 'static,
@@ -756,10 +773,10 @@ impl Board {
                 let started = restart_started.get_or_insert_with(Instant::now);
                 let tls_drained = TLS_RESTART.load(std::sync::atomic::Ordering::SeqCst) != 1;
                 // Finish sessions already accepted, but accept no new sockets.
-                while let Some(socket) = handoff.try_recv() {
+                while let Some(socket) = handoff.try_recv_if(mux.has_room(true)) {
                     mux.add(socket);
                 }
-                if mux.close_idle() && tls_drained {
+                if mux.close_idle() && tls_drained && handoff.is_empty() {
                     RESTART.commit(&RESTART_RTC);
                     // SAFETY: all serving connections drained; caller owns
                     // quiescing its own background storage work.
@@ -773,7 +790,7 @@ impl Board {
                 restart_started = None;
                 log::warn!("planned restart cancelled: connections did not drain in 30 seconds");
             }
-            if let Some(socket) = handoff.try_recv() {
+            if let Some(socket) = handoff.try_recv_if(mux.has_room(true)) {
                 mux.add(socket);
             }
             // Accept only with room: extra connections wait in the backlog.
@@ -1215,49 +1232,7 @@ impl Conn for Socket {
     }
 }
 
-/// Finished TLS sessions, from the handshake task to the serving loop.
-///
-/// A mutex-guarded queue, not `std::sync::mpsc::sync_channel`: that channel
-/// is lock-free, and its `try_recv` spins while a sender is between claiming
-/// a slot and publishing it. On one core, with the receiver at a higher
-/// priority than the sender (the C6 profile: serving task 5, handshakes 4),
-/// a sender preempted at that moment never runs again; the serving task
-/// spun in `try_recv` and the task watchdog fired (October 17, 2026). A
-/// FreeRTOS mutex inherits priority instead, and the receiver only ever
-/// `try_lock`s, so the serving loop never waits on the handshake task.
-pub(crate) struct Handoff {
-    queue: Mutex<std::collections::VecDeque<Socket>>,
-    capacity: usize,
-}
-
-impl Handoff {
-    fn new(capacity: usize) -> Self {
-        Self {
-            queue: Mutex::new(std::collections::VecDeque::with_capacity(capacity)),
-            capacity,
-        }
-    }
-
-    /// Queues a session; gives it back when the queue is full.
-    #[cfg_attr(not(feature = "tls"), allow(dead_code))]
-    fn try_send(&self, socket: Socket) -> Result<(), Socket> {
-        let mut queue = self.queue.lock().unwrap_or_else(|e| e.into_inner());
-        if queue.len() >= self.capacity {
-            return Err(socket);
-        }
-        queue.push_back(socket);
-        Ok(())
-    }
-
-    /// A queued session, if any, without waiting for the lock.
-    fn try_recv(&self) -> Option<Socket> {
-        match self.queue.try_lock() {
-            Ok(mut queue) => queue.pop_front(),
-            Err(std::sync::TryLockError::Poisoned(e)) => e.into_inner().pop_front(),
-            Err(std::sync::TryLockError::WouldBlock) => None,
-        }
-    }
-}
+type Handoff = crate::handoff::Handoff<Socket>;
 
 /// The handshake task. At most one handshake in flight on a single-core
 /// board: two concurrent ECDHE computations would just take twice as long.
@@ -1302,7 +1277,7 @@ fn handshakes(
     {
         cfg.alpn_protos = protocols.as_mut_ptr();
     }
-    let mut pending: Vec<(Socket, Instant)> = Vec::with_capacity(pending_limit);
+    let mut pending: Vec<(Socket, Option<Instant>)> = Vec::with_capacity(pending_limit);
     let mut turns = 0u32;
     loop {
         SIGNALS.tls_beat();
@@ -1340,7 +1315,7 @@ fn handshakes(
                         let started =
                             unsafe { sys::esp_tls_server_session_init(&mut cfg, fd, tls.as_ptr()) };
                         if started == sys::ESP_OK {
-                            pending.push((socket, Instant::now()));
+                            pending.push((socket, Some(Instant::now())));
                         } else {
                             STATS.tls_failures.fetch_add(1, Relaxed);
                             events::emit(Event::TlsInitFailed { code: started });
@@ -1354,7 +1329,18 @@ fn handshakes(
         }
         let mut i = 0;
         while i < pending.len() {
-            if pending[i].1.elapsed() >= TIMEOUT {
+            // None means the handshake is complete. Keep the session in its
+            // existing bounded pending slot until handoff has capacity. Never
+            // run TLS handshake code or its timeout again for this session.
+            if pending[i].1.is_none() {
+                let (socket, _) = pending.swap_remove(i);
+                if let Err(socket) = ready.try_send(socket) {
+                    pending.push((socket, None));
+                    break;
+                }
+                continue;
+            }
+            if pending[i].1.unwrap().elapsed() >= TIMEOUT {
                 STATS.tls_failures.fetch_add(1, Relaxed);
                 events::emit(Event::TlsTimeout {
                     ms: TIMEOUT.as_millis() as u32,
@@ -1373,12 +1359,12 @@ fn handshakes(
                     {
                         socket.h2 = negotiated_h2(tls);
                     }
-                    let ms = began.elapsed().as_millis() as u32;
+                    let ms = began.unwrap().elapsed().as_millis() as u32;
                     STATS.handshake(ms);
                     events::emit(Event::Handshake { ms });
-                    if ready.try_send(socket).is_err() {
-                        STATS.rejected.fetch_add(1, Relaxed);
-                        events::emit(Event::HandoffFull);
+                    if let Err(socket) = ready.try_send(socket) {
+                        pending.push((socket, None));
+                        break;
                     }
                 }
                 sys::ESP_TLS_ERR_SSL_WANT_READ | sys::ESP_TLS_ERR_SSL_WANT_WRITE => i += 1,
@@ -1387,7 +1373,7 @@ fn handshakes(
                     let (socket, began) = pending.swap_remove(i);
                     events::emit(Event::TlsFailed {
                         code,
-                        ms: began.elapsed().as_millis() as u32,
+                        ms: began.unwrap().elapsed().as_millis() as u32,
                     });
                     let peer = socket
                         .tcp
@@ -1397,7 +1383,7 @@ fn handshakes(
                     log::warn!(
                         "TLS handshake failed: {code} ({:#x}) after {} ms from {peer}",
                         -code,
-                        began.elapsed().as_millis()
+                        began.unwrap().elapsed().as_millis()
                     );
                 }
             }

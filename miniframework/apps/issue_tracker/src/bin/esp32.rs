@@ -1,5 +1,5 @@
-//! issue_tracker firmware for `ops.local`, on the Waveshare
-//! ESP32-S3-Touch-LCD-2 for now (the screen is not used). Build with
+//! issue_tracker firmware for `ops-api.local`, on the ESP32-S3 N16R8
+//! DevKitC-1 with its GPIO48 RGB status LED. Build with
 //! `make tracker-firmware`; read DEPLOY.md before flashing.
 #[cfg(not(target_os = "espidf"))]
 compile_error!("build the firmware with `make tracker-firmware` (Xtensa target, --features esp32)");
@@ -7,16 +7,16 @@ compile_error!("build the firmware with `make tracker-firmware` (Xtensa target, 
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::sys;
 use miniframework::esp::ota::{self as esp_ota, EspSlot};
-use miniframework::esp::{self, BoardConfig};
+use miniframework::esp::{self, BoardConfig, Led};
 use miniframework::mux::Limits;
-use miniframework::{Config, Site};
+use miniframework::Site;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
 const HOSTNAME: &str = match option_env!("TRACKER_HOSTNAME") {
     Some(h) => h,
-    None => "ops",
+    None => "ops-api",
 };
 
 mod bundle {
@@ -94,8 +94,8 @@ fn run() -> Result<(), esp::Error> {
             setup_network: None,
             force_setup: false,
             mdns_https_path: "/",
-            // The board has no status LED.
-            led: None,
+            // N16R8 WS2812: POST/reset codes, startup faults and healthy Morse.
+            led: Some(Led::ws2812(peripherals.pins.gpio48, [0, 0, 24], "ops-api")),
         },
         peripherals.modem,
     )?;
@@ -140,7 +140,7 @@ fn run() -> Result<(), esp::Error> {
     esp_ota::confirm_when_healthy(Duration::from_secs(60), || {
         option_env!("TRACKER_DRILL") != Some("unhealthy")
     });
-    let mut config = Config::new("issue_tracker", format!("{HOSTNAME}.local"));
+    let mut config = issue_tracker::site_config(format!("{HOSTNAME}.local"));
     config.assets = bundle::assets();
     config.ca_der = Some(include_bytes!("../../certs/household-ca.der"));
     config.proto_package = "issue_tracker";

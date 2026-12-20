@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Scope, describe } from './logic';
+import { apiUrl } from './api-origin';
 
 export interface Comment { at: number; author: string; kind: 'comment' | 'occurrence' | 'event'; body: string }
 export interface IssueSummary {
@@ -38,6 +39,7 @@ function read(): string {
  */
 @Injectable({ providedIn: 'root' })
 export class Api {
+  readonly url = (path: string) => apiUrl(globalThis.location?.hostname ?? "", path);
   readonly key = signal(read());
   readonly who = signal<{ name: string; scope: Scope } | null>(null);
   readonly scope = computed(() => this.who()?.scope ?? null);
@@ -52,7 +54,7 @@ export class Api {
     if (this.key()) headers['Authorization'] = `Bearer ${this.key()}`;
     let response: Response;
     try {
-      response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      response = await fetch(this.url(path), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch {
       throw new ApiError(0, describe(0, null));
     }
@@ -68,7 +70,7 @@ export class Api {
     if (this.key()) headers['Authorization'] = `Bearer ${this.key()}`;
     let response: Response;
     try {
-      response = await fetch(path, { method: 'POST', headers, body: file });
+      response = await fetch(this.url(path), { method: 'POST', headers, body: file });
     } catch {
       throw new ApiError(0, describe(0, null));
     }

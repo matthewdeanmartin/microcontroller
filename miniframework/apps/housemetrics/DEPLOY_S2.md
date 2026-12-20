@@ -1,5 +1,12 @@
 # Deploy housemetrics to the ESP32-S2 Mini
 
+## October 28, 2026: original collector repurposed
+
+The owner repurposed `80:65:99:f0:7b:68` as the ops.local Angular host.
+Its registry is now `apps/ops_web/boards.py`; the obsolete `s2v2` housemetrics
+entry was removed. See `apps/ops_web/README.md` for deployment verification.
+The current housemetrics board `80:65:99:f0:1c:9c` was not changed.
+
 ## October 19, 2026: owner correction, permanent housemetrics.local identity
 
 The owner clarified that one S2 remains the collector and the other will be
