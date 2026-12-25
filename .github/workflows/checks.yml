@@ -1,0 +1,188 @@
+# Runs the same gates as on the owner's PC. Apps in other repos
+# (nanacoin, mastomini, merit_ledger, partylocal, remotestorage) run their own.
+# Firmware needs the ESP-IDF toolchain and is not built here.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: always
+  CI: 'true'
+  NG_CLI_ANALYTICS: 'false'
+  # The version on the owner's PC. A newer clippy must not turn main red by itself.
+  RUST_VERSION: 1.100.1
+jobs:
+  framework:
+    name: miniframework
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - name: Install the web workspace
+        working-directory: microcontroller/miniframework/web
+        run: npm ci
+      - name: Check
+        working-directory: microcontroller/miniframework
+        run: make check CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+
+  gamematcher:
+    name: gamematcher
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Install the UI's packages
+        working-directory: microcontroller/gamematcher/ui
+        run: npm ci
+      - name: Check
+        working-directory: microcontroller/gamematcher
+        run: make check
+
+  homemail:
+    name: homemail
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Build the webmail
+        working-directory: microcontroller/homemail/web
+        run: |
+          npm ci
+          npm run build
+      - name: Format, lint and test
+        working-directory: microcontroller/homemail
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  neonleaf:
+    name: neonleaf
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint and test
+        working-directory: microcontroller/neonleaf
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  tsukumogami:
+    name: tsukumogami
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint and test
+        working-directory: microcontroller/tsukumogami
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  shoji-ui:
+    name: shoji-ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint and test
+        working-directory: microcontroller/thumbos/shoji-ui
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  kotodama:
+    name: kotodama (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint and test
+        working-directory: microcontroller/kotodama
+        shell: bash
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  thumbos:
+    name: thumbos (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Format, lint and test
+        working-directory: microcontroller/thumbos
+        shell: bash
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
