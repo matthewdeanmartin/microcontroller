@@ -1,5 +1,7 @@
 # microcontroller
 
+[Product page](https://matthewdeanmartin.github.io/microcontroller/)
+
 Self-hosted web things on cheap ESP32 boards: small always-on servers for one
 household. No soldering, no GPIO wiring.
 
