@@ -681,7 +681,7 @@ mod tests {
         let mut a = Api::new(
             std::env::var("SHOJI_SERVICE").unwrap(),
             "--served".into(),
-            None,
+            std::env::var("SHOJI_SERVICE_IP").ok(),
             false,
         );
         let doc = discover(&mut a).unwrap();

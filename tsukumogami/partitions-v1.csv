@@ -1,0 +1,6 @@
+# Keep the app below the P4 16 MiB mapping boundary.
+# Name, Type, SubType, Offset, Size
+factory, app, factory, 0x700000, 0x300000
+nvs, data, nvs, 0x1000000, 0x10000
+phy_init, data, phy, 0x1010000, 0x1000
+storage, data, fat, 0x1200000, 0xe00000

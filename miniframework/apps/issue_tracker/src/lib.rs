@@ -43,6 +43,8 @@ pub fn build(
 /// Allow only the two intended frontend origins; do not enable wildcard CORS.
 pub fn site_config(host: impl Into<String>) -> miniframework::Config {
     let mut config = miniframework::Config::new("issue_tracker", host);
+    config.about.title = "Issue Tracker";
+    config.about.links = shoji_ui::LINKS;
     config
         .origins
         .extend(["http://ops.local".into(), "https://ops.local".into()]);

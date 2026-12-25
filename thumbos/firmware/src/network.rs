@@ -99,6 +99,30 @@ fn route(
         let raw = crate::media::read_header(&mut input)?;
         let first = raw.lines().next().unwrap_or_default();
         let path = first.split_whitespace().nth(1).unwrap_or_default();
+        if first.starts_with("GET ")
+            && (path.starts_with("/.well-known/") || path.starts_with("/shoji/info"))
+        {
+            let mut id = [0u8; 6];
+            if unsafe { sys::esp_efuse_mac_get_default(id.as_mut_ptr()) } != 0 {
+                return Err(io::Error::other("Cannot read board identity"));
+            }
+            let mac = id
+                .iter()
+                .map(|v| format!("{v:02x}"))
+                .collect::<Vec<_>>()
+                .join(":");
+            if let Some(doc) = crate::catalog::document(path, &mac, crate::uptime_ms()) {
+                let body = serde_json::to_vec(&doc)?;
+                crate::media::headers(
+                    input.get_mut(),
+                    "200 OK",
+                    "application/json",
+                    body.len() as u64,
+                    "",
+                )?;
+                return input.get_mut().write_all(&body);
+            }
+        }
         if path == "/maintenance" {
             return crate::maintenance::serve(&mut input, &raw, flash, rack, token!("owner"));
         }

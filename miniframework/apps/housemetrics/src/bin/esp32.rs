@@ -148,6 +148,8 @@ fn run() -> Result<(), esp::Error> {
     // Oct 19 S2 baseline: ~31 KiB free, ~30 KiB minimum. Keep 16 KiB
     // fail, warn only below 24 KiB instead of warning at normal idle.
     config.ops.heap_warn = 24 * 1024;
+    config.about.title = "HouseMetrics";
+    config.about.links = shoji_ui::LINKS;
     config.body_limit = profile.body_limit;
     config.response_limit = profile.response_limit;
     config.assets = bundle::assets();

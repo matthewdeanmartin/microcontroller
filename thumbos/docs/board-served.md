@@ -1,5 +1,7 @@
 # Party and board-served Shoji UI
 
+See also [HouseMetrics, Operations, Game Matcher, Bot Manager and Documents](household-boards.md).
+
 Sprint 74 · December 20, 2026
 
 In Git Bash at the repository root, run `./thumbos/fusuma`. Press **F10 → Party**. To choose a particular device, use **Program Manager → Discover**, then double-click the application. `make party` in `thumbos` builds and opens the standalone window. The [Party website](https://party.local/) still works independently.
@@ -73,3 +75,11 @@ Choose **F10 → TownSquare** and authorize with the existing Mastomini OAuth fl
 Choose **Full desktop** for the existing REST client, including remote posts, notifications, threads, profile tools and media. Use **Board UI** to switch back. Save or discard drafts before switching. The same login stays active. On older Mastomini firmware without a Shoji link the window opens the desktop client automatically. The sign-in and authorization UI remains local.
 
 The [Mastomini catalogue](https://mastomini.local/.well-known/miniframework) also advertises the web app and instance information. The guest [Shoji screen](https://mastomini.local/api/v1/shoji) has sign-in instructions. Only authorized requests can see a timeline. The in-memory contracts exercise six signed-in screens and the Mastodon API. Live checks use public data only.
+
+## Home Mail
+
+Reopen Fusuma and choose **F10 → Post Office**. Sign in once. Home Mail now supplies the folder browser, six newest messages at a time and plain-text previews. **Older** continues with the next group. **Newest** returns to the top. Reading a preview preserves unread status.
+
+Choose **Full desktop** to compose, reply, manage read status, see attachments or open longer messages. Save or discard edits before returning to **Board UI**. Both views share the same session. Boards with no Shoji link still open the full client. A guest opening [the screen directly](https://homemail.local/mail-api/shoji) sees only sign-in instructions.
+
+The S3 passed live checks for certificate identity, catalogue discovery, guest navigation, health and all three mail listeners on December 20. Disposable mailboxes covered login, paging, sign-out and account isolation. Live checks did not open personal mail.

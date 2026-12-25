@@ -129,12 +129,16 @@ fn inspect(origin: &str, ip: Option<&str>) -> Result<Profile> {
                 .unwrap_or_default()
                 .to_ascii_lowercase(),
             peer,
-            doc["title"]
-                .as_str()
-                .unwrap_or(app)
-                .chars()
-                .take(48)
-                .collect(),
+            if suite::served::endpoint(&doc, "shoji").is_some() {
+                doc["title"]
+                    .as_str()
+                    .unwrap_or(app)
+                    .chars()
+                    .take(48)
+                    .collect()
+            } else {
+                String::new()
+            },
         )
     } else {
         let response = client
@@ -276,7 +280,7 @@ mod tests {
     fn live_public_screen_identity() {
         let origin = std::env::var("SHOJI_SERVICE").unwrap();
         let p = inspect(&origin, std::env::var("SHOJI_SERVICE_IP").ok().as_deref()).unwrap();
-        assert!(matches!(p.kind, Kind::Published | Kind::Party | Kind::Town));
+        assert!(!p.published.is_empty());
         if let Some(saved) = Settings::default()
             .profiles
             .into_iter()

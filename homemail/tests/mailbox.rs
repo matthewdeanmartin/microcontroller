@@ -103,6 +103,7 @@ impl Browser<'_> {
             ("Origin".into(), "https://home".into()),
             ("Host".into(), "home".into()),
             ("Cookie".into(), self.cookie.clone()),
+            ("Accept".into(), "application/json".into()),
         ];
         let req = Request::new(m, &uri, &headers, body, true);
         let (mut buf, mut scratch) = (vec![], vec![]);
@@ -343,4 +344,47 @@ fn pop_quit_uses_snapshot_uids_across_an_imap_move_and_delivery() {
     assert_eq!(browser.request("GET", "raw?folder=Trash&uid=1", b"").1, raw);
     assert!(imap.ok("UID SEARCH ALL").contains("* SEARCH 3\r\n"));
     imap.ok("LOGOUT");
+}
+
+#[test]
+fn shoji_navigation_is_read_only_paged_and_scoped_to_the_session() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = Arc::new(Accounts::open(&dir.path().join("accounts")).unwrap());
+    let alice = a.add_generated("alice").unwrap();
+    let bob = a.add_generated("bob").unwrap();
+    let store = Arc::new(Store::open(&dir.path().join("mail")).unwrap());
+    let web = Web::with_store(Some(a.clone()), Some(store.clone()));
+    let mut browser = Browser {
+        web: &web,
+        cookie: String::new(),
+    };
+    for i in 1..=7 {
+        let mime = if i == 6 { "text/html" } else { "text/plain" };
+        store.deliver(&a,"alice",&["alice".into()],format!("From: alice@home.local\r\nSubject: letter {i}\r\nContent-Type: {mime}\r\n\r\nhello {i}\r\n").as_bytes()).ok().unwrap();
+    }
+    let welcome = browser.list("shoji");
+    assert_eq!(welcome["account"], "");
+    assert!(!welcome.to_string().contains("alice"));
+    browser.login("alice", &alice);
+    let home = browser.list("shoji");
+    let follow = |v: &Value| format!("shoji{}", v["target"].as_str().unwrap());
+    let inbox = follow(&home["controls"][0]);
+    let page = browser.list(&inbox);
+    let rows = &page["controls"];
+    assert_eq!(rows[0]["label"], "letter 7");
+    assert_eq!(rows[6]["label"], "Older");
+    let detail = follow(&rows[0]);
+    assert!(browser.list(&detail).to_string().contains("hello 7"));
+    assert!(!browser
+        .list(&follow(&rows[1]))
+        .to_string()
+        .contains("hello 6"));
+    let older = browser.list(&follow(&rows[6]));
+    assert_eq!(older["controls"][0]["label"], "letter 1");
+    assert_eq!(browser.list("sync?folder=INBOX")["items"][6]["flags"], 0);
+    assert_eq!(browser.request("GET", "shoji?mailbox=stale", &[]).0, 409);
+    browser.login("bob", &bob);
+    assert_eq!(browser.request("GET", &detail, &[]).0, 409);
+    assert_eq!(browser.request("POST", "logout", &[]).0, 200);
+    assert_eq!(browser.list(&detail), welcome);
 }

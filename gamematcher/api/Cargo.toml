@@ -37,6 +37,7 @@ http2 = ["https", "miniframework/http2"]
 gate = []
 
 [dependencies]
+shoji-ui = { path = "../../thumbos/shoji-ui" }
 miniframework = { path = "../../miniframework/crates/miniframework", default-features = false, features = ["gzip", "session", "oauth", "ops"] }
 sha2 = { version = "0.10", default-features = false }
 hmac = "0.12"

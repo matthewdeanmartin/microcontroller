@@ -8,6 +8,8 @@ The original three clients use the existing HTTPS APIs on the boards. [TownSquar
 
 ## Bot Manager · 62–63
 
+See the [household bot roadmap](program-manager.md#household-bot-roadmap) for planned work.
+
 ![Bot Manager roster and details in the Windows 3.11 style](bots.png)
 
 1. Sign in with the existing Mastomini Bots administrator password. **Review** collects missing setup, profile problems, retries and failed last runs or checks. **Busy** collects running and queued work. Sort by name, review status or next run. Search across the name, ID, description, schedule and instance.
@@ -36,7 +38,7 @@ Use a Home Mail account and password. Switch folders, filter headers, open a mes
 
 A single attachment can contain at most 24 KiB. The complete MIME message must fit 64 KiB after encoding. If a delivery loses its response, retry the unchanged message from the same editor. Shoji retains the original bytes and receipt key in memory. Editing the draft or closing the editor ends that retry guarantee. After an uncertain result, check Sent before starting a new message.
 
-Use `make mail` for the standalone window. The Home Mail board was disconnected during development.
+Use `make mail` for the standalone window. The S3 now opens a [board-served folder browser](board-served.md#home-mail) after sign-in. Choose **Full desktop** for the reading pane and editing features shown above.
 
 ## Registry and sign-in · 58–59
 
@@ -76,8 +78,21 @@ make desktop-screens
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-**Contracts** uses the sibling Mastomini and Mastomini Bots checkouts plus Home Mail in this monorepo. It creates disposable local fixtures in `.local`, exercises the Mastomini OAuth and social routes in memory, loads all 17 bots and 378 settings from an empty in-memory bot service, and checks an outgoing MIME message with Home Mail's validator. It does not contact real services. The projects have separate lockfiles.
+**Contracts** uses the sibling Mastomini and Mastomini Bots checkouts plus Home Mail in this monorepo. It creates disposable local fixtures in `.local`, exercises the Mastomini OAuth and social routes in memory, loads all 17 bots and 389 settings from an empty in-memory bot service, and checks an outgoing MIME message with Home Mail's validator. It does not contact real services. The projects have separate lockfiles.
 
 **Desktop screens** runs with discovery disabled in a separate settings directory, captures all seven styles and 13 new windows, then restores a normal client build. The in-process test also renders all 13 windows in each style at 800×520 and 1280×800 and checks for failed or off-desktop windows.
 
 **Hardware during these sprints** was verified on Chonkster. For the newer Party and Mastomini checks see [board-served Shoji](board-served.md). See the [deployment receipt](p4.md). The [desktop overview](fusuma.md) explains window management and keyboard shortcuts. Live login and delivery on the household services remain to be checked when the boards are available.
+
+## Household bot controls
+
+Reopen Fusuma with `./thumbos/fusuma` in Git Bash. Use **Full desktop** after signing in to TownSquare or Bot Manager. These controls use the same board APIs as the websites.
+
+- **TownSquare → a local author → Local activity report** reads the last 24 hours or seven days using an existing follower session. Review the hourly totals and anonymized incident history before saving JSON. Only recognized SRE wording contributes incident details. Missing access is reported separately from zero posts. Keep the member session and private posts on the machine.
+- **Bot Manager → SRE → Incidents** shows why the last checks did or did not publish. **Mute 1 hour** pauses incident posts for one board while its raw health checks continue. The default policy opens one thread after three consecutive misses and closes it with one reply after two consecutive valid first-attempt health responses. A retry-only success, missing endpoint or skipped scheduled interval interrupts confirmation. Each board shows the last probe outcome and reason for posting or waiting. **Settings** includes a daily digest time and a legacy posting option.
+- **Bot Manager → Fishtank → Preview** draws the board's next four-, six- and eight-resident views using pixel sprites. Hover to identify an animal or bubble. Choose **Settings → Residents** to switch. Eight preserves the previous tank.
+- **Bot Manager → Civilization in a Shoebox → Settings** offers automatic reopening and optional early closure. No votes means the same question is renewed without prompting the model. Disable automatic reopening to use **Reopen this choice** after a silent poll. With early closure enabled, choose solo or two votes. The next check after 12 hours can close a qualifying poll.
+
+Five model-using bots have a **Use tested models** toggle in **Settings**. Turn it off to restore saved model choices. The board's browser admin UI under **Device → OpenRouter** shows its local annual spending guard. SRE runs entirely in Rust, including legacy summaries. See `mastomini_bots/MODEL_REPORT.md` for measured costs and comparisons.
+
+The bot repository has the detailed operator guide in `mastomini_bots/HOUSEHOLD.md` and the synthetic Windows benchmark in `mastomini_bots/scripts/bot_bench.py`. The default benchmark is offline.

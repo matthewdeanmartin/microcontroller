@@ -3,6 +3,8 @@
 #[allow(dead_code)]
 mod app;
 mod bulk;
+#[path = "../../src/catalog.rs"]
+mod catalog;
 #[path = "../../src/cross.rs"]
 mod cross;
 mod flash;

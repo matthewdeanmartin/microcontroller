@@ -51,6 +51,59 @@ pub fn nice_step(min_ms: i64) -> i64 {
 }
 
 impl App {
+    fn screen(&self, req: &Request<'_>) -> Result<shoji_ui::Screen, ApiError> {
+        const PAGE: usize = 12;
+        let mut screen = shoji_ui::Screen::new(
+            "HouseMetrics",
+            &[("Readings", "?page=home"), ("Storage", "?page=store")],
+        );
+        let offset = req.param_num::<usize>("offset")?.unwrap_or(0);
+        let id = req.param_num::<u32>("id")?;
+        let store = self.store.lock().unwrap();
+        if let Some(id) = id {
+            if let Some(series) = store.series(id) {
+                screen.text("Series", &series.key);
+                screen.text("Current", series.last_v);
+                screen.date("Last sample", series.last_t.max(0) as u64 / 1000);
+                screen.text("Samples received", series.total);
+                screen.text("Raw points retained", store.raw_points(id));
+                screen.text("Compressed bytes", store.raw_bits(id) / 8);
+                screen.date("First sample", series.first_t.max(0) as u64 / 1000);
+            } else {
+                screen.text("Series", "No longer available");
+            }
+        } else if req.param("page").as_deref() == Some("store") {
+            screen.text("Series", store.len());
+            screen.text("Blocks in use", store.blocks_used());
+            screen.text(
+                "Retention",
+                "Samples live in memory until evicted or restarted.",
+            );
+        } else {
+            if offset > 0 {
+                screen.go(
+                    "Previous",
+                    &format!("?offset={}", offset.saturating_sub(PAGE)),
+                );
+            }
+            if store.is_empty() {
+                screen.text("Readings", "Waiting for samples");
+            }
+            for (id, series) in store.all().skip(offset).take(PAGE) {
+                screen.row(
+                    &series.key,
+                    series.last_v,
+                    series.last_t.max(0) as u64 / 1000,
+                    &format!("?id={id}"),
+                );
+            }
+            if offset.saturating_add(PAGE) < store.len() {
+                screen.go("Next", &format!("?offset={}", offset + PAGE));
+            }
+        }
+        Ok(screen)
+    }
+
     fn series_list(&self) -> SeriesList {
         let store = self.store.lock().unwrap();
         let series = store
@@ -179,6 +232,7 @@ impl App {
 
     fn route(&self, req: &Request<'_>, reply: &mut Reply<'_>) -> Result<(), ApiError> {
         match (req.method, req.path) {
+            ("GET", shoji_ui::PATH) => reply.wire(req, &self.screen(req)?),
             ("GET", "/api/v1/series") => reply.wire(req, &self.series_list()),
             ("GET", "/api/v1/store") => reply.wire(req, &stats(&self.store.lock().unwrap())),
             ("GET", "/api/v1/query") => self.query(req, reply)?,
@@ -315,5 +369,46 @@ impl Service for App {
             Rows::SCHEMA,
             RowColumns::SCHEMA,
         ]
+    }
+}
+
+#[cfg(test)]
+mod shoji_tests {
+    use super::*;
+    use miniframework::kv::MemKv;
+    #[test]
+    fn readings_are_bounded_and_detail_dates_use_seconds() {
+        let app = crate::build(
+            Arc::new(MemKv::default()),
+            "test",
+            false,
+            &crate::Profile::s2(),
+        );
+        let view = |uri: &str| {
+            app.screen(&Request::new("GET", uri, &[], &[], true))
+                .unwrap()
+        };
+        assert_eq!(view("/api/v1/shoji").controls[0].kind, "text");
+        let mut store = app.store.lock().unwrap();
+        for i in 0..13 {
+            let (id, _) = store
+                .series_id("room", &format!("room={i}"), "temperature")
+                .unwrap();
+            store.insert(id, 1_700_000_000_100, 22.5).unwrap();
+        }
+        drop(store);
+        let first = view("/api/v1/shoji");
+        assert_eq!(
+            first.controls.iter().filter(|c| c.kind == "row").count(),
+            12
+        );
+        assert_eq!(first.controls.last().unwrap().target, "?offset=12");
+        assert_eq!(first.controls[0].time, 1_700_000_000);
+        let detail = view(&format!("/api/v1/shoji{}", first.controls[0].target));
+        assert!(detail
+            .controls
+            .iter()
+            .any(|c| c.label == "Current" && c.value == "22.5"));
+        assert_eq!(view("/api/v1/shoji?offset=12").controls.len(), 2);
     }
 }

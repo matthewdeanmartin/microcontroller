@@ -32,6 +32,8 @@ fn disk(_: io::Error) -> Error {
 #[serde(default)]
 struct Query {
     folder: String,
+    mailbox: Option<String>,
+    before: Option<u32>,
     validity: Option<u32>,
     uid: u32,
     to: String,
@@ -119,7 +121,17 @@ impl MailApi {
                 answer(reply, json!({}));
                 return Ok(());
             }
-            let id = state.sessions.check(req, now).ok_or((401, "Sign in"))?;
+            let Some(id) = state.sessions.check(req, now) else {
+                drop(state);
+                if route == "shoji"
+                    && req.method == "GET"
+                    && req.header("X-Homemail-Account").is_empty()
+                {
+                    reply.wire(req, &crate::shoji::welcome());
+                    return Ok(());
+                }
+                return Err((401, "Sign in"));
+            };
             state.owners[id as usize].clone()
         };
         let expected = req.header("X-Homemail-Account");
@@ -131,6 +143,17 @@ impl MailApi {
         let folders = store.folders(&owner);
         let folder = folders.iter().find(|f| f.name == q.folder);
         match (req.method, route) {
+            ("GET", "shoji") => {
+                let view = crate::shoji::screen(
+                    store,
+                    &owner,
+                    &folders,
+                    q.mailbox.as_deref(),
+                    q.before,
+                    q.uid,
+                )?;
+                reply.wire(req, &view);
+            }
             ("GET", "account") => answer(
                 reply,
                 json!({"owner":owner,"folders":folders.iter().map(|f|&f.name).collect::<Vec<_>>(),"people":accounts.directory(store.known_accounts()).map_err(disk)?}),

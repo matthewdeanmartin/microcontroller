@@ -198,7 +198,9 @@ impl Api {
             .request(method, url)
             .timeout(Duration::from_secs(95))
             .header("Origin", &self.base);
-        if matches!(self.flag.as_str(), "--party" | "--served") {
+        if matches!(self.flag.as_str(), "--party" | "--served")
+            || path.starts_with("/mail-api/shoji")
+        {
             r = r.header("Accept", "application/json");
         }
         if !self.user.bearer.is_empty() {
@@ -380,6 +382,46 @@ mod tests {
         );
     }
     #[test]
+    fn activity_report_only_reads_followed_authors() {
+        let mut denied = offline(
+            "--town",
+            Box::new(|req| {
+                assert_eq!(req.url().path(), "/api/v1/accounts/relationships");
+                Ok((
+                    200,
+                    String::new(),
+                    br#"[{"id":"7","following":false}]"#.to_vec(),
+                ))
+            }),
+        );
+        assert!(town::activity_report::fetch(&mut denied, "7", 24).is_err());
+        let mut allowed = offline(
+            "--town",
+            Box::new(|req| {
+                assert_eq!(req.method(), "GET");
+                let data = match req.url().path() {
+                    "/api/v1/accounts/relationships" => json!([{"id":"7","following":true}]),
+                    "/api/v1/accounts/7/statuses"
+                        if req.url().query().unwrap().contains("max_id=1") =>
+                    {
+                        json!([])
+                    }
+                    "/api/v1/accounts/7/statuses" => json!([
+                      {"id":"3","account":{"id":"7"},"visibility":"private","created_at":"2099-12-20T00:00:00Z","content":"Unreachable from SRE after three checks: garden.local."},
+                      {"id":"2","account":{"id":"7"},"visibility":"direct","content":"never include"},
+                      {"id":"1","account":{"id":"8"},"visibility":"private","content":"other"}
+                    ]),
+                    _ => panic!("Unexpected report request"),
+                };
+                Ok((200, String::new(), serde_json::to_vec(&data)?))
+            }),
+        );
+        let report = town::activity_report::fetch(&mut allowed, "7", 24).unwrap();
+        assert_eq!(report["total"], 1);
+        assert_eq!(report["boundary_reached"], true);
+        assert!(!report.to_string().contains("garden"));
+    }
+    #[test]
     fn mailbox_cookie_owner_and_snapshot_paging() {
         let mut a = offline(
             "--mail",
@@ -394,6 +436,15 @@ mod tests {
                 }
                 assert_eq!(h["cookie"], "sid=sample");
                 assert_eq!(h["x-homemail-account"], "test@home.local");
+                match req.url().path() {
+                    "/.well-known/miniframework" => return Ok((200, String::new(),
+                        br#"{"schema":"miniframework.about/1","links":[{"rel":"shoji","href":"/mail-api/shoji"}]}"#.to_vec())),
+                    "/mail-api/shoji" => {
+                        assert_eq!(h["accept"], "application/json");
+                        return Ok((200, String::new(), br#"{"account":"test@home.local"}"#.to_vec()));
+                    }
+                    _ => {}
+                }
                 let args = req.url().query_pairs().collect::<HashMap<_, _>>();
                 assert_eq!(args["folder"], "INBOX");
                 let body = if args["after"] == "0" {
@@ -408,6 +459,10 @@ mod tests {
             }),
         );
         a.login("test".into(), "example".into(), false).unwrap();
+        let doc = served::discover(&mut a).unwrap();
+        let path = served::endpoint(&doc, "shoji").unwrap();
+        assert_eq!(a.get(path).unwrap()["account"], "test@home.local");
+        assert!(matches!(Page::full("--mail"), Page::Mail(_)));
         let v = mail::sync(&mut a, "INBOX").unwrap();
         assert_eq!(v["rows"][0]["uid"], 32);
     }

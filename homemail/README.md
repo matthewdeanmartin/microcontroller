@@ -64,3 +64,11 @@ PYTHONUTF8=1 uv run --project ../miniframework/tools/boardsafe boardsafe-update 
 ```
 
 The updater checks the firmware marker, chip, MAC and partition layout and writes only the application at 0x10000. The 2026-12-20 update verified 2,462,992 bytes. The original owner was still configured, all three TLS mail listeners greeted the client, the web UI loaded and the LED task reported healthy. Physical brightness and wiring require visual confirmation.
+
+## Board-served Post Office
+
+The [catalogue](https://homemail.local/.well-known/miniframework) links to `GET /mail-api/shoji` with the `shoji` relation. Use HTTPS and request JSON. Guests see sign-in instructions. Fusuma uses the existing Home Mail session cookie and account header. Folder links bind the mailbox key and UID validity to the navigation cursor. The server resolves each request against the signed-in owner's folders.
+
+The board lists six messages at a time. Inline plain-text messages up to 8 KiB get an 800-character preview. Open **Full desktop** for larger messages, multipart mail, HTML, attachments and all editing. The [Post Office guide](../thumbos/docs/board-served.md#home-mail) covers the controls.
+
+The second December 20 app-only update used 2,476,432 bytes of the 4 MiB slot. The S3 retained owner setup and served the website, catalogue, guest view and health check. IMAP, POP3 and SMTP returned their TLS greetings.

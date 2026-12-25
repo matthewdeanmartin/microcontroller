@@ -31,6 +31,7 @@ https = ["miniframework/tls"]
 http2 = ["https", "miniframework/http2"]
 
 [dependencies]
+shoji-ui = { path = "../../../thumbos/shoji-ui" }
 miniframework = { path = "../../crates/miniframework", default-features = false, features = ["gzip", "ops"] }
 log = "0.4"
 

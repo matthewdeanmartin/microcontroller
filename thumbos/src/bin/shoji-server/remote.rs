@@ -54,6 +54,13 @@ pub(super) fn http_client(base: &str, ip_var: &str, default_ca: &str) -> Result<
     client_at(base, addr.as_deref(), default_ca)
 }
 pub(super) fn client_at(base: &str, ip: Option<&str>, default_ca: &str) -> Result<Client> {
+    if base == thumbos::player::BASE {
+        let address = match ip {
+            Some(value) => value.parse()?,
+            None => thumbos::player::file_address()?,
+        };
+        return thumbos::player::client(address);
+    }
     let url = Url::parse(base)?;
     if url.origin().ascii_serialization() != base
         || !(url.scheme() == "https"

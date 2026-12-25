@@ -1,0 +1,9 @@
+.local/
+target/
+certs/
+.embuild/
+.env
+__pycache__/
+managed_components/
+sdkconfig
+*.bin

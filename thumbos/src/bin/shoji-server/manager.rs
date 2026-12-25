@@ -101,7 +101,11 @@ impl Profile {
             "{:x}",
             Sha256::digest(format!(
                 "{}{}|{}",
-                if self.kind == Kind::Bots { "bots|" } else { "" },
+                match self.kind {
+                    Kind::Bots => "bots|",
+                    Kind::Published => "served|",
+                    _ => "",
+                },
                 self.origin,
                 self.mac
             ))
@@ -120,7 +124,7 @@ struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            schema: 2,
+            schema: 4,
             apps: vec![],
             profiles: [
                 (Kind::Files, "USB · Chonkster", "80:f1:b2:d7:26:0e"),
@@ -146,6 +150,22 @@ impl Default for Settings {
                     "ac:a7:04:2c:38:b8",
                 ),
                 (Kind::Mail, "https://homemail.local", ""),
+                (
+                    Kind::Published,
+                    "https://gamematcher.local",
+                    "ac:eb:e6:1e:13:40",
+                ),
+                (Kind::Published, "https://ops.local", "80:65:99:f0:7b:68"),
+                (
+                    Kind::Published,
+                    "https://ops-api.local",
+                    "a4:cb:8f:d5:21:88",
+                ),
+                (
+                    Kind::Published,
+                    "https://meritledger.local",
+                    "28:84:85:b1:70:e4",
+                ),
                 (Kind::Party, "https://party.local", "ac:a7:04:2c:29:9c"),
             ]
             .into_iter()
@@ -223,7 +243,60 @@ impl Settings {
             }
             s.schema = 2;
         }
+        if matches!(s.schema, 2 | 3) {
+            for p in Self::default()
+                .profiles
+                .into_iter()
+                .filter(|p| p.kind == Kind::Published)
+            {
+                // A schema-3 user may have explicitly forgotten the earlier hosts.
+                if s.schema == 3
+                    && !matches!(
+                        p.origin.as_str(),
+                        "https://ops-api.local" | "https://meritledger.local"
+                    )
+                {
+                    continue;
+                }
+                if s.profiles.len() < 64 && !s.profiles.iter().any(|old| old.origin == p.origin) {
+                    s.profiles.push(p);
+                }
+            }
+            s.schema = 4;
+        }
     }
+}
+#[test]
+fn published_migration_and_companion_windows_have_distinct_keys() {
+    let mut settings = Settings {
+        schema: 2,
+        ..Settings::default()
+    };
+    settings.profiles.retain(|p| p.kind != Kind::Published);
+    settings.migrate();
+    settings.migrate();
+    let mut keys = std::collections::HashSet::new();
+    assert_eq!(
+        settings
+            .profiles
+            .iter()
+            .filter(|p| p.kind == Kind::Published)
+            .count(),
+        4
+    );
+    for profile in &settings.profiles {
+        assert!(keys.insert(profile.key()));
+        if matches!(profile.kind, Kind::Metrics | Kind::Docs) {
+            let companion = Profile {
+                kind: Kind::Published,
+                ..profile.clone()
+            };
+            assert!(keys.insert(companion.key()));
+        }
+    }
+    settings.profiles.retain(|p| p.kind != Kind::Published);
+    settings.migrate();
+    assert!(!settings.profiles.iter().any(|p| p.kind == Kind::Published));
 }
 #[test]
 fn party_migration_preserves_saved_connections_and_forget() {
@@ -365,20 +438,22 @@ impl Manager {
         self.children.iter().any(|(key, _)| key == &id) || windows::running(&id)
     }
     fn open(&mut self, index: usize) {
-        let e = &self.entries[index];
+        if self.entries[index].online() {
+            self.launch(self.entries[index].profile.clone());
+        }
+    }
+    fn launch(&mut self, profile: Profile) {
         if let Some(bus) = &self.desk {
-            if e.online() {
-                bus.profile(e.profile.clone());
-            }
+            bus.profile(profile);
             return;
         }
-        if !e.online() || self.running(&e.profile) {
+        if self.running(&profile) {
             return;
         }
-        match windows::start(&e.profile) {
+        match windows::start(&profile) {
             Ok(child) => {
-                self.children.push((e.profile.key(), child));
-                self.status = format!("Opening {}…", e.profile.title());
+                self.children.push((profile.key(), child));
+                self.status = format!("Opening {}…", profile.title());
             }
             Err(err) => self.status = format!("Launch failed. {err}"),
         }
@@ -548,6 +623,7 @@ impl Manager {
         });
         ui.separator();
         let mut open = None;
+        let mut board_ui = None;
         ui.columns(2, |cols| {
             section(&mut cols[0], "Household applications");
             paper(&mut cols[0], |ui| {
@@ -673,6 +749,24 @@ impl Manager {
                 {
                     open = Some(i);
                 }
+                if p.kind == Kind::Files && button(ui, "Board UI (Wi-Fi)", e.online()).clicked() {
+                    board_ui = Some(Profile {
+                        kind: Kind::Published,
+                        origin: thumbos::player::BASE.into(),
+                        published: "Chonkster".into(),
+                        ip: None,
+                        ..p.clone()
+                    });
+                }
+                if matches!(p.kind, Kind::Docs | Kind::Metrics)
+                    && !p.published.is_empty()
+                    && button(ui, "Board UI", e.online()).clicked()
+                {
+                    board_ui = Some(Profile {
+                        kind: Kind::Published,
+                        ..p.clone()
+                    });
+                }
                 if p.kind == Kind::Files
                     && button(ui, "Media Player…", !self.player.busy()).clicked()
                 {
@@ -700,6 +794,9 @@ impl Manager {
                 open = None;
             }
         });
+        if let Some(p) = board_ui {
+            self.launch(p);
+        }
         if let Some(i) = open.filter(|&i| i < self.entries.len()) {
             self.open(i);
         }

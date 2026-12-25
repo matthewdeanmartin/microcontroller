@@ -1,40 +1,95 @@
 # microcontroller
 
-Microcontroller experiments, on three boards:
+Self-hosted web things on cheap ESP32 boards: small always-on servers for one
+household. No soldering, no GPIO wiring.
 
-| Board | Chip | Notable |
-|---|---|---|
-| DiGiYes ESP32-S2 Mini V1.0.0 | ESP32-S2FN4R2 | 4MB flash, 2MB PSRAM, native USB only |
-| ESP32-S3-N16R8 | ESP32-S3 | 16MB flash, 8MB octal PSRAM, dual-core, **BLE**, UART bridge |
-| Waveshare ESP32-C6-LCD-1.47 | ESP32-C6FH8 | Attached unit: 8MB flash, 172×320 LCD, RGB LED, microSD slot, Wi-Fi 6 |
+This repo holds the shared framework, several apps, the board notes and the older
+experiments. More apps live in their own repos and build against the framework here.
 
-Focus is **self-hosted web things**: small always-on servers on cheap hardware.
-No soldering, no GPIO wiring.
+## Household apps
 
-## Projects
+These 15 apps run on [`miniframework`](miniframework/) (Rust, with Angular where
+there is a site). Eight are in this repo and seven are in four others.
+
+### In this repo
+
+| App | What it does | Runs on | Address |
+|---|---|---|---|
+| [`housemetrics`](miniframework/apps/housemetrics/) | Collects and graphs readings from the other boards. The framework's reference app. | S2 Mini | `housemetrics.local` |
+| [`issue_tracker`](miniframework/apps/issue_tracker/) | Issues for the house; the SRE bot files them. | S3 | `ops-api.local` |
+| [`ops_web`](miniframework/apps/ops_web/) | Serves the issue tracker's site. | S2 Mini | `ops.local` |
+| [`gamematcher`](gamematcher/) | Plans game nights: post a plan, tick games and times. | Waveshare C6 LCD | `gamematcher.local` |
+| [`homemail`](homemail/) | Household mail over SMTP and IMAP, with a small webmail. | S3 | `homemail.local` |
+| [`neonleaf`](neonleaf/) | A pocket e-reader. Wi-Fi is optional. | Waveshare S3 Touch LCD 2 | `neonleaf.local` |
+| [`tsukumogami`](tsukumogami/) | Tsuku, an agent that keeps a journal and runs tools. | P4 | `tsuku.local` |
+| [`kotodama`](kotodama/) | Speaks announcements for the boards. | Windows PC | `kotodama.local` |
+
+### In their own repos
+
+| App | What it does | Runs on | Address |
+|---|---|---|---|
+| [`nanacoin`](https://github.com/matthewdeanmartin/nanacoin) | Household currency, ledger and marketplace. | S3 | `nanacoin.local` |
+| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_rs` | The household Mastodon server. | P4 | `mastomini.local` |
+| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_bots` | Mastodon bots, including the SRE bot that watches the boards. | S3 | `mastomini-bots.local` |
+| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `minicloud_rs` | File storage, a small MQTT broker and a kitchen screen. | C6 | `minicloud.local` |
+| [`merit_ledger`](https://github.com/matthewdeanmartin/merit_ledger) · `meritledger_rs` | Buddhist practice ledger with a touch screen. | Waveshare S3 Touch LCD 1.47 | `meritledger.local` |
+| [`partylocal`](https://github.com/matthewdeanmartin/partylocal) | Clubs, parties and RSVPs. | S3 | `party.local` |
+| [`remotestorage`](https://github.com/matthewdeanmartin/remotestorage) | Per-person storage for other apps (remoteStorage protocol). | S3 | `remotestorage.local` |
+
+These repos find the framework by relative path, so clone them side by side:
+
+```text
+github/
+  microcontroller/     this repo: miniframework, shoji-ui, shoji-model
+  mastomini/
+  merit_ledger/
+  nanacoin/
+  partylocal/
+  remotestorage/
+```
+
+A change to the framework changes all of them. Before committing one, run each app's
+tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
+
+## Shared pieces and companions
 
 | Project | What it is |
 |---|---|
-| [`miniframework`](miniframework/) | Rust + Angular framework for board-served web apps (HTTP/HTTPS, five wire formats, household CA), extracted from NanaCoin and mastomini. First app: **housemetrics**, a metrics store and dashboard for the **S2 Mini**, with a format lab measuring whether serialization matters. |
-| [`gamematcher`](gamematcher/) | Rust + Angular on the **Waveshare C6** (miniframework app). A household game-night planner: post a plan, tick the games you would play and the times you can do, negotiate in person. Email + PIN accounts over plain HTTP for guests; Mastodon sign-in planned. Spec and sprints in [`gamematcher/spec`](gamematcher/spec/). |
-| [`async_worker_rs`](async_worker_rs/) | Rust on the **S2 Mini**. HTTP 202 job tokens, polling, and a bounded background worker querying NIST time; includes a desktop website preview. |
-| [`hello_wifi`](hello_wifi/) | C / ESP-IDF. Status page over WiFi. |
-| [`hello_wifi_py`](hello_wifi_py/) | MicroPython. Same page, plus a local preview and a 3-second deploy. |
-| [`secret_messages`](secret_messages/) | MicroPython. A pastebin for the house — each message encrypted so only its intended readers can open it. Mastodon DMs the recipient a link, with no key on the board. |
-| [`hello_wifi_s3_py`](hello_wifi_s3_py/) | MicroPython on the **S3**. A live system dashboard — board serves JSON, browser draws the charts — plus the RGB LED as a status indicator. |
-| [`screen_info`](screen_info/) | ESP-IDF on the **Waveshare C6 LCD**. Live screen and LAN dashboard, BOOT switches to memory/storage, numbered POST flashes on the RGB LED. |
+| [`miniframework`](miniframework/) | HTTP, HTTPS and HTTP/2 server, Wi-Fi, storage, sessions, health checks, signed updates and board tools. |
+| [`thumbos`](thumbos/) | Fusuma, the Windows desktop client for the boards, and firmware for the Chonkster file server (`chonkster.local`). |
+| [`thumbos/shoji-ui`](thumbos/shoji-ui/) | Lets a board describe its own desktop screens. Most of the apps above use it. |
+| [`kikimimi`](kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
+| [`p4-ear`](p4-ear/) | One-shot microphone test for the P4 board. |
+| [`homelab`](homelab/) | Angular directory of everything on the home network. |
+
+## Earlier experiments
+
+| Project | What it is |
+|---|---|
+| [`nanacoin`](nanacoin/) | The original TinyGo NanaCoin. Frozen; the Rust version above replaced it. |
+| [`async_worker_rs`](async_worker_rs/) | Rust on the S2 Mini: HTTP 202 job tokens, polling and a bounded background worker. |
+| [`hello_wifi`](hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
+| [`hello_wifi_py`](hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
+| [`hello_wifi_s3_py`](hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
+| [`secret_messages`](secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
+| [`screen_info`](screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
+| [`archive`](archive/) | Retired NanaCoin code, kept for reference. |
+
+## Boards
+
+| Board | Chip | Notable |
+|---|---|---|
+| [DiGiYes ESP32-S2 Mini](BOARD_SKILL_ESP32_S2_MINI.md) | ESP32-S2 | 4 MB flash, 2 MB PSRAM, native USB only |
+| [ESP32-S3-N16R8](BOARD_SKILL_ESP32_S3_N16R8.md) | ESP32-S3 | 16 MB flash, 8 MB PSRAM, dual-core, BLE |
+| [Waveshare S3 Touch LCD 2](BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md) | ESP32-S3 | 240×320 touch screen |
+| [Waveshare S3 Touch LCD 1.47](BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) | ESP32-S3 | Small touch screen, no RGB LED |
+| [Waveshare C6 LCD 1.47](BOARD_SKILL_ESP32_C6_LCD_1_47.md) | ESP32-C6 | 8 MB flash, no PSRAM, 172×320 screen, Wi-Fi 6 |
+| Waveshare ESP32-P4-WIFI6 | ESP32-P4 | The fastest and roomiest. No board page here yet. |
+
+Which physical board runs which app, with hardware addresses:
+[first group](thumbos/docs/household-boards.md), [second group](thumbos/docs/household-boards-2.md).
 
 ## Docs
-
-Board references: [S2 Mini](BOARD_SKILL_ESP32_S2_MINI.md),
-[S3 N16R8](BOARD_SKILL_ESP32_S3_N16R8.md),
-[Waveshare C6 LCD 1.47](BOARD_SKILL_ESP32_C6_LCD_1_47.md),
-[Waveshare S3 Touch LCD 1.47](BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md), and
-[Waveshare S3 Touch LCD 2](BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md).
-
-The Go projects are [`nanacoin`](nanacoin/), a TinyGo household currency and
-marketplace for the ESP32-S3, and [`nanacoin_load`](nanacoin_load/), its separate
-Python 3.14/Locust load-test lab with HTML reports.
 
 Full write-up in [`docs/`](docs/) — build with `cd docs && make serve`.
 

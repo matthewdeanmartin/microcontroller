@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Tsuku · House journal</title>
+<style>
+:root{--ink:#193a31;--red:#a53721;--line:#cec4ab;--paper:#fffdf5}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.5 system-ui;background:#f4efe2;background-image:linear-gradient(90deg,#74582208 1px,transparent 1px),linear-gradient(#74582208 1px,transparent 1px);background-size:32px 32px}
+main{max-width:1130px;margin:auto;padding:28px 5vw}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:2px solid;padding:0 0 18px;gap:18px}h1,h2{font:normal 30px/1.2 Georgia,serif;margin:3px 0}h1{font-size:clamp(26px,5vw,48px);letter-spacing:-1px}h2{margin-bottom:14px}small,time{font:12px/1.5 ui-monospace,monospace;color:#53675b}#mark{background:#a53721;color:#fffaf0;border:3px double;padding:3px 9px;font:bold 40px Georgia;transform:rotate(-3deg)}#meter{margin-left:auto;text-align:right}nav{margin:18px 0}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #9d9b84;padding:9px 12px;border-radius:4px;background:#fffef9}button{cursor:pointer;font-weight:600;font-size:14px}button:hover,button:focus{outline:2px solid #ba7946}button.primary,[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}[hidden]{display:none!important}input:not([type=checkbox]),select,textarea{width:100%;margin:6px 0 13px}textarea{resize:vertical}input[type=checkbox]{accent-color:var(--red)}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:20px;align-items:start}article{padding:22px;background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 0 #56442412;margin-bottom:18px}label,summary{font-weight:600;font-size:14px}summary{cursor:pointer}details{border-top:1px solid var(--line);padding:13px 0}details p{font-size:14px}#msg{min-height:26px;color:var(--red);font-size:14px}#gate{max-width:460px;margin:9vh auto}p{margin:7px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}section{border-top:1px solid var(--line);padding:12px 0 2px}section b{color:var(--red);font-size:12px;text-transform:uppercase;letter-spacing:.08em}section time{float:right}section.audit p{font:12px/1.5 monospace;color:#53675b}#dag{font:13px/1.6 monospace}#log{max-height:76vh;overflow:auto}#cards button{padding:6px;margin:3px}#cards{margin-bottom:15px}.right{margin-left:auto}#cloud{color:var(--red)}@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding:16px}#meter{text-align:left;margin:0}article{padding:17px}}
+
+.grid>*{min-width:0}button:disabled{cursor:wait;opacity:.6}
+#recipes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));margin:14px 0 24px}
+#recipes article{display:flex;flex-direction:column;align-items:start;min-width:0;margin:0;padding:18px}
+#recipes p,#recipes label{font-size:14px}#recipes label{width:100%}
+#recipes h3{font:normal 23px/1.2 Georgia,serif;margin:9px 0 2px}
+#recipes small{letter-spacing:.06em;text-transform:uppercase}#recipes small.paid{color:var(--red)}
+#recipes button{margin-top:auto}#recipes .allow{margin-bottom:14px;font-weight:400}
+#gallary{border-color:var(--red)}
+#receipt{border-left:5px solid var(--ink);scroll-margin-top:12px}
+#receipt[data-phase=failed],#receipt[data-phase=interrupted]{border-color:var(--red)}
+#receipt[data-phase=running] strong:before,#receipt[data-phase=queued] strong:before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:9px}
+@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#receipt strong:before{animation:none!important}}
+#answer{max-height:36vh;overflow:auto;border-top:1px solid var(--line);padding-top:10px;margin-bottom:0}
+#answer:empty{display:none}#detail{margin-bottom:0}
+</style></head><body><main>
+<header><span id="mark" aria-hidden="true">付</span><div><small>HOUSEHOLD SPIRIT &nbsp; / &nbsp; ESP32-P4</small><h1>Tsukumogami</h1></div><div id="meter"></div></header>
+<div id="msg" role="status"></div>
+<article id="gate"><h2>Pair this device</h2><p>Run <code>make pair</code> on the owner computer in <code>tsukumogami</code>. Your one-time code lasts three minutes.</p>
+<form id="pair"><label>Pairing code<input id="code" required autocomplete="one-time-code" maxlength="20"></label><button class="primary">Open journal</button></form></article>
+<div id="desk" hidden>
+<nav><button id="personal">Personal</button><button id="ops">Operations</button><button id="gallary" aria-controls="collection" aria-expanded="false">Gallary</button><button id="refresh" class="right">Refresh</button><button id="logout">Sign out</button></nav>
+<article id="receipt" hidden>
+<div class="row"><strong id="phase" role="status"></strong><small id="stamp" class="right"></small></div>
+<p id="detail"></p><p id="answer"></p>
+<button hidden id="check">Check status</button>
+</article>
+<div id="collection" hidden>
+<div class="row"><h2>Gallary</h2><small id="category"></small><button class="right" id="close">Back to journal</button></div>
+<div id="recipes"></div></div>
+<div id="workspace" class="grid"><div><article><h2>Give Tsuku a task</h2>
+<label>Mode<select id="mode"><option value="review">Local review · no tokens</option><option value="memory">Remember a fact</option><option value="reminder">Set a reminder</option><option value="watch">Check the household</option><option value="workflow">Guided workflow · DAG</option><option value="agent">Agent · OpenRouter</option></select></label>
+<label><span id="prompt">Topic</span><textarea id="text" rows="3" placeholder="What should I look for?"></textarea></label>
+<label id="plan" hidden>Steps in JSON<textarea id="dag" rows="10" spellcheck="false">[
+ {"id":"notes","tool":"recent"},
+ {"id":"tasks","tool":"reminders"},
+ {"id":"brief","tool":"join",
+  "arg":"Today",
+  "needs":["notes","tasks"]}
+]</textarea></label>
+<div id="timing"><label>When, in your local time<input id="when" type="datetime-local"></label>
+<label>Repeat<select id="every"><option value="0">Once</option><option value="86400">Every 24 hours</option><option value="604800">Every seven days</option></select></label></div>
+<label id="later"><input id="schedule" type="checkbox"> Schedule this routine</label>
+<div id="cloud" hidden><p>A model can receive your goal, soul, recent workspace entries and tool results. Workflow writing sends its guidance and named inputs. Up to four calls, $0.01 reserved limit per run.</p>
+<label><input type="checkbox" id="consent"> Allow cloud processing this time</label></div>
+<div class="row" style="margin-top:12px"><button id="go" class="primary">Run now</button></div>
+</article><article><h2>Upcoming</h2><div id="alarms"></div></article>
+<article><details><summary>Speak through Kotodama</summary>
+<label>Room announcement<input id="announcement" maxlength="240" placeholder="Dinner is ready."></label>
+<p>Only this line goes to the speaker. Quiet hours apply.</p>
+<button id="speak">Speak</button> <span role="status" id="voiceResult"></span></details></article>
+<article><details><summary>Tools in this workspace</summary><div id="cards"></div></details><details><summary>Soul and model</summary><p>Shared identity for both workspaces. Keep secrets out of this file.</p><textarea id="soul" rows="7"></textarea><select id="models"></select><button id="save">Save profile</button></details></article></div>
+<article><h2>Journal</h2><form id="find"><label>Search this workspace<input id="q" type="search" placeholder="Enter words and press Return"></label></form><div id="log"></div></article>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
+let space='personal',busy=false,epoch=0;
+const el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text;return e};
+const date=t=>new Date(t*1000).toLocaleString();
+const safe=fn=>async ev=>{ev?.preventDefault();try{msg('');await fn()}catch(e){msg(e.message)}};
+async function api(path,body){
+ const options=body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+ const r=await fetch('/api/v1/'+path,{...options,signal:AbortSignal.timeout(18000)});
+ if(r.status===401){$('desk').hidden=true;$('gate').hidden=false;throw Object.assign(Error('Pair to continue.'),{status:401})}
+ const d=await r.json();if(!r.ok)throw Object.assign(Error(d.message||'Request declined'),{status:r.status});return d
+}
+$('speak').onclick=safe(async()=>{
+ const button=$('speak'),result=$('voiceResult');
+ button.disabled=true;result.textContent='Sending…';
+ try{
+  const data=await api('speak',{text:$('announcement').value});
+  result.textContent=data.room+' · '+data.status
+ }catch(e){result.textContent=e.message}
+ finally{button.disabled=false}
+});
+function logs(rows){$('log').replaceChildren();if(!rows.length)$('log').append(el('p','No entries yet. Try remembering a fact.'));for(const x of rows){
+ let box=el('section','');box.className=x.kind;box.append(el('time',date(x.at)),el('b',x.kind),el('p',x.text));$('log').append(box)
+}}
+function mode(){
+ const m=$('mode').value;$('plan').hidden=m!=='workflow';$('later').hidden=!['review','watch'].includes(m);
+ $('timing').hidden=m!=='reminder'&&($('later').hidden||!$('schedule').checked);
+ $('cloud').hidden=!['agent','workflow'].includes(m);$('consent').checked=false;
+ $('prompt').textContent=({memory:'Fact to remember',review:'Topic to recall',agent:'Goal',reminder:'Reminder',workflow:'Journal label',watch:'Label'})[m];
+ $('go').textContent=m==='memory'?'Save memory':$('timing').hidden?'Run now':'Schedule';
+}
+async function refresh(){
+ const is=space,ticket=++epoch;let d=await api('state?scope='+space);if(ticket!==epoch)return;
+ $('desk').hidden=false;$('gate').hidden=true;
+ recipes(d);
+ if(!busy){
+   if(d.last)show(d.last);else $('receipt').hidden=true;
+   if(['running','queued'].includes(d.last?.phase))return follow(d.last.id,d.last.title);
+ }
+ for(let n of ['personal','ops'])$(n).setAttribute('aria-pressed',space===n);
+ $('mode').querySelector('[value="watch"]').disabled=space!=='ops';
+ $('meter').replaceChildren(el('strong',d.armed?(d.persistent?'OpenRouter · saved':'OpenRouter · until restart'):'Local only'),el('br',''),el('small','$'+(d.meter.spent_nano/1e9).toFixed(6)+' of $1 annual · '+d.meter.calls+' calls · '+d.meter.pending+' estimated'));
+ $('soul').value=d.soul;$('models').replaceChildren(...d.models.map(x=>new Option(x,x)));$('models').value=d.model;
+ $('alarms').replaceChildren();if(!d.alarms.length)$('alarms').append(el('small','Nothing scheduled'));
+ for(const a of d.alarms){let b=el('button','Cancel');b.onclick=safe(async()=>{await api('cancel',{scope:is,id:a.id});await refresh()});$('alarms').append(el('p',a.text),el('small',date(a.at)+(a.every?' · repeating ':' ')),b)}
+ $('cards').replaceChildren(...d.tools.map(t=>el('p',t.name+' · '+t.guide)));if(d.peers?.length)$('cards').append(el('p','Trusted · '+d.peers.join(', ')));$('q').value='';logs(d.history)
+}
+$('mode').onchange=$('schedule').onchange=mode;
+$('pair').onsubmit=safe(async()=>{await api('login',{code:$('code').value});$('code').value='';await resume()});
+$('logout').onclick=safe(async()=>{await api('logout',{});sessionStorage.removeItem('pending');location.reload()});
+$('refresh').onclick=safe(refresh);
+for(let n of ['personal','ops'])$(n).onclick=safe(async()=>{space=n;$('receipt').hidden=true;$('recipes').replaceChildren();$('log').replaceChildren();$('alarms').replaceChildren();$('text').value='';$('dag').value=$('dag').defaultValue;$('mode').value='review';$('schedule').checked=false;mode();await refresh()});
+$('find').onsubmit=safe(async()=>{const is=space,rows=await api('search?scope='+space+'&q='+encodeURIComponent($('q').value));if(is===space)logs(rows)});
+$('save').onclick=safe(async()=>{await api('profile',{text:$('soul').value,model:$('models').value});await refresh();msg('Profile saved')});
+const pause=ms=>new Promise(done=>setTimeout(done,ms));
+function toggle(open){
+ $('collection').hidden=!open;$('workspace').hidden=open;
+ $('gallary').setAttribute('aria-expanded',open);
+ $('gallary').setAttribute('aria-pressed',open)
+}
+$('gallary').onclick=()=>toggle($('collection').hidden);
+$('close').onclick=()=>toggle(false);
+function recipes(d){
+ $('category').textContent=d.scope==='ops'?'OPERATIONS':'PERSONAL';
+ const list=$('recipes');
+ const saved=new Map([...list.querySelectorAll('[name]')].map(x=>[x.name,x.value]));
+ list.replaceChildren();
+ for(const r of d.gallary){
+   const card=el('article',''),label=el('small',r.cloud?(r.id==='investigate'?'OpenRouter · up to 4 calls':'OpenRouter · 1 call'):'Local · free');
+   card.id='task-'+r.id;if(r.cloud)label.className='paid';
+   card.append(label,el('h3',r.name),el('p',r.description));
+   let input,allow;
+   if(r.field){
+     const l=el('label',r.field);
+     input=el(r.peer?'select':r.id==='recall'?'input':'textarea','');
+     input.name=r.id;input.required=true;
+     if(r.peer)input.replaceChildren(...d.peers.map(x=>new Option(x,x)));
+     else{input.placeholder=r.example;input.rows=3;input.maxLength=600}
+     if(saved.has(r.id))input.value=saved.get(r.id);
+     l.append(input);card.append(l)
+   }
+   if(r.cloud&&d.armed){
+     const l=el('label','');l.className='allow';
+     allow=el('input','');allow.type='checkbox';allow.required=true;
+     const shared=({investigate:'symptom, recent entries and tool results',ticket:'service name and health result',agenda:'priority, time and reminders'})[r.id]||'form input';
+     l.append(allow,' Share '+shared+' and soul for this run ($0.01 limit).');card.append(l)
+   }
+   if(r.cloud&&!d.armed)card.append(el('small','Locked · use make arm'));
+   else if(r.peer&&!d.peers.length)card.append(el('small','Add a trusted service first'));
+   else{
+     const button=el('button',r.cloud?'Go with OpenRouter':'Go');button.className='primary';button.disabled=busy;
+     button.onclick=safe(async()=>{
+       if(busy||input&&!input.reportValidity()||allow&&!allow.reportValidity())return;
+       const body={scope:space,recipe:r.id,input:input?.value.trim()||'',cloud:!!allow?.checked};
+       if(allow)allow.checked=false;
+       await launch('gallary',body,r.name)
+     });card.append(button)
+   }
+   list.append(card)
+ }
+}
+function lock(active){
+ busy=active;
+ for(const x of document.querySelectorAll('#ops,#personal,#refresh,#recipes button,#go,#mode,#schedule,#save,#alarms button'))x.disabled=active;
+ if(active)$('go').textContent='Working…';else mode()
+}
+function show(r){
+ const pane=$('receipt');pane.hidden=false;pane.dataset.phase=r.phase;
+ $('phase').textContent=r.phase[0].toUpperCase()+r.phase.slice(1)+' · '+r.title;
+ $('detail').textContent=r.detail||'';$('answer').textContent=r.answer||'';
+ $('stamp').textContent=(r.id?'#'+r.id.slice(0,8)+' · ':'')+(r.finished?date(r.finished)+' · $'+(r.spent_nano/1e9).toFixed(6):'');
+ $('check').hidden=true
+}
+function begin(title,id){
+ ++epoch;lock(true);show({title,id,phase:'queued',detail:'Sending to Tsuku…'});
+ $('receipt').scrollIntoView({block:'nearest'});
+ const start=Date.now();
+ const timer=setInterval(()=>{$('stamp').textContent=(id?'#'+id.slice(0,8)+' · ':'')+Math.floor((Date.now()-start)/1000)+'s elapsed'},1000);
+ return async()=>{clearInterval(timer);await pause(Math.max(0,800+start-Date.now()));lock(false)}
+}
+const remember=id=>sessionStorage.setItem('pending',JSON.stringify({scope:space,id}));
+async function launch(path,body,title){
+ if(busy)return;
+ const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ await follow(id,title,()=>api(path,{...body,request_id:id}))
+}
+async function follow(id,title='Checking run',send){
+ if(busy)return;
+ remember(id);
+ const end=begin(title,id);
+ if(!send)$('detail').textContent='Checking the previous request…';
+ let done=false,elapsed=0;
+ try{
+   if(send){
+     try{
+       const r=await send();id=r.id;remember(id);show(r)
+     }catch(e){
+       if(e.status<500||e.status===503){sessionStorage.removeItem('pending');show({phase:'failed',title,id,detail:e.message});return}
+       $('detail').textContent='Lost the reply. Checking the same run…'
+     }
+   }
+   for(let failures=0;failures<5&&elapsed++<120;){
+     await pause(send?650:150);send=null;
+     try{
+       const r=await api('runs?scope='+space+'&id='+encodeURIComponent(id));
+       $('gate').hidden=true;$('desk').hidden=false;
+       show(r);
+       if(!['queued','running'].includes(r.phase)){
+         sessionStorage.removeItem('pending');done=true;break
+       }
+       failures=0;await pause(950)
+     }catch(e){
+       if(e.status===401)throw e;
+       failures++;$('detail').textContent='Waiting for status. No second request sent.';await pause(950)
+     }
+   }
+
+ }finally{await end()}
+ if(done){await refresh();return}
+ // A stored ID may have aged out. Keep the warning visible but restore the journal.
+ const warning='Could not confirm the result. Check status or the journal before starting another run.';
+ try{await refresh()}catch(e){if(e.status===401)throw e}
+ show({id,title,phase:'unknown',detail:warning});
+ $('check').hidden=false;$('check').onclick=safe(()=>follow(id,title))
+}
+async function resume(){
+ const pending=JSON.parse(sessionStorage.getItem('pending')||'null');
+ if(pending){
+   space=pending.scope;await follow(pending.id)
+ }else{
+   try{await refresh()}catch(e){
+     if(e.status!==503)throw e;
+     const r=await api('runs?scope='+space);
+     if(['queued','running'].includes(r?.phase))await follow(r.id,r.title);
+     else{msg('Tsuku is busy. Checking again…');setTimeout(safe(resume),1500)}
+   }
+ }
+}
+$('go').onclick=safe(async()=>{
+ if(busy)return;
+ const m=$('mode').value,text=$('text').value,scope=space,cloud=$('consent').checked;
+ if(m==='memory'||!$('timing').hidden){
+   const title=m==='memory'?'Save memory':'Schedule task',end=begin(title);
+   try{
+     if(m==='memory')await api('memory',{scope,text});
+     else await api('schedule',{scope,task:m,text,at:Date.parse($('when').value)/1000,every:Number($('every').value)});
+     $('text').value='';show({phase:'completed',title,detail:m==='memory'?'Saved to journal':'Added to upcoming tasks'});
+     await refresh()
+   }catch(e){show({phase:'failed',title,detail:e.message})}
+   finally{await end()}
+   return
+ }
+ let steps;
+ try{
+   steps=m==='workflow'?JSON.parse($('dag').value):[];
+   if((m==='agent'||steps.some(s=>s.tool==='write'))&&!cloud)throw Error('Confirm cloud processing for this run.')
+ }catch(e){show({phase:'failed',title:'Check task',detail:e.message});$('receipt').scrollIntoView({block:'nearest'});return}
+ $('consent').checked=false;
+ await launch('run',{scope,mode:m,text,cloud,steps},$('mode').selectedOptions[0].textContent)
+});
+mode();safe(resume)();
+</script></body></html>

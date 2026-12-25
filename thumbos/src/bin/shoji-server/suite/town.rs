@@ -1,7 +1,10 @@
 use super::*;
+#[path = "activity_report.rs"]
+pub(super) mod activity_report;
 use base64::{Engine, engine::general_purpose::STANDARD};
 #[derive(Default)]
 pub(super) struct Town {
+    report: Option<Value>,
     feed: Vec<Value>,
     route: String,
     unread: u64,
@@ -96,7 +99,9 @@ impl Town {
     }
     pub fn receive(&mut self, l: &mut Link, tag: &str, v: Value) -> Result<()> {
         match tag {
+            "Activity report" => self.report = Some(v),
             "Read timeline" => {
+                self.report = None;
                 if !v["items"].is_array() {
                     return Err("Invalid timeline".into());
                 }
@@ -226,6 +231,46 @@ impl Town {
         });
     }
     pub fn ui(&mut self, ui: &mut Ui, l: &mut Link) {
+        if let Some(report) = &self.report {
+            section(ui, "Local activity report");
+            ui.label(format!(
+                "Last {} hours · {} headlines · {} replies · {} identified incidents",
+                report["hours"],
+                report["headlines"],
+                report["replies"],
+                report["identified_incidents"]
+            ));
+            ui.label("Counts reflect visible posts. Only recognizable SRE text contributes incident details. Times are rounded to the hour.");
+            if report["boundary_reached"] != true {
+                ui.label(
+                    "Partial window. The time boundary was not reached or a timestamp was missing.",
+                );
+            }
+            let mut back = false;
+            ui.horizontal(|ui| {
+                back = click(ui, "Back to profile");
+                if click(ui, "Save reviewed JSON…")
+                    && let Some(p) = rfd::FileDialog::new()
+                        .set_file_name("activity.json")
+                        .save_file()
+                {
+                    l.status = match std::fs::write(p, serde_json::to_vec_pretty(report).unwrap()) {
+                        Ok(()) => "Report saved locally".into(),
+                        Err(e) => e.to_string(),
+                    };
+                }
+            });
+            ScrollArea::vertical().show(ui, |ui| {
+                activity_report::review(ui, report);
+                ui.collapsing("Review JSON", |ui| {
+                    ui.monospace(serde_json::to_string_pretty(report).unwrap());
+                });
+            });
+            if back {
+                self.report = None;
+            }
+            return;
+        }
         if !self.preview.is_empty() {
             match instruments::decode(&self.preview) {
                 Ok(image) => {
@@ -313,6 +358,19 @@ impl Town {
                                 ),
                             );
                             ui.label(plain(txt(&self.profile, "note")));
+                            if !l.preview && !txt(&self.profile, "acct").contains('@') {
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label("Local activity report");
+                                    for (span, label) in [(24, "24 hours"), (168, "7 days")] {
+                                        if click(ui, label) {
+                                            let id = txt(&self.profile, "id").to_owned();
+                                            l.run("Activity report", move |a| {
+                                                activity_report::fetch(a, &id, span)
+                                            });
+                                        }
+                                    }
+                                });
+                            }
                         }
                         if self.route.is_empty() {
                             section(ui, "Conversation");

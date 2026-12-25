@@ -1,0 +1,37 @@
+Welcome to Neonleaf.
+
+Tap a title on the shelf. Tap right or swipe left to advance. Tap left or swipe right to go back. Your place is saved after each turn.
+
+Tap Home at the top left to return to your books. You can also swipe down on the page, even in full screen. If Chapters appears, tap it to pick a chapter. Tap the page number at the bottom for a bigger jump.
+
+Tap Aa to change the type size or the bottom right to switch between paper and night.
+
+Settings
+
+Tap Settings on the shelf or Setup at the top right of a page. Tap any value to cycle through the choices. Prev and Next move between settings pages. Tap Done to close or Home to see your books.
+
+For larger buttons, tap Buttons between Prev and Next. Large shows three books per screen. Tap again for Standard and four books. Presets keep your button size.
+
+Full screen hides the bars. Tap the center to show or hide them. Hold a page to open settings unless you have changed the gesture.
+
+On a PC
+
+Connect the reader with a USB data cable. In Git Bash from the project root, run
+
+make -C neonleaf honya
+
+Choose Honya for books, Import for files and articles, or Backups for your Windows archive. Open Details to organize a book, mark it finished or give it its own reading profile.
+
+On Wi-Fi
+
+Tap Connect on the shelf and visit https://neonleaf.local/ in a trusted browser. Use the code shown on the screen. Local book files can travel directly to the reader.
+
+The microSD card
+
+Leave the card in while the reader has power. New imports use the card when available. Check the library heading in Honya. Books on the card need that card to open.
+
+At rest
+
+Tap Clock on the shelf to see the waves. With at least 31 covers and a working clock, automatic idle mode alternates between waves and book covers each day. Tap to wake.
+
+Once your books are here, take them offline. All you need to keep connected is power.

@@ -34,6 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         title: "Game Matcher",
         description: "Household game-night planner (desktop development server)",
         links: &[
+            ("shoji", shoji_ui::PATH),
             ("admin", "/admin"),
             ("screen", "/api/v1/display/frame.bmp"),
             ("deck", "/api/v1/display"),

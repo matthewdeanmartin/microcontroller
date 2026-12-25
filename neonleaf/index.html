@@ -1,0 +1,1869 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Neonleaf · Pocket library</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --mint: #74f8cb;
+        --pink: #ff839e;
+        --ink: #0e1321;
+        --paper: #faf1da;
+        --line: #354256;
+        --dim: #aebbd0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--paper);
+        font: 16px/1.5 system-ui;
+        background-color: var(--ink);
+        background-image: radial-gradient(#313b502e 1px, transparent 1px);
+        background-size: 16px 16px;
+      }
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 26px clamp(16px, 4vw, 48px);
+      }
+      header,
+      .row,
+      nav {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 20px;
+        gap: 18px;
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          normal 32px/1.2 Georgia,
+          serif;
+        margin: 4px 0 14px;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 54px);
+        margin: 0;
+        letter-spacing: -1px;
+      }
+      h3 {
+        font-size: 24px;
+      }
+      small,
+      label {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+        color: var(--dim);
+      }
+      small.tag {
+        color: var(--mint);
+        letter-spacing: 2px;
+        font-size: 11px;
+      }
+      #mark {
+        display: flex;
+        align-items: end;
+        gap: 3px;
+        transform: skew(-8deg);
+      }
+      #mark i {
+        width: 6px;
+        height: 27px;
+        background: var(--mint);
+      }
+      #mark i:nth-child(2) {
+        height: 33px;
+      }
+      #mark i:nth-child(3) {
+        height: 39px;
+      }
+      #mark i:last-child {
+        height: 45px;
+        background: var(--pink);
+      }
+      button,
+      input {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 5px;
+        color: inherit;
+        border: 1px solid var(--line);
+        background: #151d30;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button {
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: var(--mint);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .primary {
+        color: var(--ink);
+        background: var(--mint);
+        border-color: transparent;
+      }
+      input[type="file"],
+      label input {
+        width: 100%;
+        margin: 6px 0 13px;
+        font: 15px system-ui;
+        color: var(--paper);
+      }
+      article {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #171f31;
+        margin: 0 0 18px;
+        overflow-wrap: anywhere;
+      }
+      #pair {
+        max-width: 430px;
+        margin: 7vh auto;
+      }
+      #code {
+        letter-spacing: 0.5em;
+        font-size: 24px;
+      }
+      #pair .remember {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 16px system-ui;
+        color: var(--paper);
+        margin: 6px 0 12px;
+      }
+      #remember {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--mint);
+      }
+      #pair small {
+        display: block;
+        margin: 0 0 16px;
+      }
+      #msg {
+        color: var(--pink);
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+      }
+      #desk {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      #desk > * {
+        min-width: 0;
+      }
+      #books .row {
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+      .spine {
+        flex: 1;
+        text-align: left;
+        font: 20px Georgia;
+        border: 0;
+        border-left: 4px solid var(--mint);
+        border-radius: 0;
+        background: none;
+        overflow-wrap: anywhere;
+      }
+      .row:nth-child(even) .spine {
+        border-color: var(--pink);
+      }
+      .spine:hover {
+        background: #232d43;
+      }
+      #books small {
+        display: block;
+        margin-top: 6px;
+      }
+      #page {
+        border-radius: 5px;
+        padding: 18px;
+        background: var(--ink);
+        margin: 12px 0;
+        font:
+          20px/1.4 Georgia,
+          serif;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 300px;
+      }
+      #page.light {
+        background: #f7ebcf;
+        color: #241e1d;
+      }
+      #jump input {
+        width: 90px;
+      }
+      #jump {
+        margin-top: 14px;
+      }
+      .right {
+        margin-left: auto;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        accent-color: var(--mint);
+        margin-top: 12px;
+      }
+      @media (max-width: 760px) {
+        #desk {
+          display: block;
+        }
+        article {
+          padding: 16px;
+        }
+        #reading:not([hidden]) {
+          margin-bottom: 16px;
+        }
+      }
+      #tabs {
+        gap: 5px;
+        margin: 0 0 20px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+      #tabs button {
+        background: none;
+        border-color: transparent;
+        color: var(--dim);
+        padding: 9px;
+      }
+      #tabs .on,
+      #tabs button:hover {
+        color: var(--mint);
+        background: #203b42;
+      }
+      #msg:not(:empty) {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--ink);
+        padding: 8px 0;
+      }
+      main {
+        max-width: 1220px;
+      }
+      .two,
+      #results {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .hero {
+        background: radial-gradient(ellipse at right top, #543754, transparent 68%), #192e3b;
+        padding: 30px;
+      }
+      .hero h2 {
+        font-size: 52px;
+      }
+      .hero h2 span {
+        font: 24px serif;
+        color: var(--pink);
+      }
+      #query,
+      #filter {
+        flex: 1;
+        min-width: 150px;
+      }
+      a,
+      summary {
+        color: var(--mint);
+      }
+      summary {
+        cursor: pointer;
+      }
+      details {
+        margin: 12px 0;
+      }
+      select,
+      textarea {
+        background: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        color: var(--paper);
+        font: 14px system-ui;
+        padding: 10px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      label select,
+      textarea {
+        display: block;
+        margin: 6px 0 16px;
+        width: 100%;
+      }
+      label {
+        display: block;
+      }
+      label input[type="checkbox"] {
+        width: auto;
+        vertical-align: middle;
+        accent-color: var(--mint);
+      }
+      #books {
+        margin: 24px 0;
+      }
+      .volume {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+        min-width: 0;
+      }
+      .volume > button:last-child {
+        border: 0;
+        color: var(--mint);
+        padding: 5px;
+        background: transparent;
+        font: 13px system-ui;
+      }
+      .art {
+        display: none;
+      }
+      .covers {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(125px, 100%), 1fr));
+      }
+      .covers .volume {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        border: 0;
+        padding: 0;
+      }
+      .covers .spine {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        border: 0;
+        padding: 0;
+        font-size: 17px;
+      }
+      .covers .art {
+        display: flex;
+        position: relative;
+        aspect-ratio: 5/7;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px 12px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        color: #fffbec;
+        background:
+          linear-gradient(90deg, #0003 5%, transparent 6%),
+          radial-gradient(
+            ellipse at 70% 75%,
+            transparent 20%,
+            #ffffff16 21% 30%,
+            transparent 31% 33%,
+            #ffffff15 34% 39%,
+            transparent 40%
+          ),
+          hsl(var(--h) 32% 30%);
+        box-shadow: 3px 5px 8px #0003;
+        border-radius: 2px 5px 5px 2px;
+      }
+      .art small {
+        color: #fffbec;
+      }
+      .art strong {
+        font: normal 19px/1.1 Georgia;
+      }
+      .art canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #page.amber {
+        background: #160e05;
+        color: #ffbe52;
+      }
+      #page.green {
+        background: #03150f;
+        color: #97ff99;
+      }
+      #page.purple {
+        background: #1d1436;
+        color: #eedfff;
+      }
+      .prefs,
+      #numbers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 12px;
+        margin: 18px 0;
+      }
+      #numbers div {
+        background: var(--ink);
+        padding: 18px;
+        border-radius: 6px;
+      }
+      #numbers h2 {
+        color: var(--mint);
+        margin: 0;
+      }
+      #heat {
+        display: grid;
+        gap: 3px;
+        grid-template-columns: repeat(53, 1fr);
+        grid-template-rows: repeat(7, 1fr);
+        grid-auto-flow: column;
+        margin: 22px 0;
+      }
+      #heat i {
+        aspect-ratio: 1;
+        border-radius: 2px;
+      }
+      #archives .row {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+        justify-content: space-between;
+      }
+      #results article {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #results h3 {
+        margin-top: 12px;
+      }
+      #results p {
+        margin: 0;
+        color: var(--dim);
+      }
+      #results button {
+        margin-top: auto;
+        align-self: start;
+      }
+      #shop > .row {
+        margin-top: 20px;
+      }
+      #reading {
+        scroll-margin-top: 60px;
+      }
+      #toc {
+        width: 100%;
+      }
+      @media (max-width: 760px) {
+        .two,
+        #results {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .covers {
+          gap: 12px;
+        }
+        #heat {
+          gap: 1px;
+        }
+        #tabs button {
+          padding: 8px 5px;
+        }
+        .hero {
+          padding: 18px;
+        }
+        #reading:not([hidden]) {
+          margin-top: 20px;
+        }
+      }
+      #personas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+        gap: 12px;
+        margin: 16px 0 20px;
+      }
+      #personas button {
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        text-align: left;
+        gap: 8px;
+        padding: 14px;
+        background: var(--ink);
+      }
+      #personas strong {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font:
+          22px Georgia,
+          serif;
+      }
+      #personas b {
+        width: 45px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 4px;
+      }
+      #personas span {
+        font-weight: 400;
+        color: var(--dim);
+        line-height: 1.45;
+      }
+      #personas [aria-pressed="true"] {
+        border-color: var(--mint);
+        box-shadow: inset 0 0 0 1px var(--mint);
+      }
+      #personas [aria-pressed="true"] strong:after {
+        content: "✓";
+        color: var(--mint);
+        margin-left: auto;
+      }
+      #route {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        max-width: 100%;
+      }
+      #address {
+        width: 165px;
+      }
+      #networkHelp {
+        margin: 8px 0;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div id="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div>
+          <small class="tag">POCKET LIBRARY &nbsp; / &nbsp; S3</small>
+          <h1>Neonleaf</h1>
+        </div>
+        <nav class="right" id="nav" hidden>
+          <div id="route" hidden>
+            <select id="transport" aria-label="Connect to Neonleaf using">
+              <option value="usb">USB cable</option>
+              <option value="wifi">Home Wi-Fi</option>
+              <option value="direct">Reader hotspot</option>
+            </select>
+            <input
+              id="address"
+              aria-label="Reader IPv4 address"
+              placeholder="neonleaf.local"
+              maxlength="15"
+              hidden
+            />
+          </div>
+          <button id="refresh">Sync</button><button id="exit">Sign out</button>
+        </nav>
+      </header>
+      <small id="networkHelp" hidden></small>
+      <div id="msg" role="status"></div>
+      <article id="pair" hidden>
+        <h2>Link your reader</h2>
+        <p>On the display, swipe down in a book to go Home, then tap <b>Connect</b>.</p>
+        <form id="link">
+          <label
+            >Six-digit screen code<input
+              autocomplete="one-time-code"
+              id="code"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+          /></label>
+          <label class="remember"><input type="checkbox" id="remember" checked />Remember this device</label>
+          <div id="details">
+            <label
+              >Device name (optional)<input
+                id="device"
+                maxlength="22"
+                placeholder="My laptop"
+                autocomplete="off"
+            /></label>
+            <small
+              >Stay paired for one year, even when the reader loses power. Sign out to forget this
+              browser.</small
+            >
+          </div>
+          <button class="primary">Open library</button>
+        </form>
+      </article>
+      <nav id="tabs" hidden>
+        <button data-tab="desk" class="on">Library</button><button data-tab="shop">Honya</button
+        ><button data-tab="importer">Import</button><button data-tab="settings">Settings</button
+        ><button data-tab="reports">Reading log</button><button data-tab="archive">Backups</button>
+      </nav>
+      <div id="desk" hidden>
+        <div>
+          <article>
+            <small class="tag" id="count"></small>
+            <h2>On your shelf</h2>
+            <div class="row">
+              <input id="filter" placeholder="Title, author or tag" aria-label="Filter books" /><select
+                id="collection"
+                aria-label="Collection"
+              ></select
+              ><select id="status" aria-label="Reading state"></select
+              ><button id="view">List</button>
+            </div>
+            <div id="books" class="covers"></div>
+            <small id="usage"></small>
+          </article>
+          <article id="editor" hidden>
+            <h3>Book details</h3>
+            <form id="edit">
+              <label>Title<input id="editTitle" required /></label><label>Author<input id="author" /></label
+              ><label>Collections & tags · comma separated<input id="tags" /></label>
+              <label>Reading state<select id="bookStatus"></select></label>
+              <label
+                >Replace cover<input type="file" accept="image/png,image/jpeg,image/webp" id="art"
+              /></label>
+              <label><input type="checkbox" id="personal" /> Custom type and controls for this book</label>
+              <label id="bookPresets">Start with a reading preset<select id="bookPreset"></select></label>
+              <div id="profile" class="prefs"></div>
+              <div class="row">
+                <button class="primary">Save details</button><button type="button" id="cancel">Cancel</button
+                ><button type="button" id="remove" class="right">Remove</button>
+              </div>
+            </form>
+          </article>
+        </div>
+        <div>
+          <article id="reading">
+            <small class="tag">ON THE DISPLAY</small>
+            <h2 id="now">Bookshelf</h2>
+            <p id="hint">
+              Open a book here to read along with Neonleaf. Page turns change your place on the device.
+            </p>
+            <div id="panel" hidden>
+              <select id="toc" aria-label="Go to chapter" hidden></select>
+              <div id="page"></div>
+              <div class="row">
+                <button id="back">‹ Prev</button><small id="position"></small
+                ><button class="primary right" id="next">Next ›</button>
+              </div>
+              <form id="jump" class="row">
+                <input aria-label="Page" id="number" type="number" min="1" required /><button>Jump</button
+                ><button type="button" id="shelf" class="right">Shelf</button>
+              </form>
+              <p id="remaining"></p>
+            </div>
+          </article>
+          <article id="quick">
+            <h3>Quick controls</h3>
+            <div class="row">
+              <button id="clock">Show clock</button><button id="size">Type size</button
+              ><button id="theme">Night</button>
+            </div>
+          </article>
+        </div>
+      </div>
+      <section id="shop" hidden>
+        <article class="hero">
+          <small class="tag">THE NEONLEAF BOOKSTORE</small>
+          <h2>Honya <span>本屋</span></h2>
+          <form class="row" id="search">
+            <select id="provider" aria-label="Source">
+              <option>Project Gutenberg</option>
+              <option>Standard Ebooks · new releases</option>
+            </select>
+            <input
+              id="query"
+              placeholder="Author, title, subject or number"
+              aria-label="Search bookstore"
+            /><select id="language" aria-label="Language">
+              <option value="en">English</option>
+              <option value="">All languages</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+            </select>
+            <button class="primary">Search</button><button type="button" id="surprise">Surprise me</button>
+          </form>
+          <p class="remote">
+            For one-click downloads, run <code>make -C neonleaf honya</code> on Windows. You can also browse
+            <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a> or
+            <a href="https://standardebooks.org/ebooks" target="_blank" rel="noopener">Standard Ebooks</a> and
+            import an EPUB here.
+          </p>
+        </article>
+        <div id="results"></div>
+        <div class="row">
+          <button id="prevBooks" hidden>Previous</button><button id="moreBooks" hidden>More books</button>
+        </div>
+      </section>
+      <section id="importer" hidden>
+        <div class="two">
+          <article>
+            <small class="tag">FROM YOUR COMPUTER</small>
+            <h2>Add a book</h2>
+            <form id="add">
+              <label
+                >UTF-8 text, Markdown or DRM-free EPUB<input
+                  type="file"
+                  id="file"
+                  required
+                  accept=".txt,.epub,.md,.markdown"
+              /></label>
+              <label>Book title<input id="title" maxlength="120" required /></label>
+              <button class="primary">Send to reader</button>
+            </form>
+            <p>
+              <small
+                >Books over 1.5 MB are split into volumes at chapter boundaries when possible. Repeated text
+                is detected on the reader.</small
+              >
+            </p>
+          </article>
+          <article>
+            <small class="tag">FROM THE WEB</small>
+            <h2>Save an article</h2>
+            <form id="clip">
+              <label>Public HTTPS article<input type="url" id="url" required placeholder="https://…" /></label
+              ><button>Extract article</button>
+            </form>
+            <p class="remote">Use Honya on Windows to extract articles.</p>
+            <form hidden id="articleForm">
+              <label>Title<input id="articleTitle" required /></label
+              ><label>Extracted text<textarea id="articleText" rows="8" required></textarea></label
+              ><button class="primary">Send article</button>
+            </form>
+          </article>
+        </div>
+      </section>
+      <section id="settings" hidden>
+        <article>
+          <small class="tag">ALL BOOKS</small>
+          <h2>Reader settings</h2>
+          <div class="row"><small id="currentPreset"></small></div>
+          <div id="personas"></div>
+          <p>
+            Pick a preset to fill in the controls, then save. Books with a custom profile keep their settings.
+          </p>
+          <form id="preferences">
+            <label>Reader buttons
+              <select id="buttonSize">
+                <option value="standard">Standard · 4 books per screen</option>
+                <option value="large">Large · 3 books per screen</option>
+              </select>
+            </label>
+            <p>Button size stays the same across presets and books. Swipe down in a book to go Home, even in full screen.</p>
+            <div class="prefs" id="choices"></div>
+            <button class="primary">Save settings</button>
+          </form>
+          <div id="fontpacks" class="row"></div>
+          <p>
+            Tap Settings on the reader shelf to change these offline. The center of a full-screen page shows
+            the controls. Per-book profiles override global reading settings.
+          </p>
+          <small
+            >Daily alternates the tide clock with a cover slideshow after you have 31 covers and the time is
+            set. Show clock always chooses the tide.</small
+          >
+        </article>
+      </section>
+      <section id="reports" hidden>
+        <article>
+          <small class="tag">READING LOG</small>
+          <h2 id="annual"></h2>
+          <div id="numbers"></div>
+          <div id="heat"></div>
+          <small id="legend"></small>
+          <p id="favorites"></p>
+          <button id="csv">Download report</button>
+        </article>
+        <article>
+          <h3>Reading goals</h3>
+          <form id="goals" class="row">
+            <label>Minutes per day<input id="minutes" type="number" min="0" max="1440" required /></label
+            ><label>Books per month<input id="goal" type="number" min="0" max="500" required /></label
+            ><button class="primary">Save goals</button>
+          </form>
+          <p id="goalText"></p>
+          <small
+            >Forward turns after 2–240 seconds count as reading. Use book details to mark a book finished.
+            Undated sessions stay separate until the clock is available.</small
+          >
+        </article>
+      </section>
+      <section id="archive" hidden>
+        <article>
+          <small class="tag">WINDOWS · PERSONAL ARCHIVE</small>
+          <h2>Library backups</h2>
+          <p>
+            Save the text, covers, chapters, positions, preferences and reading log. These files are private
+            and unencrypted. They contain no sign-in credentials.
+          </p>
+          <div class="row">
+            <button class="primary" id="backup">Back up to Windows</button
+            ><button id="reload">Refresh</button>
+          </div>
+          <p id="folder"></p>
+          <div id="archives"></div>
+          <p class="remote">Run <code>make -C neonleaf honya</code> on Windows to manage backups over USB.</p>
+        </article>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        message = (t) => {
+          $("msg").textContent = t;
+        };
+      const desk = location.origin === "http://127.0.0.1:3189";
+      if (desk) {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const key = params.get("desk");
+        $("route").hidden = false;
+        $("transport").value = params.get("connection") || sessionStorage.getItem("transport") || "usb";
+        $("address").value = params.get("address") ?? sessionStorage.getItem("readerAddress") ?? "";
+        selectRoute();
+        if (key) sessionStorage.setItem("honya", key);
+        history.replaceState(null, "", location.pathname);
+        document.querySelectorAll(".remote").forEach((e) => (e.hidden = true));
+      } else {
+        for (const id of ["search", "clip", "backup", "reload"]) $(id).hidden = true;
+      }
+      let busy = false,
+        state = null,
+        selected = 0,
+        active = null,
+        chapters = [],
+        tab = "desk";
+      const states = ["Want to read", "Reading", "Finished", "Abandoned", "Rereading"],
+        enc = new TextEncoder(),
+        size = (s) => enc.encode(s).length;
+      const node = (tag, text = "") => {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        return e;
+      };
+      function selectRoute() {
+        const route = $("transport").value;
+        $("address").hidden = route !== "wifi";
+        $("networkHelp").hidden = route === "usb";
+        $("networkHelp").textContent =
+          route === "wifi"
+            ? "Same home network · Enter the IP from Connect if discovery fails, then Sync."
+            : "Join the reader’s temporary Wi-Fi first. Internet downloads require a separate internet connection.";
+        sessionStorage.setItem("transport", route);
+        sessionStorage.setItem("readerAddress", $("address").value.trim());
+      }
+      function paired(yes) {
+        $("pair").hidden = yes || desk;
+        $("tabs").hidden = $("nav").hidden = !yes;
+        for (const b of $("tabs").children) $(b.dataset.tab).hidden = !yes || tab !== b.dataset.tab;
+      }
+      async function api(path, body) {
+        const headers = desk
+          ? {
+              "X-Honya": sessionStorage.getItem("honya") || "",
+              "X-Connection": $("transport").value,
+              "X-Reader-IP": $("address").value.trim(),
+            }
+          : {};
+        const r = await fetch(
+          "/api/v1/" + path,
+          body === undefined
+            ? { headers, cache: "no-store" }
+            : {
+                method: "POST",
+                headers: { ...headers, "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              },
+        );
+        if (r.status === 401) {
+          paired(false);
+          throw Error("");
+        }
+        const v = await r.json();
+        if (!r.ok) throw Error(v.message || "Request failed");
+        return v;
+      }
+      const safe = (fn) => async (e) => {
+        e?.preventDefault();
+        if (busy) return;
+        busy = true;
+        $("transport").disabled = $("address").disabled = true;
+        message("");
+        document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        try {
+          await fn();
+        } catch (err) {
+          message(err.message);
+        } finally {
+          busy = false;
+          $("transport").disabled = $("address").disabled = false;
+          document.querySelectorAll("button").forEach((b) => (b.disabled = false));
+        }
+      };
+      function button(text, fn) {
+        const b = node("button", text);
+        b.type = "button";
+        b.onclick = safe(fn);
+        return b;
+      }
+      function options(el, list, index = 0) {
+        el.replaceChildren(...list.map((s, i) => new Option(s, i)));
+        el.selectedIndex = Math.min(list.length - 1, index);
+      }
+      async function show(id) {
+        tab = id;
+        paired(true);
+        for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab);
+        if (id === "reports") await report();
+        if (id === "archive" && desk) await archives();
+        if (id === "shop" && desk && !$("results").children.length) await search(0);
+      }
+      for (const b of $("tabs").children) b.onclick = safe(() => show(b.dataset.tab));
+      const action = async (action, n) => {
+        await paint(await api("control", { action, n }));
+        if (action === "open") $("reading").scrollIntoView({ block: "nearest" });
+      };
+      const hex = (a) => Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+      const unhex = (s) => Uint8Array.from(s.match(/../g) || [], (x) => parseInt(x, 16));
+      const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      async function pixels(file) {
+        if (!file || file.size > 6000000) return "";
+        const img = await createImageBitmap(file, { resizeWidth: 80, resizeHeight: 112 });
+        const c = node("canvas");
+        c.width = 80;
+        c.height = 112;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 80, 112);
+        img.close();
+        const rgba = ctx.getImageData(0, 0, 80, 112).data,
+          out = new Uint8Array(8960);
+        for (let i = 0; i < 8960; i++)
+          out[i] = (rgba[4 * i] & 224) | ((rgba[4 * i + 1] & 224) >> 3) | (rgba[4 * i + 2] >> 6);
+        return hex(out);
+      }
+      const covers = new Map();
+      let painting = Promise.resolve();
+      function cover(canvas, id) {
+        painting = painting
+          .then(async () => {
+            if (!canvas.isConnected) return;
+            if (!covers.has(id)) covers.set(id, (await api("image", { id })).pixels);
+            const ctx = canvas.getContext("2d"),
+              img = ctx.createImageData(80, 112);
+            unhex(covers.get(id)).forEach((v, i) =>
+              img.data.set([((v >> 5) * 255) / 7, (((v >> 2) & 7) * 255) / 7, (v & 3) * 85, 255], 4 * i),
+            );
+            ctx.putImageData(img, 0, 0);
+          })
+          .catch(() => {
+            canvas.hidden = true;
+          });
+      }
+      const tags = (b) =>
+        b.meta.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+      function shelf() {
+        const box = $("books");
+        box.replaceChildren();
+        const q = $("filter").value.toLowerCase(),
+          coll = $("collection").selectedOptions[0]?.text;
+        for (const b of state.books) {
+          if (
+            ![b.title, b.meta.tags, b.meta.author].join(" ").toLowerCase().includes(q) ||
+            ($("collection").selectedIndex > 0 && !tags(b).includes(coll)) ||
+            ($("status").selectedIndex > 0 && b.meta.status !== $("status").selectedIndex - 1)
+          )
+            continue;
+          const wrap = node("div"),
+            book = button("", () => action("open", b.id));
+          book.className = "spine";
+          wrap.className = "volume";
+          const art = node("div");
+          art.className = "art";
+          art.style.setProperty("--h", ((b.id * 73) % 360) + "deg");
+          art.append(node("strong", b.title), node("small", b.meta.author || "Neonleaf"));
+          if (b.cover) {
+            const canvas = node("canvas");
+            canvas.width = 80;
+            canvas.height = 112;
+            art.append(canvas);
+            cover(canvas, b.id);
+          }
+          book.append(
+            art,
+            node("span", b.title),
+            node("small", b.meta.author || b.meta.source || "Neonleaf"),
+            node("small", (b.id === state.active ? "Open · " : "") + states[b.meta.status]),
+          );
+          wrap.append(
+            book,
+            button("Details", () => edit(b)),
+          );
+          box.append(wrap);
+        }
+        if (!box.children.length) box.append(node("p", "No matching books."));
+      }
+      $("view").onclick = () => {
+        $("view").textContent = $("books").classList.toggle("covers") ? "List" : "Covers";
+      };
+      $("filter").oninput = $("collection").onchange = $("status").onchange = shelf;
+      options($("status"), ["All states", ...states]);
+      options($("bookStatus"), states);
+      async function installFont(pack) {
+        const data = (await api("pack", { pack })).data;
+        for (let i = 0; i < data.length; i += 6000) {
+          message("Installing font · " + Math.round((100 * i) / data.length) + "%");
+          await api("font", {
+            pack,
+            data: data.slice(i, i + 6000),
+            offset: i / 2,
+            finish: i + 6000 >= data.length,
+          });
+        }
+      }
+      function fontpacks(s) {
+        const el = $("fontpacks");
+        el.replaceChildren();
+        for (const [i, name] of ["Andika", "Alegreya"].entries()) {
+          if (s.fonts[i]) el.append(node("small", name + " installed"));
+          else if (desk)
+            el.append(
+              button("Install " + name, async () => {
+                await installFont(i);
+                await sync();
+                message(name + " is ready in Typeface.");
+              }),
+            );
+          else el.append(node("small", name + " · install via Windows"));
+        }
+      }
+      const palette = [
+        ["#0e1321", "#fbf2d9"],
+        ["#fff9e9", "#241e1d"],
+        ["#160e05", "#ffbe52"],
+        ["#03150f", "#97ff99"],
+        ["#f2dfb6", "#442d1b"],
+        ["#1d1436", "#eedfff"],
+      ];
+      function identify(style) {
+        return state.personas.findIndex((p) => style.every((v, i) => v === p.style[i]));
+      }
+      function markPreset() {
+        const selected = identify(readPrefs("choices"));
+        const saved = identify(state.style);
+        $("currentPreset").textContent =
+          "Saved · " +
+          (state.personas[saved]?.name || "Custom") +
+          "   /   Selected · " +
+          (state.personas[selected]?.name || "Custom");
+        Array.from($("personas").children).forEach((button, i) =>
+          button.setAttribute("aria-pressed", String(selected === i)),
+        );
+      }
+      function presets() {
+        $("personas").replaceChildren();
+        for (const p of state.personas) {
+          const pick = button("", async () => {
+            prefs($("choices"), p.style);
+            markPreset();
+            message(p.name + " selected. Save settings to apply.");
+          });
+          const title = node("strong"),
+            type = node("b", "Aa");
+          [type.style.backgroundColor, type.style.color] = palette[p.style[1]];
+          type.style.fontSize = [17, 20, 24, 14][p.style[0]] + "px";
+          type.style.fontFamily = ["Georgia, serif", "system-ui", "monospace", "system-ui"][p.style[2]];
+          title.append(type, document.createTextNode(p.name));
+          pick.append(title, node("span", p.about));
+          $("personas").append(pick);
+        }
+        markPreset();
+      }
+      $("choices").onchange = markPreset;
+      $("bookPreset").onchange = () => {
+        const p = state.personas[$("bookPreset").selectedIndex - 1];
+        if (p) prefs($("profile"), p.style);
+      };
+      $("profile").onchange = () => {
+        $("bookPreset").selectedIndex = identify(readPrefs("profile")) + 1;
+      };
+      function prefs(el, s) {
+        el.replaceChildren();
+        state.options.forEach(([name, list], i) => {
+          if (i === 15 && el.id === "profile") return;
+          const label = node("label", name),
+            select = node("select");
+          options(select, list, s[i]);
+          if (i === 2) state.fonts.forEach((ok, k) => (select.options[k + 4].disabled = !ok));
+          label.append(select);
+          el.append(label);
+        });
+      }
+      const readPrefs = (id) => Array.from($(id).querySelectorAll("select"), (e) => e.selectedIndex);
+      function edit(b) {
+        selected = b.id;
+        $("editor").hidden = false;
+        $("editTitle").value = b.title;
+        $("author").value = b.meta.author;
+        $("tags").value = b.meta.tags;
+        $("bookStatus").selectedIndex = b.meta.status;
+        $("remove").hidden = b.id <= 2 || b.id === state.active;
+        $("art").value = "";
+        $("personal").checked = !!b.meta.profile;
+        prefs($("profile"), b.meta.profile || state.style);
+        options(
+          $("bookPreset"),
+          ["Custom", ...state.personas.map((p) => p.name)],
+          identify(readPrefs("profile")) + 1,
+        );
+        $("personal").onchange();
+        $("editor").scrollIntoView({ block: "nearest" });
+      }
+      $("personal").onchange = () => ($("bookPresets").hidden = $("profile").hidden = !$("personal").checked);
+      $("cancel").onclick = () => ($("editor").hidden = true);
+      $("remove").onclick = safe(async () => {
+        if (confirm("Remove this book and its reading history?")) {
+          await action("delete", selected);
+          covers.delete(selected);
+          $("cancel").click();
+          $("editor").hidden = true;
+        }
+      });
+      $("edit").onsubmit = safe(async () => {
+        const b = state.books.find((b) => b.id === selected);
+        const meta = {
+          author: $("author").value,
+          tags: $("tags").value,
+          source: b.meta.source,
+          status: $("bookStatus").selectedIndex,
+          profile: $("personal").checked ? [...readPrefs("profile"), state.style[15]] : null,
+        };
+        await api("meta", { id: b.id, title: $("editTitle").value, meta });
+        if ($("art").files.length) {
+          await api("cover", { id: b.id, pixels: await pixels($("art").files[0]) });
+          covers.delete(b.id);
+        }
+        $("editor").hidden = true;
+        await sync();
+        message("Book updated.");
+      });
+      $("preferences").onsubmit = safe(async () => {
+        await api("style", { style: readPrefs("choices"), large_buttons: $("buttonSize").value === "large" });
+        await sync();
+        message("Global settings saved.");
+      });
+      async function paint(s) {
+        state = s;
+        paired(true);
+        $("exit").textContent = desk ? "Lock" : s.remembered ? "Sign out & forget" : "Sign out";
+        $("count").textContent =
+          s.books.length +
+          " BOOKS · " +
+          (s.sd ? "MICROSD " + (s.sd / 1e9).toFixed(1) + " GB" : "INTERNAL FLASH");
+        $("usage").textContent =
+          (s.used / 1e6).toFixed(2) + " MB of text · " + (50 - s.books.length) + " shelf slots free";
+        $("size").textContent = "Aa · " + s.options[0][1][s.effective[0]];
+        $("theme").textContent = s.effective[1] ? "Switch to night" : "Switch to paper";
+        const coll = $("collection").selectedOptions[0]?.text;
+        const list = ["All collections", ...new Set(s.books.flatMap(tags))];
+        options($("collection"), list, Math.max(0, list.indexOf(coll)));
+        shelf();
+        $("buttonSize").value = s.large_buttons ? "large" : "standard";
+        prefs($("choices"), s.style);
+        presets();
+        fontpacks(s);
+        const b = s.books.find((b) => b.id === s.active);
+        $("now").textContent = b?.title || "Bookshelf";
+        $("panel").hidden = !b;
+        $("hint").hidden = !!b;
+        $("page").textContent = s.lines.join("\n");
+        $("page").className = ["", "light", "amber", "green", "light", "purple"][s.effective[1]];
+        $("position").textContent = s.page + " / " + s.pages;
+        $("number").max = s.pages;
+        $("number").value = s.page || 1;
+        if (b) {
+          if (active !== b.id) {
+            chapters = (await api("contents", { id: b.id })).chapters;
+            active = b.id;
+          }
+          $("toc").hidden = !chapters.length;
+          options(
+            $("toc"),
+            chapters.map((c) => c[1]),
+            s.section,
+          );
+          const speed = wpm(),
+            fraction = b.bytes ? b.pos / b.bytes : (s.page - 1) / s.pages,
+            portion = chapters[s.section + 1]?.[0] / b.bytes || 1;
+          const estimate = (f) => Math.ceil((Math.max(0, f - fraction) * b.stats.total) / speed);
+          $("remaining").textContent = chapters.length
+            ? "About " + estimate(portion) + " min in chapter · " + estimate(1) + " min in book"
+            : "About " + estimate(1) + " min left";
+        } else active = null;
+      }
+      async function sync() {
+        await paint(await api("state"));
+      }
+      $("toc").onchange = safe(() => action("chapter", $("toc").selectedIndex));
+      $("remember").onchange = () => {
+        $("details").hidden = !$("remember").checked;
+      };
+      $("link").onsubmit = safe(async () => {
+        await api("login", {
+          code: $("code").value,
+          remember: $("remember").checked,
+          device: $("device").value,
+        });
+        $("code").value = "";
+        await sync();
+      });
+      $("exit").onclick = safe(async () => {
+        if (desk) sessionStorage.removeItem("honya");
+        else await api("logout", {});
+        location.reload();
+      });
+      $("refresh").onclick = safe(async () => {
+        if (desk) selectRoute();
+        await sync();
+      });
+      $("transport").onchange = safe(async () => {
+        selectRoute();
+        await sync();
+        message("Connected · " + $("transport").selectedOptions[0].text);
+      });
+      $("address").onchange = selectRoute;
+      $("address").onkeydown = (e) => {
+        if (e.key === "Enter") $("refresh").click();
+      };
+      $("jump").onsubmit = safe(() => action("goto", Number($("number").value)));
+      for (const id of ["next", "back", "size", "theme", "shelf", "clock"])
+        $(id).onclick = safe(() => action(id));
+      $("file").onchange = () => {
+        $("title").value = ($("file").files[0]?.name || "").replace(/\.[^.]+$/, "");
+      };
+      const decode = (b) => new TextDecoder("utf-8", { fatal: true }).decode(b);
+      async function epub(file) {
+        const data = await file.arrayBuffer(),
+          v = new DataView(data),
+          entries = new Map();
+        const u16 = (p) => v.getUint16(p, true),
+          u32 = (p) => v.getUint32(p, true);
+        let end = data.byteLength - 22;
+        while (end >= Math.max(0, data.byteLength - 65557) && u32(end) !== 0x06054b50) end--;
+        if (end < 0 || u32(end) !== 0x06054b50 || u16(end + 10) > 6000)
+          throw Error("Unsupported EPUB archive");
+        let at = u32(end + 16),
+          budget = 12e6;
+        for (let i = 0; i < u16(end + 10); i++) {
+          if (u32(at) !== 0x02014b50) throw Error("Broken EPUB directory");
+          entries.set(decode(data.slice(at + 46, at + 46 + u16(at + 28))), at);
+          at += 46 + u16(at + 28) + u16(at + 30) + u16(at + 32);
+        }
+        async function xml(path, raw = false) {
+          const a = entries.get(path);
+          if (a === undefined || u16(a + 8) & 1) throw Error("Unavailable or encrypted EPUB chapter");
+          const pos = u32(a + 42),
+            start = pos + 30 + u16(pos + 26) + u16(pos + 28),
+            method = u16(a + 10);
+          if (u32(pos) !== 0x04034b50 || ![0, 8].includes(method) || u32(a + 24) > budget)
+            throw Error("Unsupported EPUB section");
+          let stream = new Blob([data.slice(start, start + u32(a + 20))]).stream();
+          if (method === 8) stream = stream.pipeThrough(new DecompressionStream("deflate-raw"));
+          const reader = stream.getReader(),
+            chunks = [];
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            budget -= value.length;
+            if (budget < 0) {
+              await reader.cancel();
+              throw Error("EPUB text sections exceed 12 MB");
+            }
+            chunks.push(value);
+          }
+          if (raw) return new Blob(chunks);
+          const text = decode(await new Blob(chunks).arrayBuffer()).replace(/&nbsp;/g, "&#160;");
+          if (/<!ENTITY/i.test(text)) throw Error("Custom XML entities unsupported");
+          const doc = new DOMParser().parseFromString(text, "application/xml");
+          if (doc.querySelector("parsererror")) throw Error("Invalid XML in EPUB");
+          return doc;
+        }
+        const root = (await xml("META-INF/container.xml"))
+          .querySelector("rootfile")
+          ?.getAttribute("full-path");
+        if (!root) throw Error("Missing EPUB package");
+        const opf = await xml(root),
+          items = new Map();
+        for (const el of opf.querySelectorAll("manifest item"))
+          items.set(el.getAttribute("id"), el.getAttribute("href"));
+        const out = [];
+        for (const node of opf.querySelectorAll("spine itemref")) {
+          if (node.getAttribute("linear") === "no") continue;
+          const href = items.get(node.getAttribute("idref"));
+          if (!href) throw Error("Incomplete EPUB spine");
+          const url = new URL(href, "https://book.invalid/" + root);
+          if (url.origin !== "https://book.invalid") throw Error("External chapter not supported");
+          const doc = await xml(decodeURIComponent(url.pathname.slice(1)));
+          const label =
+            doc.querySelector("h1,h2,h3,title")?.textContent.trim() || "Section " + (out.length + 1);
+          for (const t of doc.querySelectorAll("style,script,svg,nav")) t.remove();
+          for (const t of doc.querySelectorAll("p,div,li,br,h1,h2,h3,h4,h5,h6,blockquote,section,tr"))
+            t.append("\n");
+          const text = (doc.querySelector("body")?.textContent || "")
+            .split("\n")
+            .map((s) => s.trim().replace(/\s+/g, " "))
+            .filter(Boolean)
+            .join("\n\n");
+          if (text) out.push({ text, label });
+        }
+        let pixelsHex = "";
+        const art =
+          opf.querySelector('item[properties~="cover-image"]') ||
+          [...opf.querySelectorAll("manifest item")].find(
+            (t) => t.id === opf.querySelector('meta[name="cover"]')?.getAttribute("content"),
+          );
+        if (art)
+          try {
+            const path = decodeURIComponent(
+              new URL(art.getAttribute("href"), "https://book.invalid/" + root).pathname.slice(1),
+            );
+            pixelsHex = await pixels(await xml(path, true));
+          } catch {}
+        return {
+          parts: out,
+          title: opf.getElementsByTagNameNS("*", "title")[0]?.textContent,
+          author: opf.getElementsByTagNameNS("*", "creator")[0]?.textContent,
+          pixels: pixelsHex,
+        };
+      }
+
+      const squish = (s, n) => {
+        s = s.replace(/[\x00-\x1f]/g, " ").trim();
+        while (size(s) > n) s = s.slice(0, -1);
+        return s.replace(/[\ud800-\udbff]$/, "");
+      };
+      function parseBook(text, md = false) {
+        let parts = [],
+          lines = [],
+          label = "",
+          fence = false;
+        function flush() {
+          const s = lines.join("\n").trim();
+          if (s) parts.push({ label: label || "Opening", text: s });
+          lines = [];
+        }
+        for (let l of text
+          .replace(/^\ufeff/, "")
+          .replace(/\r\n?/g, "\n")
+          .replace(/\t/g, "  ")
+          .split("\n")) {
+          if (md && /^\s*(?:~~~|```)/.test(l)) {
+            fence = !fence;
+            continue;
+          }
+          let h = md && !fence && l.match(/^#{1,3}\s+(.+)/);
+          if (
+            h ||
+            (!md &&
+              /^\s*(?:chapter|part|book)\s+(?:[0-9ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten)\b.{0,72}$/i.test(
+                l,
+              ))
+          ) {
+            flush();
+            label = h ? h[1] : l.trim();
+          }
+          if (md && !fence)
+            l = l
+              .replace(/^#{1,6}\s+/, "")
+              .replace(/^>\s?/, "")
+              .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+              .replace(/\*\*|__|~~|`/g, "")
+              .replace(/\*([^*\n]+)\*/g, "$1")
+              .replace(/^\s*[-*+]\s+/, "• ");
+          lines.push(l);
+        }
+        flush();
+        return parts;
+      }
+      function splitVolumes(parts, limit) {
+        const volumes = [];
+        let group = [],
+          used = 0;
+        function finish() {
+          if (group.length)
+            volumes.push({
+              chapters: group.map((e) => [e.at, e.label]),
+              text: group.map((e) => e.text).join("\n\n"),
+            });
+          group = [];
+          used = 0;
+        }
+        for (const p of parts) {
+          let rest = p.text,
+            bytes = size(rest),
+            label = squish(p.label || "Section", 65);
+          if (used + 2 + bytes > limit || group.length >= 180) finish();
+          while (bytes > limit) {
+            let lo = 0,
+              hi = Math.min(rest.length, limit) + 1;
+            while (hi - lo > 1) {
+              const mid = Math.floor((lo + hi) / 2);
+              if (size(rest.slice(0, mid)) > limit) hi = mid;
+              else lo = mid;
+            }
+            let n = Math.max(rest.lastIndexOf("\n", lo), rest.lastIndexOf(" ", lo));
+            if (n < lo * 0.8) n = lo;
+            if (/[\ud800-\udbff]/.test(rest[n - 1])) n--;
+            if (!n) throw Error("Volume limit too small.");
+            group.push({ at: 0, label, text: rest.slice(0, n) });
+            finish();
+            rest = rest.slice(n);
+            bytes = size(rest);
+          }
+          if (bytes) {
+            const at = used + (group.length ? 2 : 0);
+            group.push({ at, label, text: rest });
+            used = at + bytes;
+          }
+        }
+        finish();
+        return volumes;
+      }
+      async function upload(v, title) {
+        let offset = 0,
+          upload = "",
+          r;
+        for (let start = 0; start < v.text.length; ) {
+          let end = Math.min(v.text.length, start + 3200);
+          if (/[\ud800-\udbff]/.test(v.text[end - 1])) end--;
+          r = await api("import", {
+            title,
+            upload,
+            offset,
+            text: v.text.slice(start, end),
+            finish: end === v.text.length,
+          });
+          offset = r.offset;
+          upload = r.upload;
+          start = end;
+          message("Sending " + title + " · " + Math.round((start / v.text.length) * 100) + "%");
+        }
+        return r;
+      }
+      async function saveBook(book, restoring = false) {
+        if (!state) throw Error("Connect the reader and click Sync.");
+        const volumes = restoring ? [book] : splitVolumes(book.parts, state.limit);
+        if (volumes.length > 1 && volumes.length + state.books.length > 50)
+          throw Error("Free up shelf slots before sending these volumes.");
+        if (!volumes.length || volumes.some((v) => v.text.includes("\0")))
+          throw Error("Empty or binary input.");
+        let duplicates = 0;
+        for (const [i, v] of volumes.entries()) {
+          const title =
+            volumes.length === 1 ? squish(book.title, 160) : squish(book.title, 136) + " · Vol. " + (i + 1);
+          const match =
+            restoring &&
+            book.digest &&
+            state.books.find((old) => old.digest === book.digest && old.bytes === book.bytes);
+          if (match?.sd && !state.sd)
+            throw Error("Reconnect your library card and restart the reader to restore card books.");
+          const r = match || (restoring && !book.bytes ? { id: book.id } : await upload(v, title));
+          if (r.duplicate && !restoring) {
+            duplicates++;
+            continue;
+          }
+          const id = r.id;
+          await api("meta", {
+            id,
+            title,
+            meta: book.meta || {
+              author: squish(book.author || "", 120),
+              source: squish(book.source || "", 80),
+            },
+            restore: restoring ? { stats: book.stats, pos: book.pos } : undefined,
+          });
+          if (v.chapters?.length) await api("chapters", { id, chapters: v.chapters });
+          if (book.pixels) {
+            await api("cover", { id, pixels: book.pixels });
+            covers.set(id, book.pixels);
+          }
+        }
+        return duplicates === volumes.length
+          ? "Already on your shelf."
+          : volumes.length > 1
+            ? "Saved " + volumes.length + " volumes."
+            : "Saved to your shelf.";
+      }
+      async function deliver(book) {
+        const msg = await saveBook(book);
+        await sync();
+        await show("desk");
+        message(msg);
+      }
+      $("add").onsubmit = safe(async () => {
+        const f = $("file").files[0],
+          title = $("title").value.trim();
+        if (f.size > 40e6 || !title) throw Error("Choose a file under 40 MB and enter a title.");
+        message("Preparing text…");
+        const book = /\.epub$/i.test(f.name)
+          ? await epub(f)
+          : { parts: parseBook(decode(await f.arrayBuffer()), /\.m(?:d|arkdown)$/i.test(f.name)) };
+        if (title !== f.name.replace(/\.[^.]+$/, "") || !book.title) book.title = title;
+        await deliver(book);
+        $("add").reset();
+      });
+      $("clip").onsubmit = safe(async () => {
+        message("Extracting the main article…");
+        const a = await api("article", { url: $("url").value });
+        $("articleTitle").value = a.title;
+        $("articleText").value = a.text;
+        $("articleForm").hidden = false;
+        message("Review the extracted text before sending.");
+      });
+      $("articleForm").onsubmit = safe(async () => {
+        await deliver({
+          title: $("articleTitle").value,
+          parts: parseBook($("articleText").value),
+          source: "Web article",
+        });
+        $("articleForm").hidden = true;
+      });
+      let start = 0;
+      async function search(at, random = false) {
+        const standard = $("provider").selectedIndex === 1;
+        message("Searching the catalog…");
+        const result = await api("catalog", {
+          standard,
+          query: $("query").value.trim(),
+          language: $("language").value,
+          start: at,
+          random,
+        });
+        start = at;
+        $("results").replaceChildren();
+        $("moreBooks").hidden = !result.more;
+        $("prevBooks").hidden = at === 0;
+        for (const r of result.items) {
+          const card = node("article"),
+            details = node("details"),
+            info = node("p", r.summary),
+            link = node("a", "Publisher page ↗");
+          link.href = r.link;
+          link.target = "_blank";
+          link.rel = "noopener";
+          details.append(node("summary", "Book details"), info, link);
+          if (!standard)
+            details.addEventListener("toggle", async () => {
+              if (!details.open || details.dataset.loaded) return;
+              details.dataset.loaded = "yes";
+              try {
+                const more = await api("details", { key: r.key });
+                if (more.description) details.insertBefore(node("p", more.description), info);
+                for (const [name, url] of more.authors) {
+                  const bio = node("a", "Biography · " + name + " ↗");
+                  bio.href = url;
+                  bio.target = "_blank";
+                  bio.rel = "noopener";
+                  details.insertBefore(bio, link);
+                  details.insertBefore(node("br"), link);
+                }
+              } catch {
+                delete details.dataset.loaded;
+              }
+            });
+          let cached;
+          async function get() {
+            if (cached) return cached;
+            message("Getting " + r.title + "…");
+            const d = await api("download", { key: r.key });
+            const book = d.epub ? await epub(new Blob([un64(d.epub)])) : { parts: parseBook(d.text) };
+            if (d.cover)
+              book.pixels = await pixels(new Blob([un64(d.cover)], { type: "image/jpeg" })).catch(() => "");
+            cached = {
+              ...book,
+              title: r.title,
+              author: r.author,
+              source: standard ? "Standard Ebooks" : "Gutenberg #" + r.key,
+            };
+            return cached;
+          }
+          const measure = button("Fetch cover & reading time", async () => {
+            const book = await get(),
+              text = book.parts.map((p) => p.text).join("\n\n"),
+              words = text.split(/\s+/).length;
+            if (book.pixels) {
+              const canvas = node("canvas");
+              canvas.width = 80;
+              canvas.height = 112;
+              const ctx = canvas.getContext("2d"),
+                img = ctx.createImageData(80, 112);
+              unhex(book.pixels).forEach((v, i) =>
+                img.data.set([((v >> 5) * 255) / 7, (((v >> 2) & 7) * 255) / 7, (v & 3) * 85, 255], 4 * i),
+              );
+              ctx.putImageData(img, 0, 0);
+              details.append(canvas);
+            }
+            details.append(
+              node(
+                "p",
+                words.toLocaleString() +
+                  " words · " +
+                  Math.ceil(words / (state ? wpm() : 200)) +
+                  " min · " +
+                  Math.ceil(size(text) / 1024) +
+                  " KiB of text",
+              ),
+            );
+            measure.remove();
+            message("Book ready. Choose Download & send to transfer it.");
+          });
+          details.append(node("br"), measure);
+          const btn = button("Download & send", async () => {
+            await deliver(await get());
+          });
+          btn.className = "primary";
+          const badge = node(
+            "small",
+            (standard ? "STANDARD EBOOKS" : "GUTENBERG  /  " + r.key) +
+              "  ·  " +
+              r.language.toUpperCase() +
+              "  ·  Issued " +
+              r.issued,
+          );
+          badge.className = "tag";
+          card.append(badge, node("h3", r.title), node("p", r.author), details, btn);
+          $("results").append(card);
+        }
+        message(result.items.length ? "" : "No matches. Try a shorter title or another language.");
+      }
+      $("search").onsubmit = safe(() => search(0));
+      $("surprise").onclick = safe(() => search(0, true));
+      $("prevBooks").onclick = safe(() => search(start - 12));
+      $("moreBooks").onclick = safe(() => search(start + 12));
+      $("provider").onchange = safe(() => {
+        $("query").value = "";
+        $("language").value = "en";
+        return search(0);
+      });
+      function sum(key) {
+        return state.books.reduce((v, b) => v + b.stats[key], 0);
+      }
+      function wpm() {
+        return sum("seconds") ? Math.max(1, Math.round((60 * sum("words")) / sum("seconds"))) : 200;
+      }
+      const day = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
+      async function report() {
+        const { days } = await api("calendar", {}),
+          today = state.date || Math.floor(Date.now() / 86400000);
+        const year = day(today).slice(0, 4),
+          month = day(today).slice(0, 7),
+          start = Date.parse(year + "-01-01") / 86400000;
+        const finished = state.books.filter(
+          (b) => b.stats.finished && day(b.stats.finished).startsWith(year),
+        );
+        $("annual").textContent = year + " in books";
+        const yearSeconds = Object.entries(days).reduce(
+          (n, [d, v]) => n + (day(d).startsWith(year) ? v : 0),
+          0,
+        );
+        const top = (key) => {
+          const m = new Map();
+          for (const b of state.books) {
+            const value = key(b);
+            if (value && b.stats.seconds) m.set(value, (m.get(value) || 0) + b.stats.seconds);
+          }
+          return [...m].sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+        };
+        const abandoned = state.books.filter((b) => b.meta.status === 3);
+        $("numbers").replaceChildren();
+        for (const [value, label] of [
+          [finished.length, "Finished this year"],
+          [Math.round(yearSeconds / 60), "Minutes this year"],
+          [sum("turns") ? wpm() : "—", "Words/min · all time"],
+          [Math.round(Math.max(0, ...state.books.map((b) => b.stats.longest)) / 60), "Longest session · min"],
+        ]) {
+          const el = node("div");
+          el.append(node("h2", value), node("small", label));
+          $("numbers").append(el);
+        }
+        $("heat").replaceChildren();
+        for (let d = start; d <= today; d++) {
+          const t = days[d] || 0,
+            e = node("i");
+          e.title = day(d) + " · " + Math.round(t / 60) + " min";
+          e.style.background = ["#303c51", "#286359", "#3da38a", "#74f8cb"][
+            t > 1800 ? 3 : t > 600 ? 2 : t ? 1 : 0
+          ];
+          $("heat").append(e);
+        }
+        $("legend").textContent =
+          "January → today · brighter squares mean more reading · " +
+          Math.round((days[0] || 0) / 60) +
+          " undated minutes";
+        $("favorites").textContent =
+          "Most-read author · " +
+          top((b) => b.meta.author) +
+          "   /   Most-read collection · " +
+          top((b) => tags(b)[0]) +
+          "   /   Abandoned · " +
+          (abandoned.map((b) => b.title).join(", ") || "none");
+        $("minutes").value = state.minutes;
+        $("goal").value = state.goal;
+        $("goalText").textContent =
+          "Today · " +
+          Math.round((days[today] || 0) / 60) +
+          " min" +
+          (state.minutes ? " of " + state.minutes : "") +
+          "   /   This month · " +
+          finished.filter((b) => day(b.stats.finished).startsWith(month)).length +
+          " books" +
+          (state.goal ? " of " + state.goal : "");
+      }
+      $("goals").onsubmit = safe(async () => {
+        await api("goals", { minutes: +$("minutes").value, books: +$("goal").value });
+        await sync();
+        await report();
+        message("Goals saved.");
+      });
+      $("csv").onclick = () => {
+        const rows = [
+          ["Title", "Author", "State", "Seconds", "Turns", "Words read", "Longest session (s)", "Finished"],
+          ...state.books.map((b) => [
+            b.title,
+            b.meta.author,
+            states[b.meta.status],
+            b.stats.seconds,
+            b.stats.turns,
+            b.stats.words,
+            b.stats.longest,
+            b.stats.finished ? day(b.stats.finished) : "",
+          ]),
+        ];
+        const csv = rows
+          .map((r) =>
+            r
+              .map(
+                (v) =>
+                  '"' +
+                  String(v)
+                    .replace(/^\s*[=+@-]/, "'$&")
+                    .replaceAll('"', '""') +
+                  '"',
+              )
+              .join(","),
+          )
+          .join("\r\n");
+        const a = node("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = "Neonleaf-reading.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      async function archives() {
+        const r = await api("archives", {});
+        $("folder").textContent = r.folder;
+        $("archives").replaceChildren();
+        for (const name of r.files) {
+          const row = node("div");
+          row.className = "row";
+          row.append(
+            node("small", name),
+            button("Restore", async () => {
+              if (
+                !confirm(
+                  "Restore these books and their saved places? Matching entries and global settings will be updated. Other books stay on the reader.",
+                )
+              )
+                return;
+              const data = await api("restore", { name });
+              if (data.format !== "neonleaf.1") throw Error("Unexpected archive format.");
+              for (const [i, ok] of (data.fonts || []).entries())
+                if (ok && !state.fonts[i]) await installFont(i);
+              for (const b of data.books.slice().reverse()) {
+                message("Restoring " + b.title);
+                await saveBook(b, true);
+              }
+              await api("goals", data.goals);
+              await api("style", { style: data.style, large_buttons: data.large_buttons });
+              active = null;
+              await sync();
+              message("Restored " + data.books.length + " books. Other titles were kept.");
+            }),
+          );
+          $("archives").append(row);
+        }
+      }
+      $("reload").onclick = safe(archives);
+      $("backup").onclick = safe(async () => {
+        await sync();
+        const data = {
+          format: "neonleaf.1",
+          fonts: state.fonts,
+          style: state.style,
+          large_buttons: state.large_buttons,
+          goals: { minutes: state.minutes, books: state.goal, ...(await api("calendar", {})) },
+          books: [],
+        };
+        for (const book of state.books) {
+          const id = book.id,
+            raw = new Uint8Array(book.bytes);
+          for (let at = 0; at < raw.length; ) {
+            message("Backing up " + book.title + " · " + Math.round((100 * at) / raw.length) + "%");
+            const bytes = unhex((await api("export", { id, offset: at })).data);
+            if (!bytes.length) throw Error("Missing data");
+            raw.set(bytes, at);
+            at += bytes.length;
+          }
+          data.books.push({
+            ...book,
+            text: decode(raw),
+            ...(await api("contents", { id })),
+            pixels: book.cover ? (await api("image", { id })).pixels : "",
+          });
+        }
+        if ((await api("state")).version !== state.version)
+          throw Error("The shelf changed during backup. Please retry.");
+        const saved = await api("backup", data);
+        await archives();
+        message("Saved " + saved.name);
+      });
+      safe(async () => {
+        if (desk) paired(true);
+        await sync();
+      })();
+    </script>
+  </body>
+</html>

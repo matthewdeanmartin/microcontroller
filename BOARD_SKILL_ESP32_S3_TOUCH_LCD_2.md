@@ -1,9 +1,8 @@
 # Board Skill — Waveshare ESP32-S3-Touch-LCD-2
 
-Working notes for the **2-inch touch** Waveshare board (sold without the
-camera), plugged in and checked October 17, 2026. Nothing has been flashed to
-it: it still runs Waveshare's factory diagnostics app, and a full backup of the
-flash is saved (see [Recovery](#recovery-the-factory-backup)). Companion
+The **2-inch touch** Waveshare board (without camera) runs [Neonleaf](neonleaf/README.md) as of December 20, 2026. It was the original tracker host before the migration to a headless S3. Preserve both backups described below.
+
+Companion
 references: [S3 Touch LCD 1.47](BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) (same
 chip, smaller screen), [C6 LCD 1.47](BOARD_SKILL_ESP32_C6_LCD_1_47.md) (Game
 Matcher's board), [S3 N16R8](BOARD_SKILL_ESP32_S3_N16R8.md),
@@ -36,7 +35,7 @@ Features:      Wi-Fi, BLE, Embedded PSRAM 8MB (AP_3v3)
 Flash:         16 MB, quad; device 0x4018
 USB mode:      USB-Serial/JTAG (native USB, one Type-C port)
 Base MAC:      28:84:85:88:ce:28
-Windows port:  COM20 this session; USB 303A:1001
+Windows port:  COM20 in October, COM16 on December 20; USB 303A:1001
 ```
 
 Every ESP32-S3/C6 board in the house shows up as the same `303A:1001` USB
@@ -46,7 +45,7 @@ device. Tell them apart by MAC (esptool's `flash_id` prints it):
 |---|---|---|
 | `ac:eb:e6:1e:13:40` | C6 LCD 1.47 | Game Matcher |
 | `28:84:85:b1:70:e4` | S3 Touch LCD 1.47 | Waveshare demo |
-| `28:84:85:88:ce:28` | **S3 Touch LCD 2 (this one)** | issue tracker (ops.local) since 2026-10-24; factory backup below |
+| `28:84:85:88:ce:28` | **S3 Touch LCD 2 (this one)** | Neonleaf (neonleaf.local) since 2026-12-20 |
 | `ac:a7:04:2c:38:b8` | S3 (mastomini-bots) | mastomini-bots |
 
 Probing a board with esptool **resets it**. That's harmless for a board
@@ -109,16 +108,17 @@ So the 3 MB `app0` is the entire demo: no images or files elsewhere. A
 3 MB app slot is already 20% bigger than Game Matcher's 2.5 MB one on the C6,
 and our own layout could make it larger.
 
-## Running this repo's apps on it
+## Current deployment on December 21, 2026
 
-Nothing has been tried yet. Same path as the 1.47" S3 Touch: the Xtensa
-target (`xtensa-esp32s3-espidf`, `espup` toolchain) with octal PSRAM turned on
-in `sdkconfig`. Then, for something like Game Matcher:
+Honya confirmed a 62,534,975,488-byte microSD on COM16 with no Wi-Fi IP. Neonleaf mounts FAT or exFAT without formatting and stores new imports under /sd/NEONLEAF. The flash index and existing internal books stay in place. Switch off power before removing the card. Use [Honya](neonleaf/README.md) with `make -C neonleaf honya` on the original Windows host for transfers and Windows backups over the data cable.
 
-1. Display: reuse the ST7789 driver with 240 × 320 and this board's pins.
-2. Touch: CST816D over I2C. A tap = "next card"; a long press = pin it.
-3. Motion sensor: pick-up-to-wake, or rotate the layout when it's turned.
-4. Battery: show the charge on screen; run unplugged for a game night on the table.
+The original issue tracker moved to a different S3, MAC a4:cb:8f:d5:21:88, on October 31. The former tracker image on this display board could create a duplicate ops-api.local host if restored on the same network.
+
+The complete pre-reader snapshot is `factory-backups/reader-before-28848588ce28-20261220.bin` (16,777,216 bytes, SHA-256 `5e97cfd609cf461406ddb4fec26227e520616dfb221f10369bff515404fd0403`). Read on COM16 and verified against the device before installation. Keep private. It includes tracker data and credentials. The original factory backup below was also checked against its recorded hash.
+
+Neonleaf reuses the tracker partition table and storage. Only the confirmed active ota_0 app at 0x10000 was written. NVS, bootloader, OTA selection and the previous tracker files were left intact. The other slot is still old firmware. Never assume it can be used for a reader rollback.
+
+This board picked up the home network at -91 dBm at the desk. It has needed a shorter path to the access point before. The display and USB text loader work without a network. Run `make usb` in neonleaf for the IP, panel and shelf status. Use the guarded `make deploy` from that directory for updates.
 
 ## Recovery: the factory backup
 
@@ -130,23 +130,14 @@ factory-backups/esp32s3-touch-lcd-2-288488ce28.bin   (gitignored)
 16,777,216 bytes, SHA-256 18ea27787cf75099633258738d60b671a09f5b81684235c05942e3fbcf4cc24a
 ```
 
-To put the diagnostics app back exactly as it shipped:
-
-```sh
-python -m esptool --chip esp32s3 --port COM20 -b 921600 write_flash 0 \
-  factory-backups/esp32s3-touch-lcd-2-288488ce28.bin
-```
+Restoring a full image at offset zero replaces the reader and all books. Verify identity, image digest and current backup before any authorized recovery.
 
 If USB ever disappears after flashing something broken: hold **BOOT**, tap
 **RESET**, release BOOT. The ROM bootloader always answers.
 
 ## Pin reference
 
-Not needed to use the board; nothing is being soldered. Waveshare's pinout is
-an image on its wiki; when a driver gets written, take pins from Waveshare's
-demo code or the schematic (Resources page), not from community posts. The
-1.47" write-up found the community pins disagreeing with the factory
-firmware.
+Both manufacturer schematics agree. GPIO38 MOSI, 39 clock, 42 DC, 45 CS and 1 active-high backlight. The display and touch reset share an optional link to GPIO0. The reader leaves the boot strap alone and uses a software display reset. Touch is address 0x15 on GPIO48 SDA and GPIO47 SCL. ID register 0xA7 returned 0xB6. Portrait coordinates follow the Waveshare example’s rotation zero. GPIO41 selects the card and GPIO40 is MISO. The card and display share SPI2.
 
 ## Manufacturer references
 

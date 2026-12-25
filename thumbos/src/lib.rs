@@ -1,4 +1,6 @@
 pub mod app;
+#[cfg(test)]
+mod catalog;
 mod cross;
 pub mod maintenance;
 pub mod media;

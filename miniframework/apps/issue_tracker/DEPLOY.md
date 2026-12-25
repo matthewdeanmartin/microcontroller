@@ -1,6 +1,12 @@
 # Deploy the issue tracker to ops-api.local
 
-## Latest firmware: headless status LED enabled (2026-10-31)
+## December 20, 2026 · Board-served Issue Tracker
+
+COM14 identified the active S3 as `a4:cb:8f:d5:21:88`. The signed 1,864,122-byte update bundle installed version `0.1.0+865aba3+-20261220143511` from ota_1 into ota_0. The trial minute passed. The strict web probe matched seven assets, the Windows Shoji viewer followed all three filters and the existing SRE integration still passed. The single issue was visible before and after. No test writes were made to the live tracker.
+
+Find the read-only screen through the catalogue's `shoji` link. It uses the same public issue data as the existing GET routes. The list shows ten issues at a time, sorted by the tracker's own update order. Details preview up to 1,500 characters of description and the five latest updates, up to 500 characters each. Open the web interface for unabridged text and authenticated changes.
+
+## Headless status LED enabled (2026-10-31)
 
 The owner reported that the migrated screen-board image left the N16R8 dark.
 Enabled the existing framework `Led::ws2812` on GPIO48, blue `[0, 0, 24]`,

@@ -27,6 +27,7 @@ esp32 = ["miniframework/esp32", "miniframework/coredump", "miniframework/tls", "
 bundled-web = []
 
 [dependencies]
+shoji-ui = { path = "../../../thumbos/shoji-ui" }
 miniframework = { path = "../../crates/miniframework", default-features = false, features = ["gzip", "ops", "ota"] }
 sha2 = { version = "0.10", default-features = false }
 getrandom = "0.2"

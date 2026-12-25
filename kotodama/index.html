@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'">
+<title>Kotodama · House audio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202e2e;background:#f4f2eb;font:16px/1.5 'Segoe UI',sans-serif}
+:root{--pine:#143832;--mint:#caeed6;--dim:#556864;--rule:#d8dcd1;--orange:#ffae74}
+main,header{width:min(1120px,92%);margin:auto}
+header,.row,nav,.buttons{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #cbd2c8}.brand{font: bold 27px Georgia;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+.mark{display:inline-flex;align-items:center;gap:3px;height:36px;background:var(--pine);padding:9px;border-radius:50%}.mark i{display:block;width:3px;height:8px;background:var(--orange);border-radius:3px}.mark i:nth-child(2){height:19px}.mark i:nth-child(3){height:13px}
+small,.tag{font:600 11px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:1.6px}.dim,small{color:var(--dim)}
+h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(36px,4vw,56px)/1.1 Georgia,serif;letter-spacing:-1.6px}h2{font-size:29px;letter-spacing:-.7px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #b4c1b7;border-radius:8px;padding:10px 14px;max-width:100%;background:#fffefa}
+button{font-weight:600;font-size:14px;cursor:pointer;background:none;transition:background .12s}
+button:hover{background:#e0e9df}button:disabled{opacity:.55;cursor:wait}.primary{background:var(--pine);color:white;border-color:var(--pine)}.primary:hover{background:#255449}
+input,textarea,select{display:block;width:100%;margin-top:5px}label{display:block;font-size:14px;font-weight:600}textarea{resize:vertical;min-height:96px;font-size:17px;font-weight:400}
+[hidden]{display:none!important}.card,.sky{border-radius:18px}.card{padding:26px;background:#fffefa;border:1px solid var(--rule)}
+.sky{position:relative;background:var(--pine);color:#faf5e7;overflow:hidden;isolation:isolate;padding:34px}.sky .tag{color:var(--mint)}.sky h1{margin:9px 0 10px}.sky p{color:#daebdf;max-width:445px}.sky svg{z-index:-1;position:absolute;right:0;bottom:0;width:61%;height:100%;opacity:.95}
+#guest{margin:clamp(35px,9vh,116px) auto 0;display:grid;grid-template-columns:1.4fr 1fr;max-width:980px;gap:20px}
+#guest .sky{min-height:400px;padding:40px}#guest .sky svg{width:100%;height:58%}
+#guest form{display:grid;gap:18px;align-content:center;padding:32px}#guest input{letter-spacing:3px}
+code{padding:2px 5px;border-radius:4px;background:#eff0e8;font-size:14px}
+#studio{padding:26px 0}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:19px;margin:20px 0}
+.left{display:flex;flex-direction:column;gap:19px}
+#say,.stack{display:grid;gap:17px}.buttons{justify-content:flex-start;gap:8px}.buttons button{flex:1}
+#say select{margin:0;width:auto;font-size:14px}.tiny{font-size:13px;color:var(--dim)}
+.row>label{flex:1;min-width:95px}input[type=range]{accent-color:var(--pine);padding:0}
+#profiles label{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+#profiles select{margin:0;max-width:54%;font-size:14px;padding:6px 10px}
+#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#193936;color:white;padding:14px 20px;z-index:1;border-radius:8px;box-shadow:0 6px 35px #0002;width:max-content;max-width:90%}
+#entries{max-height:390px;overflow:auto;margin-top:15px}
+.entry{padding:15px 0;border-top:1px solid var(--rule);display:grid;gap:7px}.entry p{overflow-wrap:anywhere}.entry button{padding:4px 10px;font-size:12px}
+.status{display:inline-flex;gap:9px;align-items:center}.status:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--orange)}
+@media(max-width:790px){#guest,.grid{grid-template-columns:1fr}#guest{margin:20px auto}#guest .sky{min-height:290px;padding:25px}.sky svg{opacity:.36;width:75%}#guest .sky svg{opacity:.9;height:48%}.card,.sky,#guest form{padding:20px}header{gap:10px;padding:16px 0}nav{gap:7px}nav button{padding:6px 10px}.row{gap:10px}.brand{font-size:24px}}
+</style></head><body>
+<header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Kotodama</div><nav id="nav" hidden><button id="stop">Stop queue</button><button id="mute">Mute</button><button id="logout">Sign out</button></nav></header>
+<main>
+<section id="guest">
+<div class="sky"><span class="tag">House audio · 01</span><h1>A voice for home.</h1><p>Send a few words to a room. Give each device its own voice.</p></div>
+<form class="card" id="pair"><h2>Pair a device</h2><p class="dim">On the host PC, run <code>make -C kotodama pair</code> for a single-use code.</p>
+<label>Pairing code<input type="password" id="code" autocomplete="one-time-code" required maxlength="16"></label>
+<button class="primary">Connect</button><p class="tiny">Codes expire in three minutes.</p></form></section>
+<section id="studio" hidden>
+<div class="sky"><span class="tag status" id="status"></span><h1 id="roomtitle"></h1><p id="summary"></p></div>
+<div class="grid"><div class="left">
+<form id="say" class="card">
+<div class="row"><h2>Announce</h2><select id="source" aria-label="Voice profile"></select></div>
+<label>Message<textarea id="words" placeholder="Dinner is ready." required maxlength="240" rows="3"></textarea></label>
+<div class="row"><span class="tiny" id="voice"></span><span class="tiny" id="counter">0 / 240</span></div>
+<div class="buttons"><button class="primary" id="send">Send</button><button id="preview">Preview aloud</button></div>
+<p class="tiny">Preview plays through the host even during quiet hours. Mute always takes precedence.</p>
+</form>
+<section class="card"><div class="row"><h2>Recently sent</h2><small>In memory</small></div><div id="entries"></div></section></div>
+<form id="settings" class="card stack">
+<h2>Mixer</h2><label>Room<input id="room" maxlength="32" required></label>
+<label>Voice volume <output id="percent"></output><input type="range" id="volume" min="1" max="100"></label>
+<div class="row"><label>Quiet from<select id="from"></select></label><label>Until<select id="until"></select></label></div>
+<p class="tiny">Host time. Set equal hours to disable. Quiet messages stay in history and expire without playing.</p>
+<div id="profiles"><small>App voices</small></div>
+<button class="primary">Save mixer</button></form></div></section>
+<div id="notice" role="status" hidden></div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), el=(tag,text,cls)=>{let a=document.createElement(tag);a.textContent=text;if(cls)a.className=cls;return a}
+for (const [i,sky] of Array.from(document.querySelectorAll('.sky')).entries()) {
+ let paths=''
+ for(let k=0;k<20;k++){
+    let d=''
+    for(let x=0;x<=650;x+=2){
+       let y=146+k*4+Math.sin(.019*x+k*.107)*29-Math.exp(-((x-362)**2)/6800)*67+Math.sin(x*.042+k*.15)*8
+       d+=(x?'L':'M')+x+','+y.toFixed(1)
+    }
+    paths+='<path d="'+d+'" stroke="'+(k%6===0?'#9bdab3':'#68a68f')+'" stroke-width="1.25" fill="none"/>'
+ }
+ sky.insertAdjacentHTML('beforeend','<svg viewBox="0 0 650 220" preserveAspectRatio="none" aria-hidden="true"><circle fill="#ffb37e" cx="463" cy="93" r="59"/><path d="M0 170 Q320 68 378 72 T650 125 V220 H0" fill="#143832"/>'+paths+'</svg>')
+}
+let paired=false,ready=false,state,alarm,last='',refreshing=false
+function note(message){$('notice').textContent=message;$('notice').hidden=false;clearTimeout(alarm);alarm=setTimeout(()=>$('notice').hidden=true,4700)}
+function logged(value){paired=value;$('guest').hidden=value;$('studio').hidden=$('nav').hidden=!value;if(!value){ready=false;$('entries').replaceChildren();$('words').value='';last=''}}
+async function api(path,body){
+ let r=await fetch('/api/v1/'+path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(r.status===401){logged(false);throw Error('Pair this device.')}
+ let data=await r.json()
+ if(!r.ok)throw Error(data.message||'Request failed')
+ return data
+}
+function options(select,items,chosen){select.replaceChildren(...items.map(v=>new Option(v,v)));select.value=chosen}
+function hour(n){return String(n).padStart(2,'0')+':00'}
+function updateVoice(){let s=$('source').value;$('voice').textContent=s+' · '+state.settings.voices[s];$('counter').textContent=$('words').value.length+' / 240'}
+function mixer(data){
+ let s=data.settings
+ $('room').value=s.room;$('volume').value=s.volume;$('percent').value=s.volume+'%'
+ for(let id of ['from','until']){
+   $(id).replaceChildren(...Array.from({length:24},(_,n)=>new Option(hour(n),n)));$(id).value=s[id]
+ }
+ options($('source'),data.profiles,$('source').value||'Desk')
+ $('profiles').replaceChildren(el('small','App voices'))
+ for(let name of data.profiles){
+   let l=el('label',name),v=el('select','');v.name=name;options(v,data.voices,s.voices[name]);l.append(v);$('profiles').append(l)
+ }
+ ready=true
+}
+function historyList(arr){
+ let k=JSON.stringify(arr);if(last===k)return;last=k
+ $('entries').replaceChildren()
+ if(!arr.length)$('entries').append(el('p','The last 48 announcements will appear here.','dim'))
+ for(let l of arr){
+   let item=el('div','','entry'),r=el('div','','row'),btn=el('button','Replay')
+   r.append(el('small',l.source+' · '+l.voice+' · '+l.status),btn)
+   btn.onclick=()=>action(btn,'replay',{id:l.id})
+   item.append(r,el('p',l.text),el('span',new Date(l.time*1000).toLocaleString(),'tiny'));$('entries').append(item)
+ }
+}
+async function refresh(){
+ if(refreshing)return;refreshing=true
+ try{let d=await api('state');state=d;logged(true);let s=d.settings
+ if(!ready)mixer(d)
+ $('status').textContent=s.muted?'Muted':d.quiet?'Quiet hours':d.history.some(l=>l.status==='speaking')?'Speaking':'Ready'
+ $('mute').textContent=s.muted?'Unmute':'Mute'
+ $('roomtitle').textContent=s.room
+ $('summary').textContent='Windows output · '+s.volume+'%'+(s.from===s.until?'':' · Quiet '+hour(s.from)+' – '+hour(s.until))
+ updateVoice();historyList(d.history)
+ }catch(e){if(paired){$('status').textContent='Connection lost';note(e.message)}}finally{refreshing=false}
+}
+async function action(button,path,body={}){
+ button.disabled=true
+ try{let d=await api(path,body)
+ if(path==='logout'){logged(false);return}
+ if(path==='settings')ready=false
+ note(d.status==='quiet'?'Quiet hours · saved without playing':d.status||'Done')
+ await refresh()
+ }catch(e){note(e.message)}finally{button.disabled=false}
+}
+async function pair(code){try{await api('login',{code});await refresh()}catch(e){note(e.message)}finally{$('code').value=''}}
+$('pair').onsubmit=e=>{e.preventDefault();pair($('code').value)}
+$('settings').onsubmit=e=>{e.preventDefault();let b={room:$('room').value,volume:+$('volume').value,from:+$('from').value,until:+$('until').value}
+ for(let v of $('profiles').querySelectorAll('select'))b[v.name]=v.value
+ action(e.submitter,'settings',b)}
+$('say').onsubmit=e=>{e.preventDefault();action(e.submitter,e.submitter===$('preview')?'preview':'speak',{source:$('source').value,text:$('words').value})}
+$('volume').oninput=()=>$('percent').value=$('volume').value+'%'
+$('source').onchange=$('words').oninput=updateVoice
+$('logout').onclick=()=>action($('logout'),'logout')
+$('mute').onclick=()=>action($('mute'),state.settings.muted?'unmute':'mute')
+$('stop').onclick=()=>action($('stop'),'stop')
+let code=new URLSearchParams(location.hash.slice(1)).get('pair')
+if(code){history.replaceState(null,'',location.pathname);pair(code)}else refresh()
+setInterval(()=>{if(paired&&!document.hidden)refresh()},2800)
+</script></body></html>

@@ -1,0 +1,7 @@
+/build/
+/.local/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+__pycache__/
+*.wav

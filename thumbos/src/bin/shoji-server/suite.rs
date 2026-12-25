@@ -92,10 +92,19 @@ enum Page {
     Mail(Box<mail::Mail>),
 }
 impl Page {
+    fn full(flag: &str) -> Self {
+        if flag == "--mail" {
+            Self::Mail(Default::default())
+        } else if flag == "--bots" {
+            Self::Bots(Default::default())
+        } else {
+            Self::Town(Default::default())
+        }
+    }
     fn new(flag: &str) -> Self {
         match flag {
+            "--town" | "--bots" | "--mail" if !fusuma::preview() => Self::Board(Default::default()),
             "--bots" => Self::Bots(Default::default()),
-            "--town" if !fusuma::preview() => Self::Board(Default::default()),
             "--town" => Self::Town(Default::default()),
 
             _ => Self::Mail(Default::default()),
@@ -227,7 +236,7 @@ impl Window {
         });
         if let Err(e) = r {
             if tag == "Discover" && matches!(self.page, Page::Board(_)) && !l.owner.is_empty() {
-                self.page = Page::Town(Default::default());
+                self.page = Page::full(&self.flag);
                 self.page.start(l);
             } else {
                 l.status = e.to_string();
@@ -337,7 +346,9 @@ impl eframe::App for Window {
                     } else if button(ui, "Sign out", !self.page.dirty()).clicked() {
                         self.link.run("Sign out", Api::logout);
                     }
-                    if self.flag == "--town" && !self.link.preview {
+                    if matches!(self.flag.as_str(), "--town" | "--bots" | "--mail")
+                        && !self.link.preview
+                    {
                         let board = matches!(self.page, Page::Board(_));
                         if button(
                             ui,
@@ -347,7 +358,7 @@ impl eframe::App for Window {
                         .clicked()
                         {
                             self.page = if board {
-                                Page::Town(Default::default())
+                                Page::full(&self.flag)
                             } else {
                                 Page::Board(Default::default())
                             };

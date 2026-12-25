@@ -1,9 +1,12 @@
 use super::*;
+#[path = "aquarium.rs"]
+mod aquarium;
 use std::collections::BTreeMap;
 #[derive(Default)]
 pub(super) struct Bots {
     bots: Vec<Value>,
     activity: Vec<Value>,
+    insight: Value,
     id: String,
     search: String,
     filter: usize,
@@ -13,6 +16,11 @@ pub(super) struct Bots {
     confirm: Option<&'static str>,
     sort: usize,
     events: String,
+}
+fn stamp(ms: &Value) -> String {
+    time::OffsetDateTime::from_unix_timestamp(ms.as_i64().unwrap_or(0) / 1000)
+        .map(|d| format!("{} {:02}:{:02} UTC", d.date(), d.hour(), d.minute()))
+        .unwrap_or_default()
 }
 fn yes(b: &Value, k: &str) -> bool {
     b[k] == true
@@ -117,6 +125,10 @@ impl Bots {
                     "{} bots  ·  select a bot to view settings or recent activity",
                     self.bots.len()
                 );
+            }
+            "Incidents" | "Tank preview" | "Maintenance" => {
+                self.insight = v;
+                self.tab = 3;
             }
             "Activity" => self.activity = items(&v).to_vec(),
             _ => {
@@ -240,6 +252,8 @@ impl Bots {
                             "Apply or discard the current edits before switching bots.".into();
                     } else {
                         self.id = id;
+                        self.tab = 0;
+                        self.insight = Value::Null;
                         self.find.clear();
                     }
                 }
@@ -249,6 +263,75 @@ impl Bots {
             UiBuilder::new().max_rect(r.with_min_x(r.left() + w + 14.)),
             |ui| self.detail(ui, l),
         );
+    }
+    fn insights(&self, ui: &mut Ui, l: &mut Link) {
+        if self.id == "fishtank" {
+            ui.label("Next unpublished day · choose Residents in Settings to apply.");
+            for f in items(&self.insight["frames"]) {
+                ui.strong(format!("{} residents", f["residents"]));
+                aquarium::show(ui, txt(f, "frame"));
+                ui.separator();
+            }
+            ui.label("Hover over a resident or trail to identify it.");
+        } else {
+            let state = &self.insight["incidents"];
+            for row in items(&state["recent"]) {
+                field(ui, &stamp(&row[0]), row[1].as_str().unwrap_or_default());
+            }
+            ui.separator();
+            ui.label(
+                "Maintenance silences incident posts only. Checks and direct notices continue.",
+            );
+            for board in items(&self.insight["boards"]) {
+                let host = txt(board, "host").to_owned();
+                let g = &state["boards"][&host];
+                let muted = g["maintenance"].as_u64().unwrap_or(0)
+                    > time::OffsetDateTime::now_utc().unix_timestamp() as u64 * 1000;
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(&host);
+                    let reason = state["reasons"][&host]
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| format!("{} misses", g["misses"].as_u64().unwrap_or(0)));
+                    ui.label(format!("{} · {reason}", txt(board, "status")));
+                    if click(
+                        ui,
+                        if muted {
+                            "End maintenance"
+                        } else {
+                            "Mute 1 hour"
+                        },
+                    ) {
+                        l.run("Maintenance", move |a| {
+                            a.post(
+                                "/api/v1/bots/sre/maintenance",
+                                json!({"host":host,"minutes":if muted{0}else{60}}),
+                            )?;
+                            a.get("/api/v1/bots/sre/overview")
+                        });
+                    }
+                });
+                if muted {
+                    field(ui, "Muted until", stamp(&g["maintenance"]));
+                }
+                if board["boot_ms"].is_number() {
+                    field(ui, "Estimated boot", stamp(&board["boot_ms"]));
+                }
+            }
+            for e in items(&self.insight["events"]).iter().rev() {
+                ui.separator();
+                ui.strong(format!(
+                    "{} · {} · {}",
+                    stamp(&e["at_ms"]),
+                    txt(e, "host"),
+                    txt(e, "status")
+                ));
+                ui.label(txt(e, "detail"));
+                if e["last_ok_ms"].is_number() {
+                    field(ui, "Last success", stamp(&e["last_ok_ms"]));
+                }
+            }
+        }
     }
     fn detail(&mut self, ui: &mut Ui, l: &mut Link) {
         let Some(b) = self.bots.iter().find(|b| txt(b, "id") == self.id).cloned() else {
@@ -261,12 +344,21 @@ impl Bots {
                     l.run("Activity", |a| a.get("/api/v1/activity?limit=200"));
                 }
             }
+            if !l.preview {
+                if self.id == "sre" && ui.selectable_label(self.tab == 3, "Incidents").clicked() {
+                    l.run("Incidents", |a| a.get("/api/v1/bots/sre/overview"));
+                }
+                if self.id == "fishtank" && ui.selectable_label(self.tab == 3, "Preview").clicked()
+                {
+                    l.run("Tank preview", |a| a.get("/api/v1/bots/fishtank/preview"));
+                }
+            }
             ui.monospace(&self.id);
         });
         if let Some(action) = self.confirm {
             ui.separator();
             ui.strong(format!("{action}  ·  {}?", txt(&b, "name")));
-            if action == "Run now" {
+            if matches!(action, "Run now" | "Reopen this choice") {
                 ui.label("This can publish a post or trigger the bot’s usual actions.");
             }
             if action == "Check model" {
@@ -294,6 +386,11 @@ impl Bots {
         }
         match self.tab {
             1 => self.settings(ui, &b),
+            3 => {
+                ScrollArea::vertical()
+                    .id_salt("bot-insight")
+                    .show(ui, |ui| self.insights(ui, l));
+            }
             2 => {
                 edit(ui, &mut self.events, "Filter recent activity…");
                 ScrollArea::vertical().id_salt("events").show(ui, |ui| {
@@ -318,6 +415,16 @@ impl Bots {
             }
             _ => {
                 ui.horizontal_wrapped(|ui| {
+                    if yes(&b, "paused_ballot")
+                        && button(
+                            ui,
+                            "Reopen this choice",
+                            !self.dirty() && !yes(&b, "running") && !yes(&b, "queued"),
+                        )
+                        .clicked()
+                    {
+                        self.confirm = Some("Reopen this choice");
+                    }
                     for action in [
                         if yes(&b, "enabled") {
                             "Pause"
@@ -407,6 +514,7 @@ impl Bots {
                     match action {
                         "Check" => "check",
                         "Check model" => "check-model",
+                        "Reopen this choice" => "reopen",
                         _ => "run",
                     }
                 ),

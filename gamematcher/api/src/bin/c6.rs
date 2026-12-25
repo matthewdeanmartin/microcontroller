@@ -46,6 +46,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let peripherals = Peripherals::take()?;
 
     let mut board_config = BoardConfig::c6(ssid, password, HOSTNAME);
+    board_config.led = Some(esp::Led::ws2812(
+        peripherals.pins.gpio8,
+        [0, 16, 8],
+        "game matcher",
+    ));
     board_config.instance = "Game Matcher";
     // The household CA, for outbound HTTPS to household boards.
     board_config.ca_pem =
@@ -169,6 +174,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "sensor:temperature",
         ],
         links: &[
+            ("shoji", shoji_ui::PATH),
             ("admin", "/admin"),
             ("screen", "/api/v1/display/frame.bmp"),
             ("deck", "/api/v1/display"),

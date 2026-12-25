@@ -1,0 +1,6 @@
+/certs/
+/.local/
+/target/
+__pycache__/
+*.wav
+.ruff_cache/

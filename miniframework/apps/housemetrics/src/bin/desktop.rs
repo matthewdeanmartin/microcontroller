@@ -41,6 +41,8 @@ fn main() -> std::io::Result<()> {
         }
     });
     let mut config = Config::new("housemetrics", address.clone());
+    config.about.title = "HouseMetrics";
+    config.about.links = shoji_ui::LINKS;
     config.body_limit = profile.body_limit;
     config.response_limit = profile.response_limit;
     config.proto_package = "housemetrics";

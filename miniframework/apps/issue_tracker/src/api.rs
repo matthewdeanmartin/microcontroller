@@ -54,11 +54,92 @@ fn filter(req: &Request<'_>) -> Result<Filter, ApiError> {
 }
 
 impl App {
+    // The existing list and detail routes allow public reads. Keep every
+    // mutation on the authenticated tracker API.
+    fn screen(&self, req: &Request<'_>) -> Result<shoji_ui::Screen, ApiError> {
+        let mut screen = shoji_ui::Screen::new(
+            "Issue Tracker",
+            &[
+                ("Open", "?state=open"),
+                ("Closed", "?state=closed"),
+                ("All", "?state=all"),
+            ],
+        );
+        let tracker = self.tracker.lock().unwrap();
+        if let Some(id) = req.param_num::<u32>("id")? {
+            if let Some(issue) = tracker.get(id) {
+                screen.text(&format!("#{id}"), &issue.title);
+                screen.text("Status", &issue.state);
+                for (label, value) in [
+                    ("Priority", &issue.priority),
+                    ("Resolution", &issue.resolution),
+                    ("Assigned to", &issue.assignee),
+                    ("Reported by", &issue.reporter),
+                ] {
+                    if !value.is_empty() {
+                        screen.text(label, value);
+                    }
+                }
+                if !issue.labels.is_empty() {
+                    screen.text("Labels", issue.labels.join(", "));
+                }
+                screen.date("Last update", issue.updated.max(issue.last_seen) / 1000);
+                screen.text("Reports", issue.count);
+                screen.text(
+                    "Description",
+                    issue.body.chars().take(1500).collect::<String>(),
+                );
+                for c in issue.comments.iter().rev().take(5) {
+                    screen.date(&c.kind, c.at / 1000);
+                    screen.text(&c.author, c.body.chars().take(500).collect::<String>());
+                }
+            } else {
+                screen.text("Issue", "No longer available");
+            }
+        } else {
+            const PAGE: usize = 10;
+            let offset = req.param_num::<usize>("offset")?.unwrap_or(0);
+            let state = match req.param("state").as_deref() {
+                Some("closed") => "closed",
+                Some("all") => "all",
+                _ => "open",
+            };
+            let list = tracker.list(&Filter {
+                state: state.into(),
+                limit: PAGE,
+                offset,
+                ..Default::default()
+            });
+            if offset > 0 {
+                screen.go(
+                    "Previous",
+                    &format!("?state={state}&offset={}", offset.saturating_sub(PAGE)),
+                );
+            }
+            if list.issues.is_empty() {
+                screen.text("Issues", "No matching issues");
+            }
+            for item in list.issues {
+                screen.row(
+                    &format!("#{} {}", item.id, item.title),
+                    format!("{} {}", item.state, item.priority).trim(),
+                    item.updated.max(item.last_seen) / 1000,
+                    &format!("?id={}", item.id),
+                );
+            }
+            if offset.saturating_add(PAGE) < list.total as usize {
+                screen.go("Next", &format!("?state={state}&offset={}", offset + PAGE));
+            }
+        }
+        Ok(screen)
+    }
+
     fn route(&self, req: &Request<'_>, reply: &mut Reply<'_>) -> Result<(), ApiError> {
         if let Some(parts) = req.rest("/api/v1/issues") {
             return self.issues(req, reply, &parts);
         }
         match (req.method, req.path) {
+            ("GET", shoji_ui::PATH) => reply.wire(req, &self.screen(req)?),
             ("GET", "/api/v1/labels") => {
                 reply.wire(req, &self.tracker.lock().unwrap().labels());
             }
@@ -468,6 +549,16 @@ mod tests {
             Value::Null,
         );
         assert_eq!(by_fp["issues"][0]["id"], 1);
+        let (_, closed) = c.call("GET", "/api/v1/shoji?state=closed", "", Value::Null);
+        assert_eq!(closed["schema"], "shoji.ui/1");
+        assert_eq!(closed["controls"].as_array().unwrap().len(), 1);
+        assert_eq!(closed["controls"][0]["target"], "?id=1");
+        let (_, detail) = c.call("GET", "/api/v1/shoji?id=1", "", Value::Null);
+        assert!(detail["controls"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["label"] == "Resolution" && c["value"] == "wontfix"));
         let (_, labels) = c.call("GET", "/api/v1/labels", "", Value::Null);
         assert_eq!(
             labels["labels"][1],

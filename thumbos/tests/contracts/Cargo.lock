@@ -354,6 +354,7 @@ dependencies = [
  "serde_json",
  "serde_urlencoded",
  "sha2",
+ "shoji-ui",
 ]
 
 [[package]]
@@ -456,6 +457,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "shoji-ui",
 ]
 
 [[package]]
@@ -789,6 +791,13 @@ dependencies = [
  "party",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "shoji-ui"
+version = "0.1.0"
+dependencies = [
+ "miniframework",
 ]
 
 [[package]]

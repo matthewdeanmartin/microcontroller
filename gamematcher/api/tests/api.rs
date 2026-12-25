@@ -176,6 +176,23 @@ fn cross_origin_and_originless_writes_are_refused() {
 }
 
 #[test]
+fn shoji_requires_a_session_for_game_nights() {
+    let app = App::open(Arc::new(MemKv::default()), limits()).unwrap();
+    let cookie = setup(&app);
+    let guest = call(&app, "GET", shoji_ui::PATH, None, "");
+    assert_eq!(guest.status, 200);
+    assert!(guest.body.contains("/api/v1/auth/pin"));
+    assert!(!guest.body.contains("Dad"));
+    let home = call(&app, "GET", shoji_ui::PATH, Some(&cookie), "");
+    assert_eq!(home.status, 200);
+    assert!(home.body.contains("shoji.ui/1"));
+    assert!(home.body.contains("Dad"));
+    assert!(!home.body.contains("dad@home"));
+    assert!(!home.body.contains("1234"));
+    let account = call(&app, "GET", "/api/v1/shoji?page=account", Some(&cookie), "");
+    assert!(account.body.contains("/api/v1/auth/logout"));
+}
+#[test]
 fn pin_sign_in_and_lockout() {
     let app = App::open(Arc::new(MemKv::default()), limits()).unwrap();
     setup(&app);
