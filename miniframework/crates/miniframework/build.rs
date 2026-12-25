@@ -55,7 +55,11 @@ fn source(dir: &Path) -> Option<String> {
         println!("cargo:rerun-if-changed={}", watched.display());
     }
     let commit = git(dir, &["rev-parse", "--short=10", "HEAD"])?;
-    let changed = git(&scope, &["status", "--porcelain", "--", "."])?;
+    // Documentation is not part of an image.
+    let changed = git(
+        &scope,
+        &["status", "--porcelain", "--", ".", ":(exclude)*.md"],
+    )?;
     Some(format!(
         "{commit}{}",
         if changed.is_empty() { "" } else { "+" }

@@ -72,10 +72,12 @@ crates/miniframework/     the crate (path or git dependency; not published)
 apps/housemetrics/        reference app: metrics store + dashboard, desktop + ESP32-S2
 web/                      Angular workspace: miniframework-ng library + housemetrics UI
 tools/                    certs.sh, bundle-web.mjs, build-firmware.sh, flash.sh (first install)
-tools/boardsafe/          uv: image checks, app-only updates, live probes (Python)
-spec/                     designs: OTA.md (not built), OPS.md (sprint 0 built)
+crates/miniframework-build/ what apps' build scripts share
+tools/board.mk            the same board commands in every app (docs/BOARDS.md)
+tools/boardsafe/          uv: image checks, updates, undo, layout moves, live probes (Python)
+spec/                     designs: OTA.md (used by two apps), OPS.md
 bench/                    uv: fmtbench (connection modes x formats), writer, ui-smoke
-docs/                     RECIPES.md, FORMATS.md
+docs/                     RECIPES.md, BOARDS.md, FORMATS.md
 ```
 
 ## Quick start (desktop)
@@ -95,7 +97,7 @@ For UI work use `make run` + `make web-dev` (http://localhost:4200, hot reload).
 
 `make firmware` builds an ESP32-S2 Mini image (Wi-Fi settings from
 `apps/housemetrics/.env` or the file named by `MINIFRAMEWORK_ENV`). Read
-[apps/housemetrics/DEPLOY_S2.md](apps/housemetrics/DEPLOY_S2.md) before flashing.
+[docs/BOARDS.md](docs/BOARDS.md) before flashing.
 
 ## Using the crate from another app
 

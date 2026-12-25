@@ -39,12 +39,17 @@ deploy script refuses any board whose MAC or flash size differs.
 
 ## Steps
 
+[The board guide](../miniframework/docs/BOARDS.md) explains the commands every app shares.
+
 ```sh
 cd gamematcher
 make certs                         # once
 make firmware                      # TRANSPORT=http2 default; GATE=1 only for the gate
 make flash PORT=COM17              # first install
-make update PORT=COM17             # afterwards
+make image-check                   # is it the right image, and from which commits?
+make update PORT=COM17             # afterwards; saves the old app on this PC first
+make undo PORT=COM17               # put the old app back
+make probe ADDRESS=gamematcher.local
 ```
 
 Then check, by IP if `.local` doesn't resolve:

@@ -16,21 +16,21 @@ from a copy of one of them.
 | `web/projects/miniframework-ng/` | Browser library: decoders for every format, measuring fetch client |
 | `web/projects/housemetrics/` | The app's Angular UI |
 | `tools/` | Generic scripts: certificates, web bundling, firmware build, first-install flashing |
-| `tools/boardsafe/` | uv: image/board checks before a write, app-only updates, live probes |
-| `spec/` | Designs not built yet (`OTA.md`) |
+| `tools/board.mk` | The board commands every app includes |
+| `tools/boardsafe/` | uv: image and board checks, app-only updates, undo, layout moves, boot logs, live probes |
+| `crates/miniframework-build/` | What apps' `build.rs` share: `.env` settings, certificate, web bundle, fonts |
+| `spec/` | Designs. `OTA.md` is built and used by the issue tracker and the mastomini bots |
 | `bench/` | uv project: connection/format benchmark, simulated sensor writer, headless UI smoke test |
-| `docs/` | `RECIPES.md` (how to do things), `FORMATS.md` (the serialization findings) |
+| `docs/` | `RECIPES.md` (how to do things), `BOARDS.md` (board work), `FORMATS.md` (the serialization findings) |
 
 ## Rules
 
 - **Shell:** Git Bash, `make` targets. Python via `uv run` only. Firmware
   builds work from Git Bash (`tools/build-firmware.sh` sets up ESP-IDF).
 - **Never flash, erase, or reset a board without asking the user first.**
-  There are (at least) two S2 Minis: `80:65:99:f0:7b:68` is the ops.local
-  Angular host (`apps/ops_web`), and `80:65:99:f0:1c:9c` runs housemetrics.
-  `tools/flash.sh` prints the
-  MAC and refuses to overwrite a NanaCoin ledger without
-  `--replace-nanacoin`; that flag needs the user's explicit OK.
+  Read [docs/BOARDS.md](docs/BOARDS.md): the same commands in every app.
+  There are two S2 Minis: `80:65:99:f0:7b:68` is the ops.local Angular host
+  (`apps/ops_web`), and `80:65:99:f0:1c:9c` runs housemetrics.
 - **Never create a certificate authority.** HTTPS certificates are signed by
   mastomini's household CA (`tools/certs.sh`); a new CA means every device
   must trust another certificate. Never copy the CA key into this repo.
@@ -54,19 +54,21 @@ from a copy of one of them.
   compiled optional code is a local setup gate, not app authentication.
   See `docs/WIFI_SETUP.md` for integration and the 12 KiB internal worker
   stack; setup workers write NVS and must never use PSRAM stacks.
-- **Four apps use this crate**: NanaCoin (`../../nanacoin/nanacoin_rs`,
-  features `tls`), Minicloud (`../../mastomini/minicloud_rs`, plain HTTP on
-  an ESP32-C6 without PSRAM, streamed blob uploads/downloads), mastomini
-  (`../../mastomini/mastomini_rs`: its own router owns every path,
-  `Cors::Public` API, runtime Wi-Fi with a setup network, desktop HTTPS)
-  and housemetrics. A change to `Site`, `Mux`, `http`, `esp` or `web` must
-  keep their tests green: NanaCoin `cargo test` + `python scripts/smoke.py`,
-  Minicloud `cargo test` + `uv run --with paho-mqtt==2.1.0 python
-  scripts/smoke.py`, mastomini `make test smoke client-test conformance`
-  (use a separate `CARGO_TARGET_DIR` if the owner has a dev server
-  running). Scratch and firmware target dirs live under `C:/tmp/`, never
-  directly in `C:/`; firmware names stay short (esp-idf-sys's 88-character
-  output-path limit leaves about 6 characters after `C:/tmp/` for P4).
+- **Fifteen apps in six repos use this crate**, by path, so a change here
+  reaches all of them at their next build. They are listed in
+  `../README.md`; `make boards` shows their boards. A change to `Site`,
+  `Mux`, `http`, `esp`, `web`, `pin`, `table`, `slots` or `rgb_status` must
+  keep their tests green: run `cargo test --locked` in each app that uses
+  the part you changed. GitHub runs an app's checks only when that app's
+  repo changes, so nothing else will tell you. Use a separate
+  `CARGO_TARGET_DIR` under `C:/tmp/`, never directly in `C:/`; firmware
+  names stay short (esp-idf-sys's 88-character output-path limit leaves
+  about 6 characters after `C:/tmp/` for the P4).
+- **Stored formats are shared now.** `slots` (Game Matcher, Merit Ledger)
+  and `pin` hashes (those and party) are on household boards. Read old data
+  forever; an app's slot magic never changes.
+- **Look here before writing it in an app.** If two apps need the same
+  code, it belongs in the crate behind a feature.
 - **Transports are features**: none (HTTP), `tls`, `http2`. Test all three
   (`make check` does).
 - **Done means `make check` passes** (Rust tests with and without `gzip`,

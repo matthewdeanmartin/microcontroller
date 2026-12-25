@@ -11,6 +11,8 @@ experiments. More apps live in their own repos and build against the framework h
 These 15 apps run on [`miniframework`](miniframework/) (Rust, with Angular where
 there is a site). Eight are in this repo and seven are in four others.
 
+They all have the same board commands (`make firmware`, `update`, `undo`, `probe`); see [the board guide](miniframework/docs/BOARDS.md). `make boards` in `miniframework/` lists which app runs on which board.
+
 ### In this repo
 
 | App | What it does | Runs on | Address |
@@ -31,7 +33,7 @@ there is a site). Eight are in this repo and seven are in four others.
 | [`nanacoin`](https://github.com/matthewdeanmartin/nanacoin) | Household currency, ledger and marketplace. | S3 | `nanacoin.local` |
 | [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_rs` | The household Mastodon server. | P4 | `mastomini.local` |
 | [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_bots` | Mastodon bots, including the SRE bot that watches the boards. | S3 | `mastomini-bots.local` |
-| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `minicloud_rs` | File storage, a small MQTT broker and a kitchen screen. | C6 | `minicloud.local` |
+| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `minicloud_rs` | File storage, a small MQTT broker and a kitchen screen. | C6 (none today: its board now runs `gamematcher`) | |
 | [`merit_ledger`](https://github.com/matthewdeanmartin/merit_ledger) · `meritledger_rs` | Buddhist practice ledger with a touch screen. | Waveshare S3 Touch LCD 1.47 | `meritledger.local` |
 | [`partylocal`](https://github.com/matthewdeanmartin/partylocal) | Clubs, parties and RSVPs. | S3 | `party.local` |
 | [`remotestorage`](https://github.com/matthewdeanmartin/remotestorage) | Per-person storage for other apps (remoteStorage protocol). | S3 | `remotestorage.local` |

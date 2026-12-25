@@ -225,22 +225,50 @@ reporting task: append to a fixed ring, never block.
 
 ## Update a board, and prove what it runs
 
-`tools/boardsafe` (uv) checks before writing and probes after. Describe each
-physical board once in the app's `boards.py` (see `apps/housemetrics`), and
-embed its marker in the firmware:
+The commands and rules are in [BOARDS.md](BOARDS.md). To give a new app all of them:
 
-```rust
-#[used]
-static BOARD_MARKER: &str = "MYAPP-BOARD:s2:myapp.local;";
-```
+1. Describe its physical board in `boards.py` (copy
+   `apps/housemetrics/boards.py`).
+2. Mark the firmware as that board's, right after `esp::init()`:
 
-```sh
-make image-check                 # marker, chip, size against the smallest app slot
-make update PORT=COMn            # chip, MAC, exact partition table, then the app slot only
-make probe ADDRESS=192.168.1.x   # strict TLS, /api/v1/sys identity, every asset, /ca
-```
+   ```rust
+   esp::board_marker("MYAPP-BOARD:s2:myapp.local;");
+   ```
 
-`make flash` is the first install only (it writes the bootloader and table).
+   The parts are the app name in capitals, the `boards.py` key and the host
+   name. Use `_` where the app's name has `-`.
+3. Have the build script export `MFW_APP_DIR` (its app's folder) and leave
+   `<binary>.bin`, `bootloader.bin` and `partition-table.bin` together in the
+   release folder. `tools/build-firmware.sh` does both.
+4. End the app's `Makefile` with:
+
+   ```make
+   MINIFRAMEWORK := ../../microcontroller/miniframework
+   BOARD_REGISTRY := boards.py
+   BOARD ?= s2
+   BOARD_LOCAL := .local
+   include $(MINIFRAMEWORK)/tools/board.mk
+   ```
+
+Give every app `make check`, `run` and `firmware` too, so nobody has to
+learn a new set. `make flash` is the first install only (it writes the
+bootloader and table).
+
+## Share code between apps
+
+These started as copies in several apps. Turn on the feature instead of
+copying:
+
+| Need | Use | Feature |
+|---|---|---|
+| PINs: hashing, lockouts | `pin` | `pin` |
+| Rows that know what changed, with undo | `table`, `table_rows!` | `records` |
+| Two alternating snapshots in NVS | `slots` | `records` |
+| A 320 x 172 screen: shapes, text, QR codes | `draw` | `draw` |
+| Status light: plain LED | `status`, `esp::Led` | always |
+| Status light: colours, several messages | `rgb_status` | always |
+| Settings, certificate, web bundle, fonts in `build.rs` | `miniframework-build` crate | `fonts` for fonts |
+| Bundle an Angular build | `tools/bundle-web.mjs` | |
 
 ## Send metrics to housemetrics from another board
 
