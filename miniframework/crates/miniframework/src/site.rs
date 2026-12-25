@@ -842,6 +842,8 @@ impl<S: Service> Site<S> {
         info.app = self.config.app.into();
         info.version = self.config.version.into();
         info.build = self.config.build.into();
+        info.app_commit = crate::source::app().into();
+        info.framework_commit = crate::source::framework().into();
         info.host = self.config.host.clone();
         info.uptime_ms = uptime_ms();
         info.wall_ms = wall_ms().unwrap_or(0);

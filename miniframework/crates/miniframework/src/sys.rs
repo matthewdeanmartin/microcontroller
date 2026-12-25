@@ -97,6 +97,10 @@ message! {
         18 status: String,
         /// The flash layout (empty on the desktop).
         19 partitions: Vec<Partition>,
+        /// The app's commit; `+` means uncommitted changes were built in.
+        20 app_commit: String,
+        /// The framework's commit, marked the same way.
+        21 framework_commit: String,
     }
 }
 

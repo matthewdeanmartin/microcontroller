@@ -43,6 +43,7 @@ mod retained_log;
 #[cfg(feature = "session")]
 pub mod session;
 pub mod site;
+pub mod source;
 pub mod status;
 pub mod sys;
 #[cfg(any(test, all(feature = "tls", feature = "esp32", target_os = "espidf")))]

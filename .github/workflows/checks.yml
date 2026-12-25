@@ -104,6 +104,9 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
+      - name: Make throwaway owner keys
+        working-directory: microcontroller/neonleaf
+        run: python3 scripts/identity.py
       - name: Format, lint and test
         working-directory: microcontroller/neonleaf
         run: |
