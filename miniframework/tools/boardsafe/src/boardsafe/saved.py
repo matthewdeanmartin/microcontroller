@@ -76,7 +76,7 @@ def save(board: Board, port: str, layout: Layout, folder: Path, about: int, new:
     def read(at: int, size: int) -> bytes:
         with tempfile.TemporaryDirectory(prefix='boardsafe-') as temp:
             path = Path(temp) / 'part.bin'
-            esptool(board, port, '--baud', '460800', '--before', 'no_reset', '--after', 'no_reset',
+            esptool(board, port, '--before', 'no_reset', '--after', 'no_reset',
                     'read_flash', hex(at), hex(size), str(path))
             return path.read_bytes()
 

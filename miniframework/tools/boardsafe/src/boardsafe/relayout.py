@@ -101,7 +101,7 @@ def relayout(board: Board, port: str, image: Path, bootloader: Path, table_file:
     copies = []
     for name, (_, _, offset, size) in keep.items():
         path = backup_dir / f'{board.id}-{mac.replace(":", "")}-{stamp}-{name}-{offset:#x}.bin'
-        tool('--baud', '460800', 'read_flash', hex(offset), hex(size), str(path))
+        tool('read_flash', hex(offset), hex(size), str(path))
         data = path.read_bytes()
         if len(data) != size:
             raise SystemExit(f'The copy of {name} is incomplete. Nothing was written.')

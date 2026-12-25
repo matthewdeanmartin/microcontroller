@@ -123,7 +123,7 @@ def wait_for_port(port: str, seconds: float = 20) -> None:
 def esptool(board: Board, port: str, *args: str, capture: bool = False) -> str:
     if board.manual_download:
         wait_for_port(port)
-    command = [sys.executable, '-m', 'esptool', '--chip', board.chip, '--port', port, *args]
+    command = [sys.executable, '-m', 'esptool', '--chip', board.chip, '--port', port, '--baud', str(board.baud), *args]
     if not capture:
         subprocess.run(command, check=True)
         return ''

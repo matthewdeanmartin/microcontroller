@@ -59,6 +59,8 @@ class Board:
     #: esptool ``--after`` for a session's last command. Some boards' native USB
     #: stays in download mode after a normal reset: use ``watchdog_reset`` there.
     after: str = 'hard_reset'
+    #: Serial speed; a board's native USB ignores it.
+    baud: int = 460800
     sdkconfig: str = 'sdkconfig.defaults'
     #: This app's earlier partition tables. A board still holding one accepts
     #: application updates; ``boardsafe-relayout`` moves it to ``partitions``.
