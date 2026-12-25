@@ -6,13 +6,19 @@ stops the update before the flash is touched:
 1. the image header's chip ID and embedded board marker name this board;
 2. esptool connects with this board's --chip (another chip is refused);
 3. the connected chip's MAC is the one recorded for this board;
-4. the partition table on the chip is exactly this board's layout.
+4. the partition table on the chip is exactly one of this board's layouts.
+
+It also refuses firmware built from uncommitted code (``--allow-uncommitted``).
+On a board with two app slots it clears the boot selection (``otadata``), so the
+slot written here is the one that starts. With ``--save-dir`` it first copies
+the running application to this PC, for ``boardsafe-undo``.
 
 No full-chip erase, partition rewrite, bootloader replacement or serial
 monitor: data partitions (a ledger, settings, certificates) are never
 written. Usage:
 
-  boardsafe-update --registry boards.py --board ID --port COM9 [--image PATH] [--dry-run]
+  boardsafe-update --registry boards.py --board ID --port COM9 [--image PATH]
+                   [--save-dir DIR] [--dry-run]
 """
 from __future__ import annotations
 
@@ -27,7 +33,8 @@ import time
 from typing import Iterable
 
 from .boards import Board, load, pick
-from .image import check_image
+from .image import check_image, check_source
+from .saved import save
 
 PARTITION_TABLE = 0x8000
 
@@ -54,13 +61,15 @@ def parse_partition_table(data: bytes) -> dict[str, tuple[int, int, int, int]]:
     return found
 
 
-def verify_partition_table(board: Board, data: bytes, others: Iterable[Board] = ()) -> None:
-    """The chip's table must be exactly this board's layout."""
+def verify_partition_table(
+    board: Board, data: bytes, others: Iterable[Board] = (),
+) -> dict[str, tuple[int, int, int, int]]:
+    """The chip's table must be exactly one of this board's layouts; returns it."""
     found = parse_partition_table(data)
-    if found == board.layout():
-        return
+    if found in board.layouts():
+        return found
     for other in others:
-        if other.id != board.id and found == other.layout():
+        if other.id != board.id and found in other.layouts():
             raise ValueError(
                 f'This chip has the {other.id} layout ({other.hostname}), not {board.id}; refusing to write.'
             )
@@ -70,7 +79,9 @@ def verify_partition_table(board: Board, data: bytes, others: Iterable[Board] = 
 
 
 def chip_mac(output: str) -> str:
-    match = re.search(r'MAC:\s*([0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5})', output)
+    # The C6 prints an 8-byte MAC first and its real one as BASE MAC.
+    mac = r'\s*([0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5})(?![:0-9a-fA-F])'
+    match = re.search('BASE MAC:' + mac, output) or re.search('MAC:' + mac, output)
     if not match:
         raise ValueError('esptool did not report the chip MAC; refusing to write.')
     return match.group(1).lower()
@@ -134,16 +145,19 @@ def read_identity(board: Board, port: str, folder: str, others: Iterable[Board])
     return verify_mac(board, output, others), table.read_bytes()
 
 
-def update(board: Board, port: str, image: Path, others: Iterable[Board], dry_run: bool = False) -> None:
+def update(board: Board, port: str, image: Path, others: Iterable[Board], dry_run: bool = False,
+           allow_uncommitted: bool = False, save_dir: Path | None = None) -> None:
     others = list(others)
     try:
         size = check_image(board, image, others)
+        source = check_source(Path(image).read_bytes(), allow_uncommitted)
     except (OSError, ValueError) as error:
         raise SystemExit(str(error)) from None
     offset = board.app_offset()
     print(f'Board: {board.id} = {board.name}, {board.hostname}, chip {board.chip}, MAC {board.mac}')
     print(f'Plan: verify chip, MAC and {board.id} partition table on {port}, '
           f'then write {image} ({size} bytes) at {offset:#x} only.')
+    print(f'Source: {source}')
     print('Data partitions, bootloader and partition table will not be written.')
     if board.manual_download:
         print('The board must already be in download mode: hold BOOT, tap RST, release BOOT.')
@@ -152,12 +166,21 @@ def update(board: Board, port: str, image: Path, others: Iterable[Board], dry_ru
     with tempfile.TemporaryDirectory(prefix='boardsafe-') as folder:
         try:
             mac, table = read_identity(board, port, folder, others)
-            verify_partition_table(board, table, others)
+            layout = verify_partition_table(board, table, others)
         except ValueError as error:
             raise SystemExit(str(error)) from None
     print(f'Verified {board.id}: MAC {mac}, {board.id} partition layout.')
-    esptool(board, port, '--before', 'no_reset', '--after', 'hard_reset', 'write_flash', hex(offset), str(image))
+    if layout != board.layout():
+        print('This board has an earlier layout of this app. The update works; `make relayout` moves it to the current one.')
+    if save_dir:
+        save(board, port, layout, save_dir, size, Path(image).read_bytes())
+    if 'otadata' in layout:
+        _, _, at, length = layout['otadata']
+        esptool(board, port, '--before', 'no_reset', '--after', 'no_reset', 'erase_region', hex(at), hex(length))
+    esptool(board, port, '--before', 'no_reset', '--after', board.after, 'write_flash', hex(offset), str(image))
     print(f'Application updated on {board.id}. Open https://{board.hostname}/ after restart.')
+    if save_dir:
+        print('If it misbehaves, `make undo` puts the previous application back.')
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -166,7 +189,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument('--board', required=True)
     parser.add_argument('--port', required=True)
     parser.add_argument('--image', type=Path, help='defaults to the board target directory')
+    parser.add_argument('--save-dir', type=Path, help='copy the running application here first (git-ignored folder)')
     parser.add_argument('--dry-run', action='store_true', help='check the image and print the plan; no serial port')
+    parser.add_argument('--allow-uncommitted', action='store_true', help='install a trial build of uncommitted code')
     parser.add_argument('--receipt', type=Path, help='after updating, verify the board and save its observed build')
     parser.add_argument('--verify-address', help='IP/name for the post-update TLS probe (required with --receipt)')
     args = parser.parse_args(argv)
@@ -178,7 +203,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.receipt and not args.dry_run:
         import hashlib
         digest = hashlib.sha256(image.read_bytes()).hexdigest()
-    update(board, args.port, image, boards.values(), args.dry_run)
+    update(board, args.port, image, boards.values(), args.dry_run, args.allow_uncommitted,
+           args.save_dir)
     if args.receipt and not args.dry_run:
         from .probe import probe
         from .receipt import write_receipt

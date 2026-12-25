@@ -19,7 +19,7 @@ ifneq ($(CONFIG_$(BOARD)),)
 export HOUSEMETRICS_CONFIG := $(CONFIG_$(BOARD))
 endif
 
-.PHONY: help test test-rust test-tracker run-tracker tracker-ota-drill tracker-relayout ota-key tracker-ota tracker-web tracker-web-dev run-tracker-bundle tracker-certs tracker-firmware tracker-first-install tracker-flash test-web test-tools fixtures check run web web-dev bundle run-bundle certs firmware flash image-check update probe bench
+.PHONY: help test test-rust test-tracker run-tracker tracker-ota-drill tracker-relayout ota-key tracker-ota tracker-web tracker-web-dev run-tracker-bundle tracker-certs tracker-firmware tracker-first-install tracker-flash test-web test-tools fixtures check run web web-dev bundle run-bundle certs firmware flash bench
 
 help:
 	@printf '%s\n' \
@@ -34,6 +34,7 @@ help:
 	  'make web-dev     Angular dev server on http://localhost:4200 (proxies /api to :8080)' \
 	  'make run-bundle  build the Angular app and serve UI + API from :8080' \
 	  '' \
+	  'make boards      every board of every app, with its address (../../ and sibling repos)' \
 	  'Board commands take BOARD=s2 (housemetrics.local); see apps/housemetrics/boards.py' \
 	  'make ops-web-firmware  build the separate ops.local Angular host (no flashing)' \
 	  'make certs       issue <host>.local certificate from the household CA' \
@@ -102,7 +103,7 @@ run-tracker-bundle: tracker-web
 
 # One stamp per make run: the firmware reports it, the bundle carries it.
 ifndef TRACKER_BUILD
-TRACKER_BUILD := $(shell git rev-parse --short HEAD)$(shell git diff --quiet || echo +)-$(shell date -u +%Y%m%d%H%M%S)
+TRACKER_BUILD := $(shell bash -c 'plus=; git diff --quiet 2>/dev/null || plus=+; echo "$$(git rev-parse --short HEAD)$$plus-$$(date -u +%Y%m%d%H%M%S)"')
 endif
 export TRACKER_BUILD
 
@@ -175,9 +176,10 @@ check: test
 	cd crates/miniframework && $(CARGO) test --no-default-features --features rate-limit
 	cd crates/miniframework && $(CARGO) test --no-default-features --features queue
 	cd crates/miniframework && $(CARGO) test --no-default-features --features wifi-setup
-	cd crates/miniframework && $(CARGO) test --features rate-limit,queue,wifi-setup,http2,session
-	cd crates/miniframework && $(CARGO) clippy --all-targets --features rate-limit,queue,wifi-setup,http2,session -- -D warnings
+	cd crates/miniframework && $(CARGO) test --features rate-limit,queue,wifi-setup,http2,session,pin,records,draw
+	cd crates/miniframework && $(CARGO) clippy --all-targets --features rate-limit,queue,wifi-setup,http2,session,pin,records,draw -- -D warnings
 	node --check crates/miniframework/src/wifi_setup/setup.js
+	cd crates/miniframework-build && $(CARGO) fmt --check && $(CARGO) clippy --all-targets --features fonts -- -D warnings && $(CARGO) test
 	cd crates/miniframework && $(CARGO) fmt --check && $(CARGO) clippy --all-targets -- -D warnings
 	cd crates/miniframework && $(CARGO) clippy --all-targets --no-default-features -- -D warnings
 	cd crates/miniframework && $(CARGO) test --no-default-features
@@ -215,19 +217,21 @@ flash:
 	@[ -n "$(CONFIRM_MAC)" ] || { echo 'Set CONFIRM_MAC to the intended physical board MAC; see DEPLOY_S2.md.' >&2; exit 2; }
 	bash tools/flash.sh $(APP) housemetrics-esp32 "$(PORT)" --confirm-mac "$(CONFIRM_MAC)" $(ARGS)
 
-BOARDSAFE := uv run --project tools/boardsafe
-REGISTRY := $(APP)/boards.py
+# image-check, update, relayout and probe, for housemetrics (BOARD=s2). The
+# other two apps have the same commands in apps/issue_tracker and apps/ops_web.
+MINIFRAMEWORK := .
+BOARD_REGISTRY := $(APP)/boards.py
+BOARD_LOCAL := .local
+include tools/board.mk
 
-image-check:
-	$(BOARDSAFE) boardsafe-image --registry $(REGISTRY) --board $(BOARD)
+.PHONY: boards
+# Every household board in every repo beside this one; fails if two apps claim one board.
+boards:
+	@$(BOARDSAFE) boardsafe-list ../..
 
-update:
-	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn (the S2 in download mode: hold BOOT, tap RST).' >&2; exit 2; }
-	$(BOARDSAFE) boardsafe-update --registry $(REGISTRY) --board $(BOARD) --port "$(PORT)" $(ARGS)
-
-probe:
-	@[ -n "$(ADDRESS)" ] || { echo 'Set ADDRESS=<board IP> (or housemetrics.local)' >&2; exit 2; }
-	$(BOARDSAFE) boardsafe-probe --registry $(REGISTRY) --board $(BOARD) --address "$(ADDRESS)"
+.PHONY: test-housemetrics
+test-housemetrics:
+	cd $(APP) && $(CARGO) test && $(CARGO) fmt --check && $(CARGO) clippy --all-targets -- -D warnings
 
 bench:
 	@[ -n "$(URL)" ] || { echo 'Set URL=https://housemetrics.local (or http://...)' >&2; exit 2; }

@@ -137,7 +137,7 @@ pub fn reset_flashes(reason: &str) -> u64 {
         "software restart" | "reset pin" | "USB" => 2,
         "crash" => 3,
         "watchdog" => 4,
-        "brownout" => 5,
+        r if r.starts_with("brownout") => 5,
         _ => 6,
     }
 }
@@ -161,7 +161,7 @@ pub fn post(elapsed_ms: u64, flashes: u64) -> Option<bool> {
 /// One Morse unit. 200 ms is six words a minute: slow enough to read by eye.
 pub const MORSE_UNIT_MS: u64 = 200;
 
-fn morse(ch: u8) -> Option<&'static str> {
+pub(crate) fn morse(ch: u8) -> Option<&'static str> {
     Some(match ch.to_ascii_uppercase() {
         b'A' => ".-",
         b'B' => "-...",
@@ -205,6 +205,14 @@ fn morse(ch: u8) -> Option<&'static str> {
         b'!' => "-.-.--",
         b'-' => "-....-",
         b'/' => "-..-.",
+        b'\'' => ".----.",
+        b'"' => ".-..-.",
+        b'(' => "-.--.",
+        b')' => "-.--.-",
+        b':' => "---...",
+        b';' => "-.-.-.",
+        b'=' => "-...-",
+        b'+' => ".-.-.",
         b'@' => ".--.-.",
         b'_' => "..--.-",
         _ => return None,

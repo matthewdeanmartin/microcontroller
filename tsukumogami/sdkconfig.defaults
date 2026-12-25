@@ -87,3 +87,9 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
 
 CONFIG_SR_WN_WN9_HIESP=y
 CONFIG_SR_MN_EN_MULTINET7_QUANT=y
+
+# A crash is stored in the `coredump` partition and reported (and erased) at
+# the next boot. A board whose table has none yet only logs that.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y

@@ -38,10 +38,9 @@ gate = []
 
 [dependencies]
 shoji-ui = { path = "../../thumbos/shoji-ui" }
-miniframework = { path = "../../miniframework/crates/miniframework", default-features = false, features = ["gzip", "session", "oauth", "ops"] }
+miniframework = { path = "../../miniframework/crates/miniframework", default-features = false, features = ["gzip", "session", "oauth", "ops", "pin", "records", "draw"] }
 sha2 = { version = "0.10", default-features = false }
 hmac = "0.12"
-pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
 crc32fast = "1.4"
 getrandom = "0.2"
 log = "0.4"
@@ -54,8 +53,7 @@ qrcodegen = "1.8"
 esp-idf-svc = { version = "=0.52.1", optional = true, features = ["experimental"] }
 
 [build-dependencies]
-# Rasterizes fonts/*.ttf into glyph atlases for the screen (build time only).
-fontdue = "0.9"
+miniframework-build = { path = "../../miniframework/crates/miniframework-build", features = ["fonts"] }
 embuild = { version = "0.33", optional = true, features = ["espidf"] }
 
 [profile.release]

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# miniframework records this folder's commit in the image.
+export MFW_APP_DIR=$(pwd -W 2>/dev/null || pwd)
 
 export PYTHONUTF8=1 MCU=esp32p4
 export CARGO_TARGET_DIR="${TSUKU_TARGET:-C:/tku}"

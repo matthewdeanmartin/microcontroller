@@ -1,12 +1,13 @@
 """Probe logic without a board: identity, bundle parsing, asset verification."""
 import gzip
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from boardsafe.assets import bundled_assets, verify_asset
 from boardsafe.boards import Board
-from boardsafe.probe import check_identity
+from boardsafe.probe import check_commits, check_identity
 
 
 def board(tmp_path: Path) -> Board:
@@ -22,6 +23,24 @@ def test_identity_must_be_this_app_and_host(tmp_path):
         check_identity(b, {'app': 'nanacoin', 'host': 'nanacoin.local'})
     with pytest.raises(SystemExit, match='wrong board'):
         check_identity(b, {'app': 'housemetrics', 'host': 'housemetrics-2.local'})
+
+
+def test_a_dash_in_the_app_name_is_not_another_app(tmp_path):
+    b = replace(board(tmp_path), app='mastomini_bots', hostname='mastomini-bots.local')
+    check_identity(b, {'app': 'mastomini-bots', 'host': 'mastomini-bots.local'})
+
+
+def test_the_board_must_run_the_image_built_here(tmp_path):
+    b = replace(board(tmp_path), target_dir=str(tmp_path))
+    running = {'app_commit': 'aaaaaaa', 'framework_commit': 'bbbbbbb'}
+    assert 'does not report' in check_commits(b, {})
+    assert 'no local image' in check_commits(b, running)
+    b.image().parent.mkdir(parents=True)
+    b.image().write_bytes(b'..MFW-SOURCE:aaaaaaa:bbbbbbb;..')
+    assert 'the same as' in check_commits(b, running)
+    b.image().write_bytes(b'..MFW-SOURCE:aaaaaaa:ccccccc;..')
+    with pytest.raises(SystemExit, match='framework ccccccc'):
+        check_commits(b, running)
 
 
 def write_bundle(folder: Path, gzip_only: bool) -> bytes:

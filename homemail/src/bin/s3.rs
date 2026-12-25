@@ -115,7 +115,7 @@ fn main() {
 }
 fn run() -> Result<(), esp::Error> {
     esp::init();
-    println!("HOMEMAIL-BOARD:s3:homemail.local;");
+    esp::board_marker("HOMEMAIL-BOARD:s3:homemail.local;");
     let p = Peripherals::take()?;
     let cfg = BoardConfig {
         led: match option_env!("HOMEMAIL_STATUS_LED") {

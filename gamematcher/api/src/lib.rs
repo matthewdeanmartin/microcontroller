@@ -15,14 +15,19 @@ pub mod mail;
 pub mod messages;
 pub mod notify;
 pub mod outbound;
-pub mod pin;
+pub use miniframework::pin;
 pub mod plans;
 pub mod records;
 pub mod recurring;
 pub mod replies;
 pub mod screen;
 pub mod state;
-pub mod store;
+/// The two snapshot slots, and the magic that marks them as ours. Boards
+/// hold data under it: never change it.
+pub mod store {
+    pub use miniframework::slots::{LoadError, Loaded, SlotStore};
+    pub const MAGIC: [u8; 4] = *b"GMS1";
+}
 pub mod table;
 pub mod views;
 

@@ -6,4 +6,5 @@ factory, app, factory, 0x10000, 0x3f0000
 model, data, spiffs, 0x400000, 0x300000
 nvs, data, nvs, 0x1000000, 0x10000
 phy_init, data, phy, 0x1010000, 0x1000
+coredump, data, coredump, 0x1020000, 0x10000
 storage, data, fat, 0x1200000, 0xe00000

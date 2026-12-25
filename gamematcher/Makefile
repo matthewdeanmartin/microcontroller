@@ -20,8 +20,8 @@ help:
 	  'make certs       issue gamematcher.local from the household CA' \
 	  'make firmware    build only; TRANSPORT=http|https|http2 (default http2), GATE=1 for the Sprint 0 gate' \
 	  'make flash PORT=COMn   FIRST INSTALL / REPAVE: erases the whole board' \
-	  'make update PORT=COMn  app only; refuses unless the board already has our partition table' \
 	  'make gate URL=http://<board>   Sprint 0 load + outbound-HTTPS measurement'
+	@"$(MAKE)" --no-print-directory board-help
 
 test: test-rust test-web
 
@@ -64,11 +64,13 @@ firmware: web
 flash:
 	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn (the C6 enumerates as 303A:1001).' >&2; exit 2; }
 	"$(ESP_PYTHON)" tools/deploy-c6.py --port "$(PORT)" --replace
-
-update:
-	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn (the C6 enumerates as 303A:1001).' >&2; exit 2; }
-	"$(ESP_PYTHON)" tools/deploy-c6.py --port "$(PORT)" --update
-
 gate:
 	@[ -n "$(URL)" ] || { echo 'Set URL=http://<board ip>' >&2; exit 2; }
 	uv run tools/gate.py --url "$(URL)" --ca $(API)/certs/household-ca.crt $(ARGS)
+
+# The same board commands as every other app: image-check, update, relayout, probe.
+MINIFRAMEWORK ?= ../miniframework
+BOARD_REGISTRY := api/boards.py
+BOARD ?= c6
+BOARD_LOCAL := api/.local
+include $(MINIFRAMEWORK)/tools/board.mk

@@ -7,7 +7,7 @@ publish=false
 [features]
 default=["desktop"]
 desktop=["miniframework/desktop-tls"]
-board=["miniframework/esp32","miniframework/public-ca","dep:esp-idf-svc","dep:embuild"]
+board=["miniframework/esp32","miniframework/coredump","miniframework/public-ca","dep:esp-idf-svc","dep:embuild"]
 
 [dependencies]
 miniframework={path="../miniframework/crates/miniframework",default-features=false,features=["ops","tls","gzip"]}

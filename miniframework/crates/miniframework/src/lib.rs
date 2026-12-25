@@ -12,6 +12,8 @@
 #![cfg_attr(not(all(feature = "esp32", target_os = "espidf")), forbid(unsafe_code))]
 pub mod about;
 pub mod captive;
+#[cfg(feature = "draw")]
+pub mod draw;
 pub mod events;
 pub mod fetch;
 #[cfg(feature = "http2")]
@@ -32,6 +34,8 @@ pub mod ops;
 pub mod ops_actions;
 #[cfg(feature = "ota")]
 pub mod ota;
+#[cfg(feature = "pin")]
+pub mod pin;
 #[cfg(feature = "ops")]
 pub mod planned_restart;
 #[cfg(feature = "queue")]
@@ -40,12 +44,17 @@ pub mod queue;
 pub mod rate_limit;
 #[cfg(any(test, all(feature = "esp32", target_os = "espidf")))]
 mod retained_log;
+pub mod rgb_status;
 #[cfg(feature = "session")]
 pub mod session;
 pub mod site;
+#[cfg(feature = "records")]
+pub mod slots;
 pub mod source;
 pub mod status;
 pub mod sys;
+#[cfg(feature = "records")]
+pub mod table;
 #[cfg(any(test, all(feature = "tls", feature = "esp32", target_os = "espidf")))]
 mod tls_config;
 pub mod web;

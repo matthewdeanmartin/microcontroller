@@ -18,7 +18,7 @@
 //! boot without `meta`, and left in place so older firmware can still boot.
 use crate::messages::{StoredIndex, StoredMeta, StoredSessions, StoredState};
 use crate::state::{Limits, Parts, State, SCHEMA};
-use crate::store::SlotStore;
+use crate::store::{SlotStore, MAGIC};
 use crate::table::{Row, Table};
 use miniframework::kv::Kv;
 use miniframework::wire::{self, Format, Message};
@@ -266,7 +266,7 @@ impl RecordStore {
     /// First boot of schema 2: write every row from the schema-1 snapshot,
     /// `meta` last (the commit point: a crash before it just migrates again).
     fn migrate(mut self, limits: Limits) -> Result<Opened, Box<dyn std::error::Error>> {
-        let (_, loaded) = SlotStore::open(self.kv.clone(), 1)?;
+        let (_, loaded) = SlotStore::open(self.kv.clone(), MAGIC, 1)?;
         let Some(loaded) = loaded else {
             return Ok(Opened {
                 state: State::new(limits),

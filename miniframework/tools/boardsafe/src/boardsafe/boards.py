@@ -48,14 +48,21 @@ class Board:
     binary: str
     #: Partition table CSV, relative to ``root``.
     partitions: str
-    #: Bundled web directory (holds ``assets.rs``), relative to ``root``.
+    #: Bundled web directory (holds ``assets.rs``), relative to ``root``;
+    #: empty for apps that embed their pages some other way.
     web_dir: str
     #: The app's directory; relative paths above resolve against it.
     root: Path
     #: esptool ``--before`` for a session's first command. Native-USB boards
     #: (the S2) have no reset bridge: an operator puts them in download mode.
     before: str = 'default_reset'
+    #: esptool ``--after`` for a session's last command. Some boards' native USB
+    #: stays in download mode after a normal reset: use ``watchdog_reset`` there.
+    after: str = 'hard_reset'
     sdkconfig: str = 'sdkconfig.defaults'
+    #: This app's earlier partition tables. A board still holding one accepts
+    #: application updates; ``boardsafe-relayout`` moves it to ``partitions``.
+    older_partitions: tuple[str, ...] = ()
     #: Server certificate base name (``certs/<cert>.crt``/``.key``).
     cert: str = ''
     #: The household CA (PEM) that signed it, relative to ``root``.
@@ -77,17 +84,28 @@ class Board:
         """Partition rows as ``name: (type, subtype, offset, size)``."""
         return read_layout(self.root / self.partitions)
 
+    def layouts(self) -> list[dict[str, tuple[int, int, int, int]]]:
+        """Every table this board may hold, the current one first."""
+        return [self.layout(), *(read_layout(self.root / name) for name in self.older_partitions)]
+
+    @property
+    def flash_bytes(self) -> int:
+        return int(self.flash_size.removesuffix('MB')) * 1024 * 1024
+
     def app_size(self) -> int:
         """The smallest application partition: what an image must fit."""
-        sizes = [size for kind, _, _, size in self.layout().values() if kind == KINDS['app']]
+        sizes = [size for layout in self.layouts() for kind, _, _, size in layout.values() if kind == KINDS['app']]
         if not sizes:
             raise ValueError(f'{self.partitions} has no application partition')
         return min(sizes)
 
     def app_offset(self) -> int:
         """Where the update path writes: the factory (or first) app slot."""
-        apps = sorted(offset for kind, _, offset, _ in self.layout().values() if kind == KINDS['app'])
-        return apps[0]
+        starts = {min(offset for kind, _, offset, _ in layout.values() if kind == KINDS['app'])
+                  for layout in self.layouts()}
+        if len(starts) != 1:
+            raise ValueError(f'{self.id}: its partition tables disagree about where the application starts')
+        return starts.pop()
 
     def image(self, target_dir: str | None = None) -> Path:
         return Path(target_dir or self.target_dir) / self.target / 'release' / f'{self.binary}.bin'

@@ -39,6 +39,8 @@ fn main() {
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     esp::init();
+    // boardsafe refuses to install an image without this board's marker.
+    esp::board_marker("GAMEMATCHER-BOARD:c6:gamematcher.local;");
     let ssid = option_env!("GAMEMATCHER_WIFI_SSID")
         .ok_or("GAMEMATCHER_WIFI_SSID missing at build time")?;
     let password = option_env!("GAMEMATCHER_WIFI_PASSWORD")

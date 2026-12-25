@@ -38,6 +38,8 @@ fn boot() -> Result<(), miniframework::esp::Error> {
     use esp_idf_svc::hal::peripherals::Peripherals;
     use miniframework::esp::{self, BoardConfig};
     esp::init();
+    // boardsafe refuses to install an image without this board's marker.
+    esp::board_marker("NEONLEAF-BOARD:s3:neonleaf.local;");
     let p = Peripherals::take()?;
     panel::mount()?;
     let state = Arc::new(Mutex::new(

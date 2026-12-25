@@ -1,7 +1,7 @@
 //! The board's screen: cards drawn strip by strip (`spec/07-display.md`).
 //! Pure Rust and platform-free, so the desktop renders exactly what the
 //! board shows (previews, tests, `/api/v1/display/frame.bmp`).
-pub mod canvas;
+pub use miniframework::draw::canvas;
 pub mod cards;
 pub mod clock;
 pub mod deck;

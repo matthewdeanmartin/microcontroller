@@ -65,4 +65,7 @@ image=$app/.embuild/$bin.bin
 build_dir=$(ls -td "$out"/build/esp-idf-sys-*/out/build 2>/dev/null | head -1)
 cp "$build_dir/bootloader/bootloader.bin" "$app/.embuild/bootloader.bin"
 cp "$build_dir/partition_table/partition-table.bin" "$app/.embuild/partition-table.bin"
+# Where boardsafe (make image-check, update, relayout) looks for them.
+cp "$image" "$out/$bin.bin"
+cp "$app/.embuild/bootloader.bin" "$app/.embuild/partition-table.bin" "$out/"
 "$python" "$root/tools/manifest.py" "$app/.embuild" "$features"

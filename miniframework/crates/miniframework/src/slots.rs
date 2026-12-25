@@ -1,11 +1,11 @@
 //! Two snapshot slots over a [`Kv`] (NVS on the board, files on desktop,
-//! memory in tests). See `spec/05-storage-limits.md`.
+//! memory in tests), from Game Matcher (`spec/05-storage-limits.md` there).
 //!
 //! A slot is a 24-byte header and the snapshot bytes:
 //!
 //! | bytes | field |
 //! |---|---|
-//! | 0..4 | magic `GMS1` |
+//! | 0..4 | the app's magic, such as `GMS1` |
 //! | 4..6 | schema version (LE) |
 //! | 6..8 | reserved |
 //! | 8..16 | generation (LE) |
@@ -16,11 +16,13 @@
 //! previous generation survives a torn or corrupt write. Boot takes the
 //! newest valid slot. Two invalid slots are an error: the board refuses to
 //! serve rather than start empty over someone's data.
-use miniframework::kv::Kv;
+use crate::kv::Kv;
 use std::io;
 use std::sync::Arc;
 
-const MAGIC: &[u8; 4] = b"GMS1";
+/// First bytes of a slot: which app wrote it. Part of the stored format, so
+/// an app never changes its own.
+pub type Magic = [u8; 4];
 const HEADER: usize = 24;
 const KEYS: [&str; 2] = ["snap0", "snap1"];
 
@@ -62,14 +64,15 @@ impl std::error::Error for LoadError {}
 
 pub struct SlotStore {
     kv: Arc<dyn Kv>,
+    magic: Magic,
     /// Slot holding the newest generation, if any.
     current: Option<usize>,
     pub generation: u64,
 }
 
-fn encode(schema: u16, generation: u64, payload: &[u8]) -> Vec<u8> {
+fn encode(magic: Magic, schema: u16, generation: u64, payload: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(HEADER + payload.len());
-    out.extend_from_slice(MAGIC);
+    out.extend_from_slice(&magic);
     out.extend_from_slice(&schema.to_le_bytes());
     out.extend_from_slice(&[0, 0]);
     out.extend_from_slice(&generation.to_le_bytes());
@@ -80,8 +83,8 @@ fn encode(schema: u16, generation: u64, payload: &[u8]) -> Vec<u8> {
 }
 
 /// (schema, generation, payload) of a valid slot, or why it is invalid.
-fn decode(bytes: &[u8]) -> Result<(u16, u64, &[u8]), &'static str> {
-    if bytes.len() < HEADER || &bytes[..4] != MAGIC {
+fn decode(magic: Magic, bytes: &[u8]) -> Result<(u16, u64, &[u8]), &'static str> {
+    if bytes.len() < HEADER || bytes[..4] != magic {
         return Err("bad header");
     }
     let schema = u16::from_le_bytes([bytes[4], bytes[5]]);
@@ -101,13 +104,17 @@ fn decode(bytes: &[u8]) -> Result<(u16, u64, &[u8]), &'static str> {
 impl SlotStore {
     /// Opens the store and returns the newest valid snapshot, `None` for a
     /// board that has never committed.
-    pub fn open(kv: Arc<dyn Kv>, max_schema: u16) -> Result<(Self, Option<Loaded>), LoadError> {
+    pub fn open(
+        kv: Arc<dyn Kv>,
+        magic: Magic,
+        max_schema: u16,
+    ) -> Result<(Self, Option<Loaded>), LoadError> {
         let raw: Vec<Option<Vec<u8>>> = KEYS.iter().map(|k| kv.get(k)).collect();
         let mut valid = Vec::new();
         let mut errors = Vec::new();
         for (slot, bytes) in raw.iter().enumerate() {
             let Some(bytes) = bytes else { continue };
-            match decode(bytes) {
+            match decode(magic, bytes) {
                 Ok((schema, generation, payload)) => {
                     valid.push((slot, schema, generation, payload))
                 }
@@ -116,6 +123,7 @@ impl SlotStore {
         }
         let mut store = SlotStore {
             kv,
+            magic,
             current: None,
             generation: 0,
         };
@@ -155,7 +163,7 @@ impl SlotStore {
         };
         let generation = self.generation + 1;
         self.kv
-            .set(KEYS[slot], &encode(schema, generation, payload))?;
+            .set(KEYS[slot], &encode(self.magic, schema, generation, payload))?;
         self.current = Some(slot);
         self.generation = generation;
         Ok(())
@@ -169,7 +177,9 @@ impl SlotStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use miniframework::kv::MemKv;
+    use crate::kv::MemKv;
+
+    const MAGIC: Magic = *b"GMS1";
 
     fn kv() -> Arc<dyn Kv> {
         Arc::new(MemKv::default())
@@ -178,13 +188,13 @@ mod tests {
     #[test]
     fn empty_then_alternating_slots() {
         let kv = kv();
-        let (mut store, loaded) = SlotStore::open(kv.clone(), 1).unwrap();
+        let (mut store, loaded) = SlotStore::open(kv.clone(), MAGIC, 1).unwrap();
         assert!(loaded.is_none());
         store.commit(1, b"one").unwrap();
         store.commit(1, b"two").unwrap();
         store.commit(1, b"three").unwrap();
         assert!(kv.get("snap0").is_some() && kv.get("snap1").is_some());
-        let (_, loaded) = SlotStore::open(kv, 1).unwrap();
+        let (_, loaded) = SlotStore::open(kv, MAGIC, 1).unwrap();
         let loaded = loaded.unwrap();
         assert_eq!(loaded.payload, b"three");
         assert_eq!(loaded.generation, 3);
@@ -194,34 +204,34 @@ mod tests {
     #[test]
     fn torn_newest_slot_falls_back_one_generation() {
         let kv = kv();
-        let (mut store, _) = SlotStore::open(kv.clone(), 1).unwrap();
+        let (mut store, _) = SlotStore::open(kv.clone(), MAGIC, 1).unwrap();
         store.commit(1, b"older").unwrap();
         store.commit(1, b"newest").unwrap();
         let slot = KEYS[store.slot().unwrap()];
         let mut bytes = kv.get(slot).unwrap();
         bytes.truncate(bytes.len() - 2);
         kv.set(slot, &bytes).unwrap();
-        let (mut store, loaded) = SlotStore::open(kv.clone(), 1).unwrap();
+        let (mut store, loaded) = SlotStore::open(kv.clone(), MAGIC, 1).unwrap();
         let loaded = loaded.unwrap();
         assert_eq!(loaded.payload, b"older");
         assert!(loaded.fallback);
         // The next commit overwrites the torn slot, not the good one.
         store.commit(1, b"repaired").unwrap();
-        let (_, loaded) = SlotStore::open(kv, 1).unwrap();
+        let (_, loaded) = SlotStore::open(kv, MAGIC, 1).unwrap();
         assert_eq!(loaded.unwrap().payload, b"repaired");
     }
 
     #[test]
     fn flipped_bit_is_caught() {
         let kv = kv();
-        let (mut store, _) = SlotStore::open(kv.clone(), 1).unwrap();
+        let (mut store, _) = SlotStore::open(kv.clone(), MAGIC, 1).unwrap();
         store.commit(1, b"good").unwrap();
         store.commit(1, b"flip me").unwrap();
         let slot = KEYS[store.slot().unwrap()];
         let mut bytes = kv.get(slot).unwrap();
         *bytes.last_mut().unwrap() ^= 1;
         kv.set(slot, &bytes).unwrap();
-        let (_, loaded) = SlotStore::open(kv, 1).unwrap();
+        let (_, loaded) = SlotStore::open(kv, MAGIC, 1).unwrap();
         assert_eq!(loaded.unwrap().payload, b"good");
     }
 
@@ -230,16 +240,19 @@ mod tests {
         let kv = kv();
         kv.set("snap0", b"junk").unwrap();
         kv.set("snap1", b"GMS1 more junk").unwrap();
-        assert!(matches!(SlotStore::open(kv, 1), Err(LoadError::Corrupt(_))));
+        assert!(matches!(
+            SlotStore::open(kv, MAGIC, 1),
+            Err(LoadError::Corrupt(_))
+        ));
     }
 
     #[test]
     fn newer_schema_refuses() {
         let kv = kv();
-        let (mut store, _) = SlotStore::open(kv.clone(), 5).unwrap();
+        let (mut store, _) = SlotStore::open(kv.clone(), MAGIC, 5).unwrap();
         store.commit(5, b"future").unwrap();
         assert!(matches!(
-            SlotStore::open(kv, 4),
+            SlotStore::open(kv, MAGIC, 4),
             Err(LoadError::NewerSchema(5))
         ));
     }

@@ -14,6 +14,13 @@ queue = []
 # Browser sessions (cookie, stored as SHA-256), and a same-origin guard for
 # cookie-authenticated APIs. No network code; see spec/OAUTH.md.
 session = []
+# PIN hashes (PBKDF2) and the lockouts that make a short PIN reasonable.
+pin = ["dep:pbkdf2"]
+# Records in a list that knows what changed (`table`), and two alternating
+# snapshot slots over the key-value store (`slots`).
+records = []
+# Drawing for boards with a 320 x 172 screen (`draw`).
+draw = []
 # "Sign in with Mastodon": OAuth 2 code + PKCE client; network steps on an
 # app-provided worker. Needs an HTTP client that implements `Fetch::send`.
 oauth = ["session"]
@@ -53,6 +60,7 @@ sha2 = { version = "0.10", default-features = false }
 getrandom = "0.2"
 crc32fast = "1.4"
 log = "0.4"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"], optional = true }
 miniz_oxide = { version = "0.8", optional = true }
 fluke-hpack = { version = "0.3", optional = true }
 rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12"] }

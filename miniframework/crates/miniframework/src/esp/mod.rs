@@ -320,6 +320,12 @@ const JOIN_TIMEOUT: Duration = Duration::from_secs(30);
 static IDENTITY: OnceLock<(&'static str, &'static str)> = OnceLock::new();
 static RADIO: Mutex<std::sync::Weak<Mutex<Radio>>> = Mutex::new(std::sync::Weak::new());
 
+/// Names the board this firmware is for, `<APP>-BOARD:<id>:<hostname>;`. The text
+/// ends up in the image, where `tools/boardsafe` looks for it before it writes one.
+pub fn board_marker(marker: &'static str) {
+    log::info!("{marker}");
+}
+
 /// The first thing `main` calls: ESP-IDF patches, the uptime clock and the
 /// served log (so every later line, and a crash, is kept). [`start`] calls
 /// it too; an app that does work before `start` (its own status light)
@@ -330,6 +336,11 @@ pub fn init() {
         sys::link_patches();
         crate::uptime_ms();
         logcap::install(16 * 1024);
+        log::info!(
+            "built from app {} and framework {}",
+            crate::source::app(),
+            crate::source::framework()
+        );
         incidents::install();
         #[cfg(feature = "ops")]
         RESTART.boot(

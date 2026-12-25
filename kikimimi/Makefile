@@ -13,7 +13,7 @@ hardware-check:
 status:
 	python -X utf8 ears.py status
 update: build
-	python -X utf8 ../tsukumogami/scripts/deploy.py
+	$(MAKE) -C ../tsukumogami update PORT="$(PORT)"
 setup-gmail:
 	python -X utf8 ears.py setup-gmail
 gmail:

@@ -2,8 +2,9 @@
 
 Verifies TLS against the household CA with the board's own hostname (no
 bypass), that the board answering is the expected app and host (so another
-board at that address fails), that it serves this build's site byte for
-byte, and that ``/ca`` is the CA that verified it. Usage:
+board at that address fails), that it runs the commits of the image built
+here, that it serves this build's site byte for byte (for apps with an asset
+bundle), and that ``/ca`` is the CA that verified it. Usage:
 
   boardsafe-probe --registry boards.py --board ID --address 192.168.1.158 [--ca certs/ca.crt]
 
@@ -22,6 +23,7 @@ import time
 
 from .assets import bundled_assets, verify_board_assets
 from .boards import Board, load, pick
+from .image import source_of
 
 
 def context_for(ca_pem: Path) -> ssl.SSLContext:
@@ -58,11 +60,27 @@ def bundled_index(web_dir: Path) -> bytes:
 
 def check_identity(board: Board, info: dict) -> None:
     """The board's ``/api/v1/sys`` must name this app and host."""
-    if info.get('app') != board.app or info.get('host') != board.hostname:
+    # Image markers cannot hold the `-` some apps use in their name.
+    if str(info.get('app')).replace('-', '_') != board.app.replace('-', '_') or info.get('host') != board.hostname:
         raise SystemExit(
             f"Board answered as {info.get('app')!r} on {info.get('host')!r}, "
             f'not {board.app} on {board.hostname}. Stop: wrong board at this address.'
         )
+
+
+def check_commits(board: Board, info: dict) -> str:
+    """The board must run the commits of the image built here, when both say."""
+    running = (info.get('app_commit'), info.get('framework_commit'))
+    if not all(running):
+        return 'the board does not report its commits (firmware from before December 2026)'
+    text = f'app {running[0]}, framework {running[1]}'
+    image = board.image()
+    built = source_of(image.read_bytes()) if image.is_file() else None
+    if built is None:
+        return f'{text}; no local image to compare'
+    if built != running:
+        raise SystemExit(f'Board runs {text}, but the image built here is app {built[0]}, framework {built[1]}')
+    return f'{text}, the same as the image built here'
 
 
 def probe(board: Board, address: str, ca_pem: Path, attempts: int = 15) -> dict:
@@ -82,24 +100,25 @@ def probe(board: Board, address: str, ca_pem: Path, attempts: int = 15) -> dict:
         raise SystemExit(f'/api/v1/sys returned HTTP {status}')
     info = json.loads(body)
     check_identity(board, info)
+    commits = check_commits(board, info)
 
-    web_dir = board.root / board.web_dir
-    status, site, _ = get(address, board.hostname, context, '/')
-    if status != 200 or site != bundled_index(web_dir):
-        raise SystemExit('Board is serving a site different from this build')
+    if board.web_dir:
+        web_dir = board.root / board.web_dir
+        status, site, _ = get(address, board.hostname, context, '/')
+        if status != 200 or site != bundled_index(web_dir):
+            raise SystemExit('Board is serving a site different from this build')
 
     status, served_ca, _ = get(address, board.hostname, context, '/ca')
     expected = ssl.PEM_cert_to_DER_cert(Path(ca_pem).read_text())
     if status != 200 or served_ca != expected:
         raise SystemExit('Board /ca does not match the CA used to verify its certificate')
 
-    count = verify_board_assets(address, board.hostname, context, web_dir)
-    gzip_only = bundled_assets(web_dir)[0][3]
-    info['_probe'] = {
-        'cipher': cipher[0],
-        'assets': count,
-        'encodings': 'gzip-only + 406 identity' if gzip_only else 'identity + gzip',
-    }
+    info['_probe'] = {'cipher': cipher[0], 'commits': commits, 'assets': 'no asset bundle to compare'}
+    if board.web_dir:
+        count = verify_board_assets(address, board.hostname, context, web_dir)
+        gzip_only = bundled_assets(web_dir)[0][3]
+        encodings = 'gzip-only + 406 identity' if gzip_only else 'identity + gzip'
+        info['_probe']['assets'] = f'{count} exact assets ({encodings}, ETags, keep-alive and slow-reader checks)'
     return info
 
 
@@ -121,8 +140,8 @@ def main(argv: list[str] | None = None) -> None:
     detail = info['_probe']
     print(
         f"Probe passed for {board.id} ({board.hostname}, {info.get('platform')}, build {info.get('build')}): "
-        f"strict CA/hostname TLS ({detail['cipher']}), identity, {detail['assets']} exact assets "
-        f"({detail['encodings']}, ETags, keep-alive and slow-reader checks) and matching /ca."
+        f"strict CA/hostname TLS ({detail['cipher']}), identity, {detail['assets']} and matching /ca. "
+        f"Source: {detail['commits']}."
     )
 
 

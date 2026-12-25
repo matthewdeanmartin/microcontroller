@@ -17,11 +17,13 @@ fn main() {
     }
 
     // Firmware only: a desktop rebuild for every commit would cost time and prove nothing.
+    println!("cargo:rerun-if-env-changed=MFW_APP_DIR");
     println!("cargo:rerun-if-env-changed=CARGO_WORKSPACE_DIR");
     let (mut app, mut framework) = ("desktop".to_string(), "desktop".to_string());
     if target.ends_with("-espidf") {
-        // Every firmware script exports the app's directory for esp-idf-sys.
-        app = std::env::var("CARGO_WORKSPACE_DIR")
+        // Firmware scripts name the app's directory, some of them for esp-idf-sys.
+        app = std::env::var("MFW_APP_DIR")
+            .or_else(|_| std::env::var("CARGO_WORKSPACE_DIR"))
             .ok()
             .and_then(|dir| source(Path::new(&dir)))
             .unwrap_or_else(|| "unknown".into());

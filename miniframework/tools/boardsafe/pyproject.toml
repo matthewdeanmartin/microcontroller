@@ -15,6 +15,10 @@ dependencies = [
 boardsafe-image = "boardsafe.image:main"
 boardsafe-update = "boardsafe.flash:main"
 boardsafe-probe = "boardsafe.probe:main"
+boardsafe-bootlog = "boardsafe.bootlog:main"
+boardsafe-list = "boardsafe.inventory:main"
+boardsafe-undo = "boardsafe.saved:main"
+boardsafe-relayout = "boardsafe.relayout:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

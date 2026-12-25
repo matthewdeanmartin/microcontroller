@@ -1,0 +1,15 @@
+[package]
+name = "miniframework-build"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "What the build scripts of miniframework apps share"
+license = "MIT"
+publish = false
+
+[features]
+# Rasterize TTFs into glyph atlases for `miniframework::draw`.
+fonts = ["dep:fontdue"]
+
+[dependencies]
+fontdue = { version = "0.9", optional = true }

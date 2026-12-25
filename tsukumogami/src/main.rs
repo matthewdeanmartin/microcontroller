@@ -43,6 +43,8 @@ fn boot() -> Result<(), miniframework::esp::Error> {
     };
     use tsukumogami::{board, web};
     esp::init();
+    // boardsafe refuses to install an image without this board's marker.
+    esp::board_marker("TSUKUMOGAMI-BOARD:p4:tsuku.local;");
     let p = Peripherals::take()?;
     let mut cfg = BoardConfig::p4(
         include_str!(concat!(env!("OUT_DIR"), "/SSID")),

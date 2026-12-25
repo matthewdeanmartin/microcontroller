@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -60,6 +61,10 @@ def images(initial):
         require(VOLUME.stat().st_size == 0xe00000, "Unexpected FAT image length.")
     models = generated.parent.parent / "srmodels/srmodels.bin"
     require(models.is_file() and 0 < models.stat().st_size <= 0x300000, "Missing or oversized speech models")
+    # Where boardsafe (make image-check, update, relayout) looks for them.
+    shutil.copyfile(APP, OUT / "tsukumogami.bin")
+    shutil.copyfile(table, OUT / "partition-table.bin")
+    shutil.copyfile(boot, OUT / "bootloader.bin")
     return boot, table, models
 
 

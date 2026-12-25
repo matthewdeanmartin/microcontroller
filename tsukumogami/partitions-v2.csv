@@ -1,0 +1,10 @@
+# Without a place for crash dumps; December 2026 boards may still have it.
+# Keep the app below the P4 16 MiB mapping boundary.
+# Name, Type, SubType, Offset, Size
+# Stage the new application and models in the previously unallocated gap.
+# Leave the old 0x700000 image intact for partition-table rollback.
+factory, app, factory, 0x10000, 0x3f0000
+model, data, spiffs, 0x400000, 0x300000
+nvs, data, nvs, 0x1000000, 0x10000
+phy_init, data, phy, 0x1010000, 0x1000
+storage, data, fat, 0x1200000, 0xe00000

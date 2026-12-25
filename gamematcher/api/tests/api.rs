@@ -641,7 +641,7 @@ fn schema_one_snapshot_is_migrated_and_kept() {
         commits: 41,
         ..Default::default()
     };
-    let (mut slots, _) = SlotStore::open(kv.clone(), 1).unwrap();
+    let (mut slots, _) = SlotStore::open(kv.clone(), gamematcher::store::MAGIC, 1).unwrap();
     slots
         .commit(1, &wire::to_vec(Format::CborInt, &old).unwrap())
         .unwrap();
