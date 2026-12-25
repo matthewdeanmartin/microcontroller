@@ -208,6 +208,8 @@ certs:
 # Transports: http (plain HTTP only, no TLS code), https (the default, as
 # deployed), http2 (HTTP/2 over HTTPS, chosen by the browser with ALPN).
 TRANSPORT ?= https
+# Wi-Fi settings: the app's own .env first, then the household's.
+export MINIFRAMEWORK_ENV ?= $(abspath ../../mastomini/mastomini_rs/.env)
 firmware: certs web
 	@case "$(TRANSPORT)" in http|https|http2) ;; *) echo 'TRANSPORT must be http, https or http2' >&2; exit 2;; esac
 	bash tools/build-firmware.sh $(APP) housemetrics-esp32 $(if $(filter-out http,$(TRANSPORT)),--features $(TRANSPORT))
