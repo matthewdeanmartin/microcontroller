@@ -1,0 +1,47 @@
+name = "mailbox"
+main = "src/index.ts"
+# Capped by the workerd bundled with @cloudflare/vitest-plugin, so tests
+# and production share runtime semantics. Raise both together.
+compatibility_date = "2026-12-08"
+workers_dev = true
+preview_urls = false
+
+# A runaway request stops here instead of running up CPU charges.
+[limits]
+cpu_ms = 50
+
+# Uncaught errors are logged. Per-request logs stay off: they add cost under
+# attack and record who polls when.
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
+
+# BOX_KEYS is a JSON object, box name -> 64 hex digits: {"party":"ab12..."}
+[secrets]
+required = ["BOX_KEYS"]
+
+[vars]
+# Comma-separated sites whose pages may call the mailbox. A missing origin looks
+# like "server unreachable" in the browser while curl works.
+ALLOWED_ORIGINS = "https://matthewdeanmartin.github.io"
+
+[[durable_objects.bindings]]
+name = "MAILBOX"
+class_name = "Mailbox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Mailbox"]
+
+# Per caller (one person or one board), counted after the token is verified and
+# before the Durable Object is touched. Approximate, per Cloudflare location.
+[[ratelimits]]
+name = "CALLER_LIMIT"
+namespace_id = "88001"
+simple = { limit = 60, period = 60 }

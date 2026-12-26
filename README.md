@@ -65,6 +65,7 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [`kikimimi`](kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
 | [`p4-ear`](p4-ear/) | One-shot microphone test for the P4 board. |
 | [`homelab`](homelab/) | Angular directory of everything on the home network. |
+| [`mailbox`](mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
 
 ## Earlier experiments
 

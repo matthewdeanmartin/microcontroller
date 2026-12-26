@@ -44,6 +44,29 @@ jobs:
         working-directory: microcontroller/miniframework
         run: make check CARGO_TARGET_DIR="$RUNNER_TEMP/target"
 
+  mailbox:
+    name: mailbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: microcontroller
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: microcontroller/mailbox/.nvmrc
+          package-manager-cache: false
+      - name: Install
+        working-directory: microcontroller/mailbox
+        run: make install
+      - name: Check
+        working-directory: microcontroller/mailbox
+        run: make check
+      - name: Audit runtime packages
+        working-directory: microcontroller/mailbox
+        run: make audit
+
   gamematcher:
     name: gamematcher
     runs-on: ubuntu-latest
