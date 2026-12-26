@@ -2,6 +2,9 @@ $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $profileFile = Get-Content -LiteralPath .local/network.json -Raw | ConvertFrom-Json
 Remove-Item Env:KOTODAMA_LAN -ErrorAction SilentlyContinue
+# Set "proxy": true in network.json when ../traefik owns port 443 on the LAN.
+Remove-Item Env:KOTODAMA_PROXIED -ErrorAction SilentlyContinue
+if ($profileFile.proxy) { $env:KOTODAMA_PROXIED = '1' }
 # A change of network restarts the process and invalidates any UI sessions.
 function Get-KotodamaAddress {
     $conn = Get-NetConnectionProfile -InterfaceAlias $profileFile.alias -ErrorAction SilentlyContinue

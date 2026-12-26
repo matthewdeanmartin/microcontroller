@@ -1,0 +1,37 @@
+# Which names other devices may reach on this PC, and where each one goes.
+# Traefik rereads this file when it changes. No restart needed.
+#
+# Traffic is passed through still encrypted. Each app keeps its own certificate
+# and must speak HTTPS on the address given here.
+#
+# Only list an app that does its own sign-in for strangers. To the app, everyone
+# arriving through here looks like a visitor from this same PC (127.0.0.1).
+tcp:
+  routers:
+    nullpointer:
+      rule: HostSNI(`nullpointer.local`)
+      service: nullpointer
+      tls: { passthrough: true }
+
+    kotodama:
+      rule: HostSNI(`kotodama.local`)
+      service: kotodama
+      tls: { passthrough: true }
+
+    # Boards that connect by IP address send no name, so one app has to be the
+    # default. Tsuku speaks to Kotodama that way.
+    default:
+      rule: HostSNI(`*`)
+      priority: 1
+      service: kotodama
+      tls: { passthrough: true }
+
+  services:
+    # The hub port, which asks a new browser to pair first. Never use
+    # 127.0.0.3:443 or port 4317: those trust whoever connects from this PC.
+    nullpointer:
+      loadBalancer:
+        servers: [{ address: "127.0.0.1:4320" }]
+    kotodama:
+      loadBalancer:
+        servers: [{ address: "127.0.0.1:9443" }]

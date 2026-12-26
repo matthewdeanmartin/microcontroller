@@ -327,8 +327,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("Private LAN address required".into());
         }
         let lan = App(shared.clone());
+        // A proxy on this PC owns port 443 and passes it to the local listener.
+        let proxied = std::env::var_os("KOTODAMA_PROXIED").is_some();
         thread::spawn(move || {
             let _discovery = mdns(ip).map_err(|e| eprintln!("Discovery: {e}"));
+            if proxied {
+                loop {
+                    thread::park();
+                }
+            }
             if let Err(e) = serve(lan, format!("{ip}:443"), mac) {
                 eprintln!("LAN HTTPS: {e}");
             }

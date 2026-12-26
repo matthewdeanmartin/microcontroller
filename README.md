@@ -65,6 +65,7 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [`kikimimi`](apps/kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
 | [`p4-ear`](demos/p4-ear/) | One-shot microphone test for the P4 board. |
 | [`homelab`](apps/homelab/) | Angular directory of everything on the home network. |
+| [`traefik`](apps/traefik/) | Lets several apps on one Windows PC share port 443 on the home network. |
 | [`mailbox`](apps/mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
 
 ## Earlier experiments
