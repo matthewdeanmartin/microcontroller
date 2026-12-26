@@ -29,7 +29,7 @@ required = ["BOX_KEYS"]
 [vars]
 # Comma-separated sites whose pages may call the mailbox. A missing origin looks
 # like "server unreachable" in the browser while curl works.
-ALLOWED_ORIGINS = "https://matthewdeanmartin.github.io"
+ALLOWED_ORIGINS = "https://partylocal.pages.dev"
 
 [[durable_objects.bindings]]
 name = "MAILBOX"
