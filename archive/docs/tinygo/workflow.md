@@ -80,7 +80,7 @@ python nanacoin/tools/boardprobe/serial_watch.py 30
 ```
 
 The serial tools and their port-selection options are documented in the
-[board-probe README](https://github.com/matthewdeanmartin/microcontroller/blob/main/nanacoin/tools/boardprobe/README.md).
+[board-probe README](https://github.com/matthewdeanmartin/microcontroller/blob/main/archive/nanacoin/tools/boardprobe/README.md).
 Avoid incidental resets when collecting evidence about a suspected crash.
 
 ## Connect the browser

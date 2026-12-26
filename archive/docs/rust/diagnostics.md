@@ -54,7 +54,7 @@ persist; the per-request output does not.
 
 ## TinyGo: same dashboard, different capabilities
 
-[machine_diag.go](https://github.com/matthewdeanmartin/microcontroller/blob/main/nanacoin/cmd/nanacoin-esp32/machine_diag.go)
+[machine_diag.go](https://github.com/matthewdeanmartin/microcontroller/blob/main/archive/nanacoin/cmd/nanacoin-esp32/machine_diag.go)
 adds a current heap reading when an existing HTTP worker serves `/diag`:
 
 ```go
@@ -82,7 +82,7 @@ routes; hosts without a static provider return 404 for `/diag/static`.
 
 ## Browser and measurement limits
 
-[The Angular page](https://github.com/matthewdeanmartin/microcontroller/blob/main/nanacoin/angular/src/app/pages/diagnostics.ts)
+[The Angular page](https://github.com/matthewdeanmartin/microcontroller/blob/main/archive/nanacoin/angular/src/app/pages/diagnostics.ts)
 keeps at most 120 samples, polls without overlapping requests, pauses in hidden
 tabs and aborts requests on teardown. Missing values do not create zero-valued
 graph points. Rust's stale-sampler warning detects a snapshot that stops

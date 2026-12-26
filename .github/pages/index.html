@@ -2,32 +2,140 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>microcontroller demos</title>
+    <title>miniframework and Shoji</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="miniframework runs small web apps on ESP32 boards. Shoji lets those boards open windows on a desktop." />
     <style>
-      :root { --bg: #f7f7f5; --card: #fff; --text: #1d1d1b; --muted: #66645e; --line: #e2e0da; color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #20201e; --text: #eceae4; --muted: #a29f96; --line: #383631; } }
-      body { margin: 0; background: var(--bg); color: var(--text); }
-      main { max-width: 760px; margin: 0 auto; padding: 40px 16px; }
-      h1 { margin: 0 0 6px; }
-      p { color: var(--muted); }
-      ul { list-style: none; padding: 0; display: grid; gap: 12px; }
-      a { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; text-decoration: none; }
-      a:hover { border-color: var(--text); }
-      b { font-size: 19px; }
-      span { display: block; color: var(--muted); font-size: 14.5px; }
+      :root { color-scheme: light; --teal: #008080; --deep: #004f4f; --navy: #000080; --grey: #c3c3c3; --ink: #14181c; --sun: #ffd54a; }
+      * { box-sizing: border-box; min-width: 0; }
+      body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 Ubuntu, "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+      a { color: var(--navy); }
+      a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+      h1, h2, h3, p { margin: 0; }
+      h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.06; font-weight: 500; }
+      h2 { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.12; font-weight: 500; }
+      h3 { font-size: 19px; font-weight: 600; }
+      p { max-width: 66ch; }
+      img { display: block; max-width: 100%; height: auto; }
+      code, pre { font-family: "Ubuntu Mono", Consolas, ui-monospace, monospace; }
+      pre { margin: 0; overflow-x: auto; font-size: 14.5px; line-height: 1.5; }
+      .band { padding: clamp(32px, 5vw, 72px) max(5vw, 16px); }
+      .in { max-width: 1240px; margin: 0 auto; display: grid; gap: clamp(20px, 3vw, 40px); }
+      .two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+      .hero { background: var(--teal); color: #fff; }
+      .hero p { font-size: 19px; }
+      .stack { display: grid; gap: 16px; align-content: start; }
+      .go { display: flex; flex-wrap: wrap; gap: 12px; }
+      .go a { padding: 10px 18px; min-height: 44px; background: var(--grey); color: #000; text-decoration: none; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+      .go a:active { border-color: #404040 #fff #fff #404040; }
+      .win { background: var(--grey); color: var(--ink); border: 2px solid; border-color: #fff #303030 #303030 #fff; box-shadow: 6px 6px 0 #0004; }
+      .win > b { display: block; padding: 5px 10px; background: var(--navy); color: #fff; font-weight: 500; font-size: 15px; }
+      .win pre { background: #fff; margin: 6px; padding: 14px; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+      .shoji { background: var(--deep); color: #fff; }
+      .shoji a { color: var(--sun); }
+      dl { margin: 0; display: grid; gap: 22px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+      dt { font-weight: 600; font-size: 19px; }
+      dd { margin: 4px 0 0; }
+      ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px 40px; }
+      footer { background: var(--grey); padding: 18px max(5vw, 16px); font-size: 15px; }
     </style>
   </head>
   <body>
+    <header class="band hero">
+      <div class="in">
+        <div class="stack">
+          <h1>Web apps on a tiny board, windows on your desktop</h1>
+          <p>miniframework serves a whole app, site and API, from an ESP32 board. Shoji lets the same board open a native window on a PC. Neither needs a cloud account or a soldering iron.</p>
+          <div class="go">
+            <a href="https://github.com/matthewdeanmartin/microcontroller/tree/main/miniframework">miniframework</a>
+            <a href="https://github.com/matthewdeanmartin/microcontroller/tree/main/thumbos">thumbOS and Shoji</a>
+            <a href="#apps">Try an app</a>
+          </div>
+        </div>
+        <img src="img/fusuma.png" width="1688" height="1040" alt="A Windows 95 style desktop. A HouseMetrics window graphs a board's chip temperature, in front of a Program Manager window listing household applications." />
+      </div>
+    </header>
+
     <main>
-      <h1>Demos</h1>
-      <p>Browser-only demos of projects in <a style="display:inline;padding:0;border:0;background:none;text-decoration:underline" href="https://github.com/matthewdeanmartin/microcontroller">microcontroller</a>.
-        Each runs without its board: the server is faked in the page and the data stays in your browser.</p>
-      <ul>
-        <li><a href="https://matthewdeanmartin.github.io/partylocal/"><b>🎉 party</b><span>Clubs, events and RSVPs for a household (ESP32-S3). Club House, plus the UI prototypes it came from. Now in its own repository, partylocal.</span></a></li>
-        <li><a href="./nanacoin/"><b>🪙 NanaCoin</b><span>A family ledger (ESP32-S3), with an in-memory ledger behind the client.</span></a></li>
-      </ul>
+      <section class="band">
+        <div class="in">
+          <div class="stack">
+            <h2>miniframework: the server</h2>
+            <p>A Rust crate and an Angular library. You write the app. It handles the connections, the certificates and the board.</p>
+          </div>
+          <div class="in two">
+            <dl>
+              <div><dt>One loop, three transports</dt><dd>HTTP, HTTPS and HTTP/2, with fixed limits on connections and memory.</dd></div>
+              <div><dt>Five formats, one declaration</dt><dd>JSON, MessagePack, CBOR, compact CBOR and protobuf. The browser picks.</dd></div>
+              <div><dt>Runs on your PC first</dt><dd>The same app runs on a desktop, so most work needs no board.</dd></div>
+              <div><dt>Careful updates</dt><dd>An update checks that it has the right board and image, writes only the app, and can be undone.</dd></div>
+            </dl>
+            <div class="win">
+              <b>One message and one route</b>
+<pre>message! {
+    /// What the board knows about one plant.
+    pub struct Plant {
+        1 id: u32,
+        2 name: String,
+        3 moisture: f32,
+        4 watered: Option&lt;u64&gt;,
+    }
+}
+
+("GET", "/api/v1/plants") =&gt;
+    reply.wire(req, &amp;PlantList {
+        plants: self.plants(),
+    }),</pre>
+            </div>
+          </div>
+          <p>Start with the <a href="https://github.com/matthewdeanmartin/microcontroller/blob/main/miniframework/docs/RECIPES.md">recipes</a>, or see <a href="https://github.com/matthewdeanmartin/microcontroller/blob/main/miniframework/docs/FORMATS.md">what the format measurements found</a>.</p>
+        </div>
+      </section>
+
+      <section class="band shoji">
+        <div class="in">
+          <div class="stack">
+            <h2>Shoji: the board describes a window, the desktop draws it</h2>
+            <p>The board sends one JSON document. Fusuma, the Windows desktop client, turns it into real controls and adds focus, filtering, resizing and themes. A new app needs no new client.</p>
+          </div>
+          <div class="in two">
+            <div class="win">
+              <b>What the board sends (shortened)</b>
+<pre>{
+  "schema": "shoji.ui/1",
+  "heading": "Upcoming events",
+  "navigation": [
+    {"kind": "link", "label": "Clubs",
+     "method": "GET", "target": "?page=clubs"}
+  ],
+  "controls": [
+    {"kind": "row", "label": "Viewing night",
+     "value": "Astronomy Club · 6 going · going",
+     "time": 1798074000,
+     "method": "GET", "target": "?page=event&amp;id=1"}
+  ]
+}</pre>
+            </div>
+            <img src="img/party.png" width="1350" height="832" loading="lazy" alt="The Party app drawn in the Windows 3.11 style from sample data, listing three upcoming events." />
+          </div>
+          <p>Fusuma has seven styles, including Windows 3.11 and Turbo Vision. Read <a href="https://github.com/matthewdeanmartin/microcontroller/blob/main/thumbos/docs/board-served.md">how board-served screens work</a> or <a href="https://github.com/matthewdeanmartin/microcontroller/blob/main/thumbos/docs/fusuma.md">take the desktop tour</a>.</p>
+        </div>
+      </section>
+
+      <section class="band" id="apps">
+        <div class="in">
+          <div class="stack">
+            <h2>Apps you can try in the browser</h2>
+            <p>These demos fake the board inside the page. What you type stays in your browser.</p>
+          </div>
+          <ul>
+            <li><h3><a href="https://matthewdeanmartin.github.io/partylocal/">Party</a></h3><p>Clubs, events and RSVPs for a household.</p></li>
+            <li><h3><a href="https://matthewdeanmartin.github.io/nanacoin/">NanaCoin</a></h3><p>A family currency with a ledger and a marketplace.</p></li>
+            <li><h3><a href="https://github.com/matthewdeanmartin/microcontroller#household-apps">All the apps</a></h3><p>Mail, game nights, metrics, an e-reader and more. These need a board or a PC.</p></li>
+          </ul>
+        </div>
+      </section>
     </main>
+    <footer><a href="https://github.com/matthewdeanmartin/microcontroller">Source on GitHub</a>, MIT licence.</footer>
   </body>
 </html>

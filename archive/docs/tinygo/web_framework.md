@@ -124,5 +124,5 @@ grow an unbounded slice, hold a service lock across a socket write, or retain
 a string backed by a buffer another worker can reuse.
 
 Useful source entry points are the
-[API package](https://github.com/matthewdeanmartin/microcontroller/tree/main/nanacoin/internal/api)
-and [board adapter](https://github.com/matthewdeanmartin/microcontroller/tree/main/nanacoin/internal/boardhttp).
+[API package](https://github.com/matthewdeanmartin/microcontroller/tree/main/archive/nanacoin/internal/api)
+and [board adapter](https://github.com/matthewdeanmartin/microcontroller/tree/main/archive/nanacoin/internal/boardhttp).

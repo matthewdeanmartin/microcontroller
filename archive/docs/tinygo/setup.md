@@ -35,7 +35,7 @@ From `nanacoin/`, bootstrap the patched dependencies:
 The Go module uses local replacements under `third_party`. The patches cover
 radio/network behavior needed by this application; downloading an unmodified
 upstream package is not an equivalent setup. Read the
-[patch notes](https://github.com/matthewdeanmartin/microcontroller/blob/main/nanacoin/patches/README.md)
+[patch notes](https://github.com/matthewdeanmartin/microcontroller/blob/main/archive/nanacoin/patches/README.md)
 when updating dependencies.
 
 The bootstrap script skips existing dependency directories. Running it again

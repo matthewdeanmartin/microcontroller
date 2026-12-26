@@ -71,14 +71,13 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 
 | Project | What it is |
 |---|---|
-| [`nanacoin`](nanacoin/) | The original TinyGo NanaCoin. Frozen; the Rust version above replaced it. |
 | [`async_worker_rs`](async_worker_rs/) | Rust on the S2 Mini: HTTP 202 job tokens, polling and a bounded background worker. |
 | [`hello_wifi`](hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
 | [`hello_wifi_py`](hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
 | [`hello_wifi_s3_py`](hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
 | [`secret_messages`](secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
 | [`screen_info`](screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
-| [`archive`](archive/) | Retired NanaCoin code, kept for reference. |
+| [`archive`](archive/) | Retired NanaCoin code, including the TinyGo version, kept for reference. |
 
 ## Boards
 
@@ -104,9 +103,6 @@ Full write-up in [`docs/`](docs/) — build with `cd docs && make serve`.
   the REPL
 - **Secret Messages** — the encryption scheme and why it is not public-key
   crypto, the board diagnostics tab, and using Mastodon as a doorbell
-- **[TinyGo and NanaCoin](docs/tinygo/index.md)** — firmware development for
-  application programmers, the web framework, household domain, memory,
-  storage, concurrency and load testing
 
 ## Quick start
 
@@ -159,8 +155,7 @@ because "only these people can read it" turned out to be the interesting part.
 
 ## Constraints worth remembering
 
-The original MicroPython examples have these practical constraints (the
-TinyGo application's budgets and concurrency are documented separately):
+The MicroPython examples have these practical constraints:
 
 - **~1MB RAM** for your code after the interpreter
 - **One request at a time** — fine for a household, wrong for real traffic

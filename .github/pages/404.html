@@ -5,8 +5,8 @@
     <title>Not found</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
-      // GitHub Pages has one 404 page for the whole site. Hash-routed demos
-      // just open; old party links go to party's own site (partylocal).
+      // GitHub Pages has one 404 page for the whole site. Old demo
+      // links go to the sites those projects have now.
       (function () {
         var parts = location.pathname.split('/');
         var site = '/' + parts[1] + '/';
@@ -15,7 +15,8 @@
           // party moved to its own repository and site.
           location.replace('https://matthewdeanmartin.github.io/partylocal/');
         } else if (/^nanacoin(\/|$)/.test(rest)) {
-          location.replace(site + rest.split('/')[0] + '/');
+          // So did NanaCoin.
+          location.replace('https://matthewdeanmartin.github.io/nanacoin/');
         } else {
           document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('home').href = site;
@@ -26,6 +27,6 @@
   </head>
   <body style="font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 16px">
     <h1>Not found</h1>
-    <p>Nothing lives at this address. <a id="home" href="/">See the demos</a>.</p>
+    <p>Nothing lives at this address. <a id="home" href="/">Go to the front page</a>.</p>
   </body>
 </html>

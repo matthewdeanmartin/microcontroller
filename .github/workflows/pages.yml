@@ -1,21 +1,11 @@
-# Publish the browser demos to GitHub Pages, one site for the repository.
+# Publish the front page (miniframework and Shoji) to GitHub Pages.
 #
-# Manual only (Actions → Deploy demos to Pages → Run workflow): the projects
-# that had demos here moved to their own repositories, which publish their
-# own (party: matthewdeanmartin/partylocal). What's left is kept so this site
-# can still be rebuilt, without spending minutes on every push.
-#
-# A repository has one Pages site, and every deployment replaces all of it,
-# so the demos are built and deployed together, each in its own folder:
-#
-#   /microcontroller/            a page listing the demos (.github/pages/)
-#   /microcontroller/nanacoin/   NanaCoin: the Angular client, in-memory ledger
-#
-# To add a demo: build it into .pages-site/<name>/ below, list it in
-# .github/pages/index.html, and add its folder to .github/pages/404.html if it
-# uses path routing.
+# Manual only (Actions → Deploy the site to Pages → Run workflow), to save
+# Actions minutes. There is nothing to build: the pages in .github/pages/ plus
+# screenshots from thumbos/docs/. Apps with browser demos publish their own, from
+# their own repositories; 404.html sends their old addresses there.
 ---
-name: Deploy demos to Pages
+name: Deploy the site to Pages
 on:
   workflow_dispatch:
     inputs:
@@ -33,9 +23,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build and deploy the demos
+    name: Deploy the site
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
@@ -43,10 +33,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
-    env:
-      # The repository is not named after any one project, so Pages serves
-      # it at /microcontroller/ and every demo takes a folder under it.
-      SITE: /microcontroller/
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
@@ -54,60 +40,11 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
 
-      - name: Set up Node
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: nanacoin/angular/package-lock.json
-
-      # ---- NanaCoin ---------------------------------------------------------
-
-      - name: 'NanaCoin: install dependencies'
-        working-directory: nanacoin/angular
-        run: npm ci
-
-      # The demo has to pass its own tests before it is shown to anyone: the
-      # in-memory ledger enforces the same economic rules the Go server does,
-      # and a demo that gets those wrong is worse than no demo.
-      - name: 'NanaCoin: test'
-        working-directory: nanacoin/angular
-        run: npm test -- --watch=false
-
-      - name: 'NanaCoin: build the demo'
-        working-directory: nanacoin/angular
-        run: npx ng build --configuration demo --base-href "${SITE}nanacoin/"
-
-      - name: 'NanaCoin: test the actual static site in a browser'
-        working-directory: nanacoin/angular
+      - name: Assemble the site
         run: |
-          python -m pip install playwright==1.63.0
-          python -m playwright install --with-deps chromium
-          python scripts/showcase-check.py
-
-      - name: 'NanaCoin: verify the built demo'
-        run: |
-          cd nanacoin/angular/dist/nanacoin-web/browser
-          test -f index.html
-          grep --fixed-strings "<base href=\"${SITE}nanacoin/\">" index.html
-          # The demo flag must actually have been swapped in: without it the
-          # site would deploy and then try to reach a board on someone's LAN.
-          #
-          # The seeded household is what proves it, because that string exists
-          # only in the demo build. The login screen's wording survives
-          # tree-shaking in both builds - it lives in a template branch that is
-          # never taken - so grepping for that would pass either way.
-          grep --quiet --recursive 'Monthly household float' . \
-            || { echo 'not a demo build: the in-memory ledger is missing'; exit 1; }
-
-      # ---- the site -------------------------------------------------------------
-
-      - name: Assemble the Pages site
-        run: |
-          mkdir -p .pages-site/nanacoin
-          cp -r nanacoin/angular/dist/nanacoin-web/browser/. .pages-site/nanacoin/
+          mkdir -p .pages-site/img
           cp .github/pages/index.html .github/pages/404.html .pages-site/
-          # Jekyll would otherwise ignore files beginning with an underscore.
+          cp thumbos/docs/fusuma.png thumbos/docs/party.png .pages-site/img/
           touch .pages-site/.nojekyll
 
       - name: Upload Pages artifact

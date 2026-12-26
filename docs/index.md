@@ -31,17 +31,6 @@ workflow wholesale and spends the saved effort on the interesting part.
 
 ## Which one?
 
-[Rust and NanaCoin](rust/index.md) explains the active Rust implementation:
-ownership and bounded memory, ESP-IDF and PSRAM, NVS keys and checkpoint
-recovery, two-core execution, and the shared Angular diagnostic dashboard.
-Examples link to the implementation so you can follow the code while learning.
-
-[TinyGo and NanaCoin](tinygo/index.md) follows a **Go** application onto the
-ESP32-S3: a household currency, ledger and marketplace with an Angular client.
-It explains firmware development, the bounded web framework, memory management,
-concurrency and evidence-driven load testing. Start here if you know application
-programming and want to understand what changes on a tiny device.
-
 | | [C / ESP-IDF](basic_setup/index.md) | [MicroPython](micropython/index.md) |
 |---|---|---|
 | Best for | speed, precise timing, full hardware access | iterating quickly, web things, learning |
@@ -51,3 +40,10 @@ programming and want to understand what changes on a tiny device.
 The C and MicroPython examples are in this repo and either can be flashed over the other in about a
 minute, so the choice is not permanent. See
 [Trade-offs](micropython/trade_offs.md).
+
+## Rust
+
+The household apps are now written in Rust on
+[miniframework](https://github.com/matthewdeanmartin/microcontroller/tree/main/miniframework),
+which has its own docs. NanaCoin and its guides to Rust and TinyGo moved to the
+[nanacoin repo](https://github.com/matthewdeanmartin/nanacoin/tree/main/docs).
