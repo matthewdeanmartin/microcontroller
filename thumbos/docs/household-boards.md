@@ -1,8 +1,8 @@
-# Five more household boards · December 20, 2026
+# Five more household boards
 
 For the next group see [Chonkster, Issue Tracker, NanaCoin and Merit Ledger](household-boards-2.md).
 
-[My boards](../../boards/my-boards.md) has the hardware addresses, and the [deployment log](../DEPLOY_LOG.md) has the update records.
+[My boards](../../boards/my-boards.md) has the hardware addresses, and the [deployment log](../spec/deploy-log.md) has the update records.
 
 Run `./thumbos/fusuma` in Git Bash from the repository root. Open **Program Manager → Discover**. Double-click a connection for its primary window. A running S2 Mini can disappear from Windows Device Manager while serving HTTPS normally.
 

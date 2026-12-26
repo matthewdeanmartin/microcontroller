@@ -6,7 +6,7 @@ See [sprints 58–73](../docs/household-apps.md) for TownSquare, Bot Manager, Po
 
 See [sprints 48–57](../docs/fusuma.md) for Fusuma, the single-window desktop, all seven styles, app integration, keyboard shortcuts and offline checks.
 
-See [sprints 39–47](../docs/sprints-39-47.md) for USB identification, Direct mode, persistent transfers, cleanup, HTTP reuse, account management, desktop restore, the Rust app SDK and P4 measurements. Sprint 38 awaits the PC SD adapter.
+See [sprints 39–47](../docs/chonkster-tools.md) for USB identification, Direct mode, persistent transfers, cleanup, HTTP reuse, account management, desktop restore, the Rust app SDK and P4 measurements. Sprint 38 awaits the PC SD adapter.
 
 See [sprints 32–37](../docs/accessories.md) for the mini apps, Git Bash CLI, command window and encrypted comparison.
 
@@ -28,7 +28,7 @@ The approved milestone is one Rust File Manager, an independent Shoji client and
 
 | Sprint | Delivered | Evidence |
 |---|---|---|
-| 01 · Inventory | P4 identity and repo reuse assessment | [Probe record](../docs/hardware.md), no firmware changes |
+| 01 · Inventory | P4 identity and repo reuse assessment | [Probe record](first-contact.md), no firmware changes |
 | 02 · Desktop workspace | Cargo package, separate binaries, optional graphics dependencies | Default and simulator-only builds |
 | 03 · Shoji/1 | Versioned JSON views, actions, input events, loopback WebSocket and origin checks | Live socket and origin tests |
 | 04 · Simulated device | Persistent Windows directory, per-display sessions, shared drive state | Name validation, reconnect, multiple sessions |

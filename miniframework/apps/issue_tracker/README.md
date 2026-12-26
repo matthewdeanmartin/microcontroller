@@ -1,88 +1,51 @@
-# issue_tracker
+# Issue tracker
 
-A generic household issue tracker on miniframework, for `ops-api.local`. Anything
-can file issues: the SRE bot, a board reporting its own bugs, a script, a person.
-Nothing in it is SRE-specific.
+A small issue tracker for a house, on an ESP32-S3. People file issues from a website, and boards, bots and scripts file
+their own over a REST API.
 
-Deployed on the ESP32-S3 N16R8 DevKitC-1 (`a4:cb:8f:d5:21:88`), migrated
-from the Waveshare screen board on October 31 with issues and tokens intact.
-See DEPLOY.md for backups, verification and the current deployment procedure.
+It suits things that report the same problem again and again: a repeat report adds to the existing issue instead of
+opening another.
 
-The headless N16R8 firmware enables the GPIO48 WS2812 status LED through
-the framework's existing diagnostic task:
+## Install
 
-- POST: lights for 1.5 seconds, then flashes the reset reason.
-- Joining Wi-Fi: slow amber blink.
-- Healthy: blue `ops-api` in Morse, followed by three slow blinks.
-- Degraded: red, mostly on; stalled server: rapid red blinking.
-- Startup failure: repeating red flashes identifying the failed startup step.
-
-`/api/v1/sys` reports the LED task's state as `status`. GPIO48 follows the
-repository's N16R8 wiring and the owner confirmed visible blinking on this
-board. DevKitC-1 v1.1 variants use GPIO38, so a replacement board's pin and
-visible blinking must be checked rather than disabling the LED.
-
-- **REST API** at `/api/v1`, in any wire format the client negotiates (JSON,
-  msgpack, CBOR, protobuf), like housemetrics.
-- **Same auth as housemetrics:** anyone on the LAN reads. Tokens
-  (`Bearer it_...`) with scope `report` file and comment, and scope `triage`
-  also changes issues. The admin password does everything, including tokens, and
-  on a board only over HTTPS. Tokens are stored as SHA-256; each gets 240 writes an hour.
-- **Dedup by fingerprint:** filing a fingerprint an issue already has bumps
-  `count` and `last_seen`, adds an occurrence comment (at most hourly), and
-  reopens a closed issue unless it was closed `wontfix` or `duplicate`.
-- **Storage:** an append-only journal (length + CRC-32 + protobuf issue per
-  change) plus a snapshot, in a plain directory: the desktop's disk now, the
-  SD card on the P4 later. A torn last record from a power cut is cut on load. A failed
-  write turns the tracker read-only (503, and a `fail` health check) rather
-  than answering with lost data.
-- `/.well-known/ops/health` adds `tracker.storage` and `tracker.issues`, so
-  the SRE bot watches the tracker too.
-
-## Run
+On a PC, in `miniframework/`:
 
 ```sh
-cd miniframework
-make run-tracker     # http://127.0.0.1:8090; TRACKER_ADMIN_PASSWORD (default "admin"), TRACKER_DATA (default .local/tracker)
-make test-tracker    # tests, clippy, fmt
+(cd web && npm ci)
+make run-tracker-bundle        # http://127.0.0.1:8090, password "admin"
 ```
 
-## API
+For a board, follow [Install an app](../../docs/INSTALL.md) and then [DEPLOY.md](DEPLOY.md). It needs an
+[S3 N16R8](../../../boards/BOARD_SKILL_ESP32_S3_N16R8.md). `make tracker-first-install` sets up a new one.
 
-| Route | Who | What |
-|---|---|---|
-| `GET /api/v1/issues?state=open\|closed\|all&label=a,b&assignee=&priority=&fingerprint=&q=&limit=&offset=` | anyone | Summaries, newest activity first |
-| `POST /api/v1/issues` `{title, body, labels, assignee, priority, fingerprint}` | report | 201 new, or 200 `deduped` (and maybe `reopened`) |
-| `GET /api/v1/issues/{id}` | anyone | The issue with comments, occurrences and events |
-| `PATCH /api/v1/issues/{id}` `{title?, state?, resolution?, labels?, assignee?, priority?, comment?}` | triage | Only the fields present change; each change is an event |
-| `POST /api/v1/issues/{id}/comments` `{body}` | report | |
-| `GET /api/v1/labels` | anyone | Open and total counts per label |
-| `GET/POST /api/v1/tokens`, `DELETE /api/v1/tokens/{id}` | admin | `POST {name, scope}` returns the secret once |
-| `GET /api/v1/export` | admin | Every issue, one JSON object per line (backups) |
+## Use
 
-Limits: title 200 bytes, body 16 KiB, comment 4 KiB, 16 labels
-(`a-z 0-9 - _ . : /`), 200 comments per issue (occurrences are dropped first).
+Sign in as admin to make tokens. A `report` token can file and comment. A `triage` token can also change issues.
 
-## Not yet
+```sh
+curl -H "Authorization: Bearer it_..." -H "Content-Type: application/json" \
+  -d '{"title":"Freezer is warm","labels":["kitchen"],"fingerprint":"freezer-temp"}' \
+  http://127.0.0.1:8090/api/v1/issues
+```
 
-- The P4 build (`esp32` binary, SD mount, Wi-Fi via the C6) is the next step on
-  real hardware. Everything above runs on the desktop first.
-- Tracker webhooks/email and richer text rendering. The Angular UI is built
-  and deployed on ops.local; see DEPLOY.md for the OTA deployment receipts.
+- **The fingerprint identifies the problem.** Filing it again raises the issue's count. It reopens a closed issue,
+  unless that was closed as `wontfix` or `duplicate`.
+- **`GET /api/v1/export`** downloads everything, one JSON object per line. Use it for backups.
+- Updates arrive over Wi-Fi, signed, and undo themselves if the new version isn't healthy.
 
+[API and limits](docs/api.md)
 
-## Split UI and API hosts
+## Prior art
 
-The tracker API and its troubleshooting copy of the Angular UI run at
-`https://ops-api.local`. The S2 frontend at `ops.local` uses the same
-Angular bundle; on that hostname its API requests and uploads go to
-`https://ops-api.local`. On the API board and localhost they stay same-origin.
-Both HTTP and HTTPS `ops.local` origins are explicitly allowed, including
-PATCH edits, Authorization/Content-Type preflights and readable error replies.
-Authentication remains bearer-token based; CORS does not grant write access.
-Trust the existing household CA on clients before cross-origin HTTPS calls.
+- **[Sentry](https://docs.sentry.io/concepts/data-management/event-grouping/)** groups repeat errors by fingerprint,
+  which is the same idea. It is built for application errors and needs a real server.
+- **[Gitea](https://about.gitea.com/)** or GitHub Issues are better if your issues belong to code, or if you need
+  notifications, attachments and search across years.
 
-API consumers (including SRE bots) must use `https://ops-api.local`; the
-S2 is a static frontend, not an API proxy. Keep the S3 Angular assets bundled
-until the transfer issue is diagnosed. The S2 was deployed on October 28;
-see `../ops_web/README.md` for its firmware and live verification receipts.
+## Limits
+
+- **Anyone on your network can read every issue.** Only changes need a token.
+- No email or other notifications.
+- Issues are saved in an append-only journal on the board. If a write fails, it becomes read-only instead of losing
+  data. There is no automatic backup.
+- The status light uses GPIO48. Some S3 boards have it on GPIO38.

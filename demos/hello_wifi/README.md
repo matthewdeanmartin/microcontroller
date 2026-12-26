@@ -1,85 +1,37 @@
 # hello_wifi
 
-"Hello world" for the **DiGiYes ESP32-S2 Mini V1.0.0** (ESP32-S2FN4R2, 4MB flash,
-2MB PSRAM). The board joins your WiFi network and serves a web page on port 80.
+The smallest useful ESP32 program: it joins your Wi-Fi and serves a web page. Written in C with ESP-IDF, for the
+[ESP32-S2 Mini](../../boards/BOARD_SKILL_ESP32_S2_MINI.md).
 
-## Endpoints
+## Install
 
-| Path      | Returns                                |
-|-----------|----------------------------------------|
-| `/`       | HTML page with uptime, free heap, version |
-| `/health` | `ok` as plain text                     |
-
-## One-time setup
-
-Open **PowerShell** (not Git Bash - the IDF build system rejects MSys) and
-activate the toolchain. Dot-source it so the variables stick:
+You need Windows, ESP-IDF 5.5.3 and PowerShell (ESP-IDF doesn't work in Git Bash). The
+[setup guide](../../docs/basic_setup/index.md) starts from an unopened board.
 
 ```powershell
-. C:\github\microcontroller\idf-env.ps1
-```
-
-Then set your WiFi credentials:
-
-```powershell
-cd C:\github\microcontroller\demos\hello_wifi
-idf.py menuconfig
-```
-
-Navigate to **Hello WiFi** -> set SSID and password. Arrow keys to move,
-Enter to edit, `S` to save, `Q` to quit. Credentials land in `sdkconfig`,
-which is gitignored.
-
-> The ESP32-S2 radio is **2.4GHz only**. A 5GHz-only SSID will never connect.
-
-## Build, flash, monitor
-
-```powershell
+. .\idf-env.ps1                # at the repo root; the first dot matters
+cd demos\hello_wifi
+idf.py menuconfig              # Hello WiFi: your network and password
 idf.py build
-idf.py -p COM<N> flash monitor
+idf.py -p COMn flash monitor   # Ctrl+] leaves the monitor
 ```
 
-`Ctrl+]` exits the monitor. Watch for the line:
+For the first flash, hold **BOOT**, tap **RST** and release **BOOT**, so that a port appears. Tap **RST** again afterwards.
 
-```
-I (5234) hello_wifi: got IP: 192.168.1.123
-```
+## Use
 
-Browse to that address.
+The monitor prints `got IP:` and an address. Open it to see uptime and free memory. `/health` answers `ok`.
 
-## Putting the board in bootloader mode
+The program is in `main/hello_wifi.c`, and [the guide](../../docs/basic_setup/the_project.md) walks through it.
 
-The S2 has **native USB** - there is no separate USB-to-serial chip. A board
-with no USB-aware firmware enumerates as nothing at all, so the first flash
-needs the ROM bootloader, entered manually:
+## Prior art
 
-1. Hold **BOOT** (labeled `0`)
-2. Tap **RESET** (labeled `RST`)
-3. Release **BOOT**
+- [ESP-IDF's own Wi-Fi station example](https://github.com/espressif/esp-idf/tree/master/examples/wifi/getting_started/station)
+  joins a network without serving a page.
+- [`hello_wifi_py`](../hello_wifi_py/) does the same in Python, and is quicker to change.
 
-A new COM port appears. Flash to it. After flashing, tap **RESET** once to
-run your app.
+## Limits
 
-If the port vanishes after flashing, that is expected - the port belongs to
-whichever mode the chip is in, and it changes between bootloader and app.
-
-## Layout
-
-```
-hello_wifi/
-  CMakeLists.txt        project definition
-  sdkconfig.defaults    board settings (USB CDC console, 4MB flash, PSRAM)
-  main/
-    CMakeLists.txt      component definition
-    Kconfig.projbuild   adds the "Hello WiFi" menuconfig entries
-    hello_wifi.c        the program
-```
-
-## Troubleshooting
-
-| Symptom | Cause |
-|---|---|
-| `MSys/Mingw is not supported` | Running from Git Bash. Use PowerShell. |
-| `idf.py` not found | Forgot the leading `.` when sourcing `idf-env.ps1`. |
-| No COM port appears | Board not in bootloader mode, or a charge-only USB cable. |
-| Connects but no web page | Client isolation / AP isolation enabled on your router. |
+- 2.4 GHz Wi-Fi only.
+- No HTTPS, and no `.local` name.
+- If it connects but no page loads, your router may be isolating devices from each other.

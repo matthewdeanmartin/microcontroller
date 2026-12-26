@@ -1,7 +1,7 @@
 # Issue tracker: deployment log
 
 What was installed when, and what was found. Newest entries are near the top. The commands in old
-entries may no longer exist; [DEPLOY.md](DEPLOY.md) has the current ones.
+entries may no longer exist; [DEPLOY.md](../DEPLOY.md) has the current ones.
 
 ## December 20, 2026 · Board-served Issue Tracker
 

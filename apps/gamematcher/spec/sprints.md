@@ -36,7 +36,7 @@ passed on the board, including persistence across a hardware reset.
 
 - Snapshot store: two slots, CRC, generations, refuse-on-double-corruption.
   `MemStore` for tests, file store on desktop, partition store on board.
-- Framework `session` module (see [OAUTH.md](../../../miniframework/spec/OAUTH.md#sessions)),
+- Framework `session` module (see [OAUTH.md](../../../miniframework/spec/OAUTH.md#sessions-session-feature)),
   usable without `oauth`.
 - First-run setup, sign-up (open/closed), PIN sign-in, PIN change, sign out (everywhere).
 - PIN hashing with round count measured on the C6 (target ~100 ms), rate limits.

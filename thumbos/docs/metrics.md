@@ -30,31 +30,8 @@ The collector URL defaults to `https://housemetrics.local`. If multicast DNS is 
 
 ![80 by 25 readout from the same collector](metrics-turbo.png)
 
-## Sprint 17 · First live dashboard
+## First live dashboard
 
 The Rust display reads the existing [series catalog and query API](../../miniframework/apps/housemetrics/API.md) over HTTPS. This is a client-side adapter. The S2 has no new firmware or Shoji endpoint, and no administrator credentials or device tokens are involved. Angular retains configuration, comparisons and diagnostics.
 
 The monitor requests one chart with a target of 180 values and refreshes every 15 seconds while visible. It keeps only one request active, reuses the catalog on selection changes and discards responses to superseded selections. It checks the returned series key to guard against IDs being reassigned after restart. It keeps previous readings when offline and flags timestamps more than 90 seconds from the PC clock. That threshold is a display heuristic. Slower sensors can legitimately go longer between samples. Automatic reads stop when minimized or paused. Explicit selection changes still fetch history.
-
-### Live checks
-
-The collector reported 53 series across HouseMetrics, Mastomini Bots and NanaCoin. Showing counters collected from another board does not connect Shoji to that board's app. Both S2s reported healthy status, and their compressed Angular pages returned HTTP 200. No resets, writes or changes to either board.
-
-On this PC and LAN the 15-minute chip-temperature chart showed the following timings. These are a single small sample with hostname verification and the address override. The browser used a fresh Playwright context. The Rust test used a new HTTP client.
-
-| Measurement | First load | Three warm refreshes |
-|---|---:|---|
-| Angular navigation to visible chart, then Refresh through two animation frames | 13,716 ms | 320, 350, 399 ms |
-| Rust HTTPS through egui layout and tessellation | 1,272 ms | 177, 182, 287 ms |
-
-The Rust numbers exclude process startup, GPU presentation and user input dispatch. Angular includes site downloads, browser rendering and automation overhead. These results support trying a native monitor for frequent checks. They do not isolate the cost of REST or establish a general speed ratio.
-
-Run `make check` for layout and controller tests. The native probe and optional Angular test use real, read-only requests.
-
-```bash
-export SHOJI_HM_IP=192.168.1.157
-CARGO_TARGET_DIR=target/desktop cargo test --locked --bin shoji-server live_metrics -- --ignored --nocapture
-NODE_PATH="$(cd ../../remotestorage/node_modules && pwd -W)" node tests/metrics.cjs
-```
-
-The browser test needs playwright-core, Chromium and household certificate trust. The next proposed sprint is a launcher with saved endpoints and clear device identities. The S2s illustrate why role and hardware address are better permanent labels than an IP address or COM number.

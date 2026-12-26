@@ -1,6 +1,6 @@
 # Chonkster | first contact
 
-This section records the original identification pass. For the later firmware deployment, see [P4 operations](p4.md).
+This section records the original identification pass. For the later firmware deployment, see [P4 operations](../docs/p4.md).
 
 On December 19, 2026 Windows reported a newly installed USB-Enhanced-SERIAL CH343 bridge on COM4, VID 1A86 and PID 55D3. The bridge also appears on S3 boards. Its COM number can change. Verify the device again before any future operation.
 

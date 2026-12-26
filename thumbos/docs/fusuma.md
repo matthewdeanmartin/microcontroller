@@ -42,23 +42,6 @@ Windows keeps its own Alt+Tab and Alt+F4. Inside Fusuma the native close request
 
 ![Windows 1 tiling with live HouseMetrics and Program Manager](fusuma-tiles.png)
 
-## Sprint record
-
-| Sprint | Delivered |
-|---|---|
-| 48 | One eframe host and an isolated egui context for each running application |
-| 49 | Stacking, local coordinates, clipping, pointer capture, keyboard focus, movement and sizing |
-| 50 | Minimize, maximize, restore, task switching, keyboard menus and close handling |
-| 51 | Program Manager, Trusted Devices, Transfer Manager, Notepad, System Monitor, Temperature, Settings, Storage Cleanup and Command Window |
-| 52 | File Manager, Documents, HouseMetrics and SRE Monitor with per-window connection details |
-| 53 | Desktop shortcuts, task buttons, saved placement, stacking, focus, tiling and state restoration |
-| 54 | One style selection propagated across open windows and shared controls |
-| 55 | Windows 1 tiling, Windows 2 overlap, Windows 3.11 program management and Windows 95 Start menu and taskbar |
-| 56 | DOS-style frames, menus, function-key strip, monospaced controls, existing specialized cell views and Commander panes |
-| 57 | Registry-driven SDK hosting, [Drive Inspector](../apps/drive_inspector.rs), synthetic input tests and seven offline screenshot checks |
-
-![Turbo Vision desktop with settings and keyboard menu, captured offline](fusuma-turbo.png)
-
 ## Implementation notes
 
 * [Fusuma](../src/bin/shoji-server/manager/fusuma.rs) owns the applications, layout, shortcuts and focus. A small message queue lets Program Manager and app links open registered apps inside the desktop. Saved strings never become arbitrary executable names. Reopening an app raises its window.
@@ -67,17 +50,4 @@ Windows keeps its own Alt+Tab and Alt+F4. Inside Fusuma the native close request
 * Files are still served by the original board or service. A hidden process provides the loopback bridge for Chonkster. A saved network app carries its own verified origin and address into its worker, so launching another app does not mutate global connection variables. No firmware changes are required.
 * Apps share a process. Isolated widget state does not provide process security or guarantee crash containment. Fusuma catches ordinary Rust panics during app updates. A fatal process failure still affects the desktop. Native mode remains available for independent windows.
 * `%LOCALAPPDATA%\thumbOS\household.json` records profiles and requested apps. `fusuma.json` records their local rectangles, order, active window, tiling and minimized/maximized flags. `shoji-style.txt` holds the selected style. `SHOJI_HOME` chooses an isolated profile and `SHOJI_THEME` overrides startup style. Transfer paths remain in the [separate queue](devices.md).
-* To add a tool, register its Rust module in [the SDK](../src/sdk.rs) as described in [sprint 46](sprints-39-47.md). It inherits the program menu, window lifecycle, action buttons and style changes through the same host. No new process entry point is needed.
-
-## Verification
-
-The live Git Bash check used a separate profile with the four household connections and four accessories requested. Windows reported a single responding Fusuma application and a responding background bridge. The first two screenshots above are from the live desktop. They predate the last input and menu refinements. The SD card stayed ejected and no library transfers ran.
-
-For the desktop-only checks, run these commands from `thumbos`.
-
-```bash
-CARGO_TARGET_DIR=target/desktop cargo test --locked --offline --bin shoji-server fusuma
-make desktop-screens
-```
-
-The [input tests](../src/bin/shoji-server/manager/fusuma/tests.rs) cover focus, clipping, menu click isolation, scaling, text editing, close veto, placement, restoration, app reuse and keyboard commands at two desktop sizes. The [screenshot script](../tests/desktop.sh) creates an isolated profile, suppresses network discovery and opens only local Settings and the menu. It verifies that all seven images exist and differ, then restores the standard build. Visual review still matters for clipping and color changes. The screenshots are not an exhaustive app-by-theme matrix.
+* To add a tool, register its Rust module in [the SDK](../src/sdk.rs) as described in [the app SDK guide](chonkster-tools.md#build-an-accessory). It inherits the program menu, window lifecycle, action buttons and style changes through the same host. No new process entry point is needed.

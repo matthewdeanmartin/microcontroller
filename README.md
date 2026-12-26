@@ -1,84 +1,76 @@
 # microcontroller
 
-[Product page](https://matthewdeanmartin.github.io/microcontroller/)
+Self-hosted web apps for a household, running on ESP32 boards that cost around $10. Each app is one
+small, always-on server: mail, game nights, an issue tracker, metrics. There is no soldering and no cloud account.
 
-Self-hosted web things on cheap ESP32 boards: small always-on servers for one
-household. No soldering, no GPIO wiring.
+The repo holds [miniframework](miniframework/), the Rust and Angular framework the apps are built on,
+[thumbOS](thumbos/), a Windows desktop that opens the boards' screens as windows, and the apps themselves.
 
-This repo holds the shared framework, several apps, the board notes and the older
-experiments. More apps live in their own repos and build against the framework here.
+[Website](https://matthewdeanmartin.github.io/microcontroller/) ·
+[Try Party](https://matthewdeanmartin.github.io/partylocal/) and
+[NanaCoin](https://matthewdeanmartin.github.io/nanacoin/) in your browser
+
+## Install
+
+You don't need a board to look around. With Rust, Node.js 24, `make` and Bash (Git Bash on Windows):
+
+```sh
+git clone https://github.com/matthewdeanmartin/microcontroller
+cd microcontroller/miniframework/web && npm ci
+cd .. && make run-bundle        # a metrics dashboard on http://127.0.0.1:8080, password "admin"
+```
+
+[Install an app](miniframework/docs/INSTALL.md) covers certificates, Wi-Fi and putting an app on a board.
 
 ## Household apps
 
-These 15 apps run on [`miniframework`](miniframework/) (Rust, with Angular where
-there is a site). Eight are in this repo and seven are in four others.
-
-They all have the same board commands (`make firmware`, `update`, `undo`, `probe`); see [the board guide](miniframework/docs/BOARDS.md). `make boards` in `miniframework/` lists which app runs on which board.
-
-### In this repo
+These run on miniframework.
 
 | App | What it does | Runs on | Address |
 |---|---|---|---|
-| [`housemetrics`](miniframework/apps/housemetrics/) | Collects and graphs readings from the other boards. The framework's reference app. | S2 Mini | `housemetrics.local` |
-| [`issue_tracker`](miniframework/apps/issue_tracker/) | Issues for the house; the SRE bot files them. | S3 | `ops-api.local` |
-| [`ops_web`](miniframework/apps/ops_web/) | Serves the issue tracker's site. | S2 Mini | `ops.local` |
-| [`gamematcher`](apps/gamematcher/) | Plans game nights: post a plan, tick games and times. | Waveshare C6 LCD | `gamematcher.local` |
-| [`homemail`](apps/homemail/) | Household mail over SMTP and IMAP, with a small webmail. | S3 | `homemail.local` |
-| [`neonleaf`](apps/neonleaf/) | A pocket e-reader. Wi-Fi is optional. | Waveshare S3 Touch LCD 2 | `neonleaf.local` |
-| [`tsukumogami`](apps/tsukumogami/) | Tsuku, an agent that keeps a journal and runs tools. | P4 | `tsuku.local` |
-| [`kotodama`](apps/kotodama/) | Speaks announcements for the boards. | Windows PC | `kotodama.local` |
+| [`housemetrics`](miniframework/apps/housemetrics/) | Collects and graphs readings from other boards. The framework's reference app | S2 Mini | `housemetrics.local` |
+| [`issue_tracker`](miniframework/apps/issue_tracker/) | Issues for the house, filed by people and by boards | S3 | `ops-api.local` |
+| [`ops_web`](miniframework/apps/ops_web/) | Serves the issue tracker's site from a second board | S2 Mini | `ops.local` |
+| [`gamematcher`](apps/gamematcher/) | Plans game nights | Waveshare C6 LCD | `gamematcher.local` |
+| [`homemail`](apps/homemail/) | Household mail over SMTP, IMAP and a small webmail | S3 | `homemail.local` |
+| [`neonleaf`](apps/neonleaf/) | A pocket e-reader | Waveshare S3 Touch LCD 2 | `neonleaf.local` |
+| [`tsukumogami`](apps/tsukumogami/) | Tsuku, an agent that keeps a journal and runs tools | P4 | `tsuku.local` |
+| [`kotodama`](apps/kotodama/) | Speaks announcements for the boards | Windows PC | `kotodama.local` |
 
-### In their own repos
+More apps live in their own repos and build against the framework here:
 
 | App | What it does | Runs on | Address |
 |---|---|---|---|
-| [`nanacoin`](https://github.com/matthewdeanmartin/nanacoin) | Household currency, ledger and marketplace. | S3 | `nanacoin.local` |
-| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_rs` | The household Mastodon server. | P4 | `mastomini.local` |
-| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `mastomini_bots` | Mastodon bots, including the SRE bot that watches the boards. | S3 | `mastomini-bots.local` |
-| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) · `minicloud_rs` | File storage, a small MQTT broker and a kitchen screen. | C6 (none today: its board now runs `gamematcher`) | |
-| [`merit_ledger`](https://github.com/matthewdeanmartin/merit_ledger) · `meritledger_rs` | Buddhist practice ledger with a touch screen. | Waveshare S3 Touch LCD 1.47 | `meritledger.local` |
-| [`partylocal`](https://github.com/matthewdeanmartin/partylocal) | Clubs, parties and RSVPs. | S3 | `party.local` |
-| [`remotestorage`](https://github.com/matthewdeanmartin/remotestorage) | Per-person storage for other apps (remoteStorage protocol). | S3 | `remotestorage.local` |
+| [`nanacoin`](https://github.com/matthewdeanmartin/nanacoin) | Household currency, ledger and marketplace | S3 | `nanacoin.local` |
+| [`mastomini`](https://github.com/matthewdeanmartin/mastomini) | A Mastodon server for one household, its bots, and `minicloud` file storage | P4, S3, C6 | `mastomini.local` |
+| [`merit_ledger`](https://github.com/matthewdeanmartin/merit_ledger) | Buddhist practice ledger with a touch screen | Waveshare S3 Touch LCD 1.47 | `meritledger.local` |
+| [`partylocal`](https://github.com/matthewdeanmartin/partylocal) | Clubs, parties and RSVPs | S3 | `party.local` |
+| [`remotestorage`](https://github.com/matthewdeanmartin/remotestorage) | Per-person storage for other apps | S3 | `remotestorage.local` |
 
-These repos find the framework by relative path, so clone them side by side:
+They find the framework by relative path, so clone them beside `microcontroller`.
 
-```text
-github/
-  microcontroller/     this repo: miniframework, shoji-ui, shoji-model
-  mastomini/
-  merit_ledger/
-  nanacoin/
-  partylocal/
-  remotestorage/
-```
+## Other apps
 
-A change to the framework changes all of them. Before committing one, run each app's
-tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
-
-## Shared pieces and companions
-
-| Project | What it is |
+| App | What it does |
 |---|---|
-| [`miniframework`](miniframework/) | HTTP, HTTPS and HTTP/2 server, Wi-Fi, storage, sessions, health checks, signed updates and board tools. |
-| [`thumbos`](thumbos/) | Fusuma, the Windows desktop client for the boards, and firmware for the Chonkster file server (`chonkster.local`). |
-| [`thumbos/shoji-ui`](thumbos/shoji-ui/) | Lets a board describe its own desktop screens. Most of the apps above use it. |
-| [`kikimimi`](apps/kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
-| [`p4-ear`](demos/p4-ear/) | One-shot microphone test for the P4 board. |
-| [`homelab`](apps/homelab/) | Angular directory of everything on the home network. |
-| [`traefik`](apps/traefik/) | Lets several apps on one Windows PC share port 443 on the home network. |
-| [`mailbox`](apps/mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
+| [`kikimimi`](apps/kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel |
+| [`homelab`](apps/homelab/) | Finds and lists everything on the home network |
+| [`mailbox`](apps/mailbox/) | Lets people on the internet leave messages for a board that is never online itself |
+| [`secret_messages`](apps/secret_messages/) | An encrypted household pastebin, in MicroPython |
+| [`traefik`](apps/traefik/) | Lets several apps on one Windows PC share port 443 |
 
-## Earlier experiments
+## Demos
 
-| Project | What it is |
+Small and separate. A good place to start with one board.
+
+| Demo | What it shows |
 |---|---|
-| [`async_worker_rs`](demos/async_worker_rs/) | Rust on the S2 Mini: HTTP 202 job tokens, polling and a bounded background worker. |
-| [`hello_wifi`](demos/hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
-| [`hello_wifi_py`](demos/hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
-| [`hello_wifi_s3_py`](demos/hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
-| [`secret_messages`](apps/secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
-| [`screen_info`](demos/screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
-| [`archive`](archive/) | Retired NanaCoin code, including the TinyGo version, kept for reference. |
+| [`hello_wifi`](demos/hello_wifi/) | C and ESP-IDF: a status page over Wi-Fi |
+| [`hello_wifi_py`](demos/hello_wifi_py/) | The same page in MicroPython, with a PC preview and a 3-second deploy |
+| [`hello_wifi_s3_py`](demos/hello_wifi_s3_py/) | A live system dashboard and an RGB status light |
+| [`async_worker_rs`](demos/async_worker_rs/) | Slow work behind HTTP 202 and polling, in Rust |
+| [`screen_info`](demos/screen_info/) | A live display on a board with a built-in screen |
+| [`p4-ear`](demos/p4-ear/) | A microphone test for the P4 |
 
 ## Boards
 
@@ -87,41 +79,29 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [DiGiYes ESP32-S2 Mini](boards/BOARD_SKILL_ESP32_S2_MINI.md) | ESP32-S2 | 4 MB flash, 2 MB PSRAM, native USB only |
 | [ESP32-S3-N16R8](boards/BOARD_SKILL_ESP32_S3_N16R8.md) | ESP32-S3 | 16 MB flash, 8 MB PSRAM, dual-core, BLE |
 | [Waveshare S3 Touch LCD 2](boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md) | ESP32-S3 | 240×320 touch screen |
-| [Waveshare S3 Touch LCD 1.47](boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) | ESP32-S3 | Small touch screen, no RGB LED |
-| [Waveshare C6 LCD 1.47](boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md) | ESP32-C6 | 4 or 8 MB flash, no PSRAM, 172×320 screen, Wi-Fi 6 |
-| [Waveshare ESP32-P4-WIFI6](boards/BOARD_SKILL_ESP32_P4_WIFI6.md) | ESP32-P4 | The fastest and roomiest: 32 MB flash, 32 MB PSRAM |
+| [Waveshare S3 Touch LCD 1.47](boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) | ESP32-S3 | 172×320 touch screen |
+| [Waveshare C6 LCD 1.47](boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md) | ESP32-C6 | 172×320 screen, Wi-Fi 6, no PSRAM |
+| [Waveshare ESP32-P4-WIFI6](boards/BOARD_SKILL_ESP32_P4_WIFI6.md) | ESP32-P4 | 32 MB flash, 32 MB PSRAM |
 
 These pages are for anyone with the same board. [My boards](boards/my-boards.md) lists which of mine runs what.
 
-## Docs
+## Guides
 
-Full write-up in [`docs/`](docs/) — build with `cd docs && make serve`.
+[`docs/`](docs/index.md) teaches the basics on Windows: ESP-IDF from unboxing to a web page, the MicroPython
+workflow, Wi-Fi signal, and how secret_messages encrypts. Preview it with `cd docs && make serve`.
 
-- **Basic Setup** — ESP-IDF from unboxing to serving a page, including the
-  failures along the way
-- **MicroPython** — the Python workflow, `esp32.local`, signal and placement,
-  the REPL
-- **Secret Messages** — the encryption scheme and why it is not public-key
-  crypto, the board diagnostics tab, and using Mastodon as a doorbell
+## Prior art
 
-## Quick start
+- **[ESPHome](https://esphome.io/) and [Tasmota](https://tasmota.github.io/docs/)** are the better choice for sensors,
+  switches and lights. These apps have no sensors. They are ordinary web apps that happen to run on a board.
+- **A Raspberry Pi or an old PC** runs standard server software and holds far more data. A board uses less power and
+  has less to maintain, and one failure takes down one app.
 
-```powershell
-cd demos/hello_wifi_py
-python dev_server.py          # preview at localhost:8000, no board needed
-.\deploy.ps1 -Port COM6       # push to the board, ~3 seconds
-```
+## Limits
 
-Then <http://esp32.local>.
+- **For a home network only.** Nothing here is hardened for the internet.
+- Expect tens of users and thousands of records. Most apps have no automatic backup.
+- Firmware builds are only tested on Windows.
+- [`archive/`](archive/) holds retired code, and [`spec/`](spec/) holds plans.
 
-## Constraints worth remembering
-
-The MicroPython examples have these practical constraints:
-
-- **~1MB RAM** for your code after the interpreter
-- **One request at a time** — fine for a household, wrong for real traffic
-- **No practical HTTPS** — TLS is painful at this size
-- **Slow** — roughly 10–100× slower than C, which rarely matters for I/O
-
-Anything needing real traffic, large data, or secrets over the internet belongs
-on a real machine.
+[MIT licence](LICENSE)

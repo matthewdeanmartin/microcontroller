@@ -4,15 +4,6 @@ Lets several apps on this Windows PC share port 443 for the rest of the house. I
 [Traefik](https://traefik.io/traefik/), which looks at the name a browser or board asks for and passes the
 connection to the right app.
 
-```sh
-cd apps/traefik
-make install    # once, from an administrator Git Bash
-make status     # does each name reach its app?
-```
-
-`make install` downloads Traefik, checks it against a pinned checksum, adds a firewall rule and starts the proxy
-now and at every sign-in. If it can't tell which network is home, name it: `make install LAN=192.168.1.0/24`.
-
 ## Do you need it?
 
 **A site only this PC uses doesn't need the proxy.** Give it its own loopback address and it can have port 443 to
@@ -36,13 +27,40 @@ The hosts file only does the naming, and only on this PC. The addresses themselv
 **An app that phones, boards or other PCs use does need it**, because this PC has one address on the home network.
 Those devices find the name through mDNS, which each app announces for itself.
 
-## Add an app
+## Install
+
+You need Windows, Git Bash, `make` and [uv](https://docs.astral.sh/uv/).
+
+1. Replace the author's apps in [`routes.yml`](routes.yml) with your own.
+2. Run this once from an administrator Git Bash:
+
+   ```sh
+   cd apps/traefik
+   make install
+   make status     # does each name reach its app?
+   ```
+
+It downloads Traefik, checks it against a pinned checksum, adds a firewall rule and starts the proxy now and at every
+sign-in. If it can't tell which network is home, name it: `make install LAN=192.168.1.0/24`. `make remove` undoes it.
+
+## Use
+
+To add an app:
 
 1. Have the app serve HTTPS with its own certificate on a loopback address, and announce its name over mDNS.
 2. Add a router and a service to [`routes.yml`](routes.yml). Traefik rereads the file by itself.
 3. Run `make status`.
 
-## What to know
+## Prior art
+
+- **[Caddy](https://caddyserver.com/)** is a friendlier proxy if it can hold the certificates itself. Passing encrypted
+  traffic through by name needs a plugin, and Traefik has it built in.
+- **[Nginx Proxy Manager](https://nginxproxymanager.com/)** has a web page for the same job and runs in Docker.
+- Neither knows about loopback addresses, which are often all you need.
+
+## Limits
+
+- Windows only.
 
 - **The proxy holds no keys.** It never decrypts anything, so each app keeps its own certificate.
 - **Only list apps that make strangers sign in.** Everyone who comes through looks like a visitor from this PC, so

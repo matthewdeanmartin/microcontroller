@@ -13,6 +13,12 @@ ESP32 household boards, the framework they share, and a few programs for the PC 
 | `docs/` | The MkDocs site |
 | `archive/` | Retired code. Don't build on it |
 
+## Writing docs
+
+READMEs and guides are for strangers: what it is, how to install it, how to use it, and prior art. Score a README with
+[the rubric](spec/readme-rubric.md) after you change it. **Status reports, receipts, sprint notes and messages to the
+owner go in the project's `spec/`**, never in a README or `docs/`.
+
 ## Several apps share this PC
 
 This is a home lab, not a server per app. Never assume that an app owns the machine, or that port 443 is taken

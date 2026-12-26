@@ -1,8 +1,8 @@
-# Storage sprints 25–27
+# Storage and the REST API
 
-These changes shipped together to Chonkster on December 19, 2026. This milestone used the USB bridge for general file operations and Wi-Fi for the [media service](media.md). [Sprints 28–29](wifi.md) added authenticated Wi-Fi file access.
+File operations here use the USB bridge. [The Wi-Fi guide](wifi.md) covers authenticated access without the cable.
 
-## 25 · Copy a file between drives
+## Copy a file between drives
 
 Run `make board` from Git Bash in `thumbos`, or open **File Manager** from Program Manager. Mount the SD card first. Select a file and choose **Copy to D:** for the SD root or **Copy to S:** for the flash root. In the earlier Windows styles, use the File menu. The DOS styles put this operation on the Drive menu. Shoji Web shows it with the other item actions.
 
@@ -12,7 +12,7 @@ Chonkster checks available space including a 64 KiB reserve, locks both volumes 
 
 The on-device test first cancelled each direction, confirmed eject was refused and checked that no final name appeared. It then completed the copy and downloaded both sides for comparison. The test used the existing 69,300-byte Shoji sample on flash and a new 32-byte REST sample on SD. Unit tests also cover empty files, exact block boundaries, an intentionally corrupted stage, disconnects and destination protection.
 
-## 26 · Loopback REST
+## Loopback REST
 
 Run `make bridge` for the board or `make sim` for a disposable PC drive. You can also use the bridge already running under File Manager. On the board the base URL is `http://127.0.0.1:3111/api/v1`. The simulator defaults to 3110 and supports only the flash routes. Keep this service on loopback. Any local process can access it. The Host and browser origin checks and the custom write header help prevent unwanted cross-site requests. They do not authenticate local users.
 
@@ -62,7 +62,7 @@ On the final firmware after an SD inventory scan, for each workload, `tests/stor
 
 Shoji had lower latency for these interactive requests. REST let a script ask for less data and download raw bytes. Search and SD selection cost extra serial round trips in this adapter. A native P4 REST implementation could give different results. This test does not compare Angular rendering with Shoji.
 
-## 27 · Direct HTTPS hosting and memory
+## Direct HTTPS hosting and memory
 
 The C6 carries Wi-Fi traffic and the P4 handles TLS, range requests and the SD filesystem. A viewer credential reads the media collection. A separate upload token stages new videos. The private project CA authenticates the board. General file operations and memory counters are unavailable to either media credential.
 

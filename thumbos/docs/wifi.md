@@ -1,4 +1,4 @@
-# Chonkster over Wi-Fi · Sprints 28 and 29
+# Chonkster over Wi-Fi
 
 Chonkster now hosts **File Manager, REST, Shoji and Media Player** on the P4. A USB cable can supply power. The file website and native Wi-Fi display can run without a serial connection or a PC hosting the files. All LAN connections use the same Chonkster certificate on port 8443. Each interface requires its own authorization.
 
@@ -36,11 +36,11 @@ Select an entry and choose **Open** or click it again. Text preview supports UTF
 
 ![Direct SD reader at phone width](lan-phone.png)
 
-These are shared role credentials. The sprint 30 firmware supports [individual browser approval and revocation](devices.md). Keep tokens, the TLS private key and firmware images private. The key generation script preserves the existing credentials across builds. Changing a credential requires deploying the matching application image.
+These are shared role credentials. The firmware also supports [individual browser approval and revocation](devices.md). Keep tokens, the TLS private key and firmware images private. The key generation script preserves the existing credentials across builds. Changing a credential requires deploying the matching application image.
 
 ## Direct REST
 
-The [file and folder routes](storage.md#26--loopback-rest) use the same request format on USB and Wi-Fi. For LAN access use HTTPS and Basic authentication. A role can address only its own volume. Drive administration, USB memory diagnostics and scan controls are excluded from the direct REST surface. All changes require `X-ThumbOS: 1`. Uploads use a known Content-Length and an optional X-SHA256 header. Existing media accounts have no access to these routes.
+The [file and folder routes](storage.md#loopback-rest) use the same request format on USB and Wi-Fi. For LAN access use HTTPS and Basic authentication. A role can address only its own volume. Drive administration, USB memory diagnostics and scan controls are excluded from the direct REST surface. All changes require `X-ThumbOS: 1`. Uploads use a known Content-Length and an optional X-SHA256 header. Existing media accounts have no access to these routes.
 
 For example, this Git Bash command prompts for the SD reader password without putting it on the command line.
 
@@ -51,7 +51,7 @@ curl --cacert .local/media/ca.pem --user sd \
 
 The native Wi-Fi bridge authenticates a TLS connection and upgrades it to Shoji/1. It exchanges the same framed requests and replies used on USB. The P4 owns the file sessions. The serial and network bridges keep separate session tables, so reconnecting one does not reset the other. Both use the same underlying drives. An open display connection occupies one of the three HTTPS workers. Two simultaneous video streams can use the remaining workers. Close an idle display or pause a stream if a new connection has to wait.
 
-## Sprint 28 · What we measured
+## What we measured
 
 The test file was a 378,873,213-byte H.264/AAC MP4, 1280 × 720, 48 minutes 24 seconds, averaging 1.04 Mbit/s. Testing used this file because the larger 1080p source exceeded the **2,147,483,647-byte** limit. Media sync skips oversized or empty videos and continues with eligible files. The source directory is untouched.
 
@@ -69,23 +69,6 @@ The power-saving experiment was reverted after persistent upload stalls. The sec
 
 During streaming, the board refused a competing SD upload. Once the readers stopped, the SD editor created a 59,392-byte test file, verified the checksum and downloaded identical bytes. Repeating the upload under the same name returned a conflict. Storage tests simulate exhausted free space, truncated uploads and retry cleanup. The real card was never filled to capacity.
 
-## Verification and next work
+## Direct mode and connection reuse
 
-```bash
-make check
-make stream-test
-node tests/lan.cjs
-# With playwright-core on NODE_PATH and Edge installed
-node tests/lan-web.cjs
-PLAY_SECONDS=180 node tests/player.cjs --pair --private
-# With make wifi-bridge running in a second terminal
-BOARD_PORT=3113 node tests/board.cjs --sd --wifi
-```
-
-The LAN test expects the prior Shoji samples. The optional `--write` argument to `tests/lan.cjs` creates the SD test file if missing. The browser test pins this build's public key in an isolated browser and tests both 390 px and 1100 px layouts. A physical phone's trust setup and a fully cable-free cold boot remain to be verified.
-
-[Trusted Devices and Transfer Manager](devices.md) extend the LAN service. The [Accessories guide](accessories.md) covers the mini apps, command window, Git Bash CLI and encrypted protocol comparison. WebDAV remains on hold. Unattended jobs stay last.
-
-## Direct mode and connection reuse · Sprints 40 and 43
-
-See [Direct mode and measurements](sprints-39-47.md) for `make direct-on`, `make direct-off` and `make reuse-bench`. The access point replaces the household connection until switched back or rebooted. To opt into HTTP reuse, send `X-ThumbOS-Session: reuse` with each authenticated, bodyless HTTP/1.1 API GET. Respect the returned Connection header. The server allows up to eight requests with a two-second read timeout between them. Changes, errors and other services close the session.
+See [Direct mode and measurements](chonkster-tools.md) for `make direct-on`, `make direct-off` and `make reuse-bench`. The access point replaces the household connection until switched back or rebooted. To opt into HTTP reuse, send `X-ThumbOS-Session: reuse` with each authenticated, bodyless HTTP/1.1 API GET. Respect the returned Connection header. The server allows up to eight requests with a two-second read timeout between them. Changes, errors and other services close the session.

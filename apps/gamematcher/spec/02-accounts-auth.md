@@ -122,7 +122,7 @@ and ids can't. The handle is display only and is refreshed on each sign-in.
 
 ## Sessions
 
-Framework `session` module ([OAUTH.md § Sessions](../../../miniframework/spec/OAUTH.md#sessions)):
+Framework `session` module ([OAUTH.md § Sessions](../../../miniframework/spec/OAUTH.md#sessions-session-feature)):
 
 - Cookie `gm_session`: 128-bit random token, `HttpOnly; SameSite=Lax; Path=/`,
   plus `Secure` when issued over HTTPS. Stored as SHA-256 hash.

@@ -1,5 +1,5 @@
 //! housemetrics firmware for the ESP32-S2 Mini. Build with
-//! `make firmware`; read DEPLOY_S2.md before flashing.
+//! `make firmware`; read DEPLOY.md before flashing.
 #[cfg(not(target_os = "espidf"))]
 compile_error!("build the firmware with `make firmware` (Xtensa target, --features esp32)");
 

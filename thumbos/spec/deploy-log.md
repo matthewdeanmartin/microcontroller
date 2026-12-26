@@ -1,7 +1,7 @@
 # Household deployment log
 
 What was installed on the household boards in the December 2026 Shoji round. Chonkster's own updates are in
-[docs/p4.md](docs/p4.md).
+[docs/p4.md](../docs/p4.md).
 
 ## December 20, 2026: Chonkster, Issue Tracker, NanaCoin, Merit Ledger
 
@@ -29,4 +29,4 @@ The five USB app writes were hash verified after checking chip identity and layo
 
 HouseMetrics holds recent samples in RAM. Before reboot a private local snapshot captured 64 series and 2,150 raw readings in `miniframework/.local/housemetrics-pre-shoji-20261220.json`. The live graphs start again from the reboot. The snapshot is outside version control. Game Matcher has 116,816 bytes remaining in its application partition.
 
-The Windows client followed the advertised catalogue, public controls and health link on each physical device with household CA and hostname checks enabled. Health returned OK on all five. Both S2s passed exact asset and cache checks. The Bots and remoteStorage probes, live chart fetch and legacy document access checks passed. Authenticated paths were tested with local fixtures. See [the screen protocol and read-only test command](docs/board-served.md).
+The Windows client followed the advertised catalogue, public controls and health link on each physical device with household CA and hostname checks enabled. Health returned OK on all five. Both S2s passed exact asset and cache checks. The Bots and remoteStorage probes, live chart fetch and legacy document access checks passed. Authenticated paths were tested with local fixtures. See [the screen protocol and read-only test command](../docs/board-served.md).

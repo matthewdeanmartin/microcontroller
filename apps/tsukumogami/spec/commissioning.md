@@ -11,7 +11,7 @@ The new board is the ESP32-P4 on COM15 with CH343 serial 5CF7153817. The P4 MAC 
 - Three board checks used five provider requests. Gemma 26B calculated 391. After the final update, Gemma 31B selected the calculator and returned 29. A guided graph joined two arithmetic results in one model step and returned 391, 29. Board spending was $0.000190387 with no pending reservations. Combined spending for this project was $0.002502928.
 - Verified that the device retained the old spend across reboot and cleared the volatile key. Re-armed it with the owner's permission. The last probe showed health OK, snapshot 9, Gemma 31B selected and the key present in RAM. Use make lock to disable provider access.
 
-The first live deployment uses the settings and guardrails documented in [operations](operations.md). No commits or external posts were made during commissioning.
+The first live deployment uses the settings and guardrails documented in [operations](../docs/operations.md). No commits or external posts were made during commissioning.
 
 ## Persistent provider and Gallary update • 20 December 2026
 

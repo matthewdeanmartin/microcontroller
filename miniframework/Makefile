@@ -39,7 +39,7 @@ help:
 	  'make ops-web-firmware  build the separate ops.local Angular host (no flashing)' \
 	  'make certs       issue <host>.local certificate from the household CA' \
 	  'make firmware    build the firmware (no flashing); TRANSPORT=http|https|http2' \
-	  'make flash PORT=COMn CONFIRM_MAC=xx:xx:xx:xx:xx:xx  full-image write; known matching layout only (see DEPLOY_S2.md)' \
+	  'make flash PORT=COMn CONFIRM_MAC=xx:xx:xx:xx:xx:xx  full-image write; known matching layout only (see DEPLOY.md)' \
 	  'make image-check  is the built image this board'"'"'s? (board marker, chip, size; no board)' \
 	  'make update PORT=COMn  app-only update: checks chip, MAC, partition table first; keeps NVS' \
 	  'make probe ADDRESS=ip  strict live check: TLS, identity, every asset, /ca' \
@@ -216,7 +216,7 @@ firmware: certs web
 
 flash:
 	@[ -n "$(PORT)" ] || { echo 'Set PORT=COMn (the S2 in download mode: hold BOOT, tap RST).' >&2; exit 2; }
-	@[ -n "$(CONFIRM_MAC)" ] || { echo 'Set CONFIRM_MAC to the intended physical board MAC; see DEPLOY_S2.md.' >&2; exit 2; }
+	@[ -n "$(CONFIRM_MAC)" ] || { echo 'Set CONFIRM_MAC to the intended physical board MAC; see DEPLOY.md.' >&2; exit 2; }
 	bash tools/flash.sh $(APP) housemetrics-esp32 "$(PORT)" --confirm-mac "$(CONFIRM_MAC)" $(ARGS)
 
 # image-check, update, relayout and probe, for housemetrics (BOARD=s2). The

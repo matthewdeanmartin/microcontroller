@@ -2,7 +2,7 @@
 
 [Print replacement labels for the household boards](household-labels.html). Select the devices you want before printing.
 
-December 20, 2026 · Open `./thumbos/fusuma` in Git Bash at the repository root and choose **Program Manager → Discover**. The client adds Issue Tracker and Merit Ledger to previously saved connections once. The new profiles include the board MAC, so a board replacement prompts a review.
+Open `./thumbos/fusuma` in Git Bash at the repository root and choose **Program Manager → Discover**. The client adds Issue Tracker and Merit Ledger to previously saved connections once. The new profiles include the board MAC, so a board replacement prompts a review.
 
 ## Using the windows
 
@@ -18,4 +18,4 @@ December 20, 2026 · Open `./thumbos/fusuma` in Git Bash at the repository root 
 
 Chonkster implements the discovery document directly on its own HTTPS server. [The catalogue](https://chonkster.local:8443/.well-known/miniframework) advertises `shoji` for the public information screen and `shoji-files` for the existing authenticated native stream. Public health covers the HTTPS listener only. The file API reports volume availability after authentication. Access to files, media, device grants and maintenance remains separate. The desktop uses the existing private certificate store exclusively for the Chonkster origin.
 
-The update records are in the [deployment log](../DEPLOY_LOG.md).
+The update records are in the [deployment log](../spec/deploy-log.md).

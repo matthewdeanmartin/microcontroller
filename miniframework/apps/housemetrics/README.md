@@ -1,42 +1,48 @@
 # housemetrics
 
-A household metrics store and dashboard on an ESP32-S2 Mini, and the
-reference app for [miniframework](../../README.md).
+A metrics store and dashboard for a house, on an ESP32-S2 Mini. Other boards push readings to it, or it collects them,
+and your browser draws the graphs.
 
-- Boards push readings as Influx lines (`temp,room=attic value=21.5`) or as
-  a `WriteBatch` in any wire format, each with its own revocable token.
-- The board can also scrape other boards: miniframework `/metrics`, or any
-  JSON endpoint (NanaCoin's `/api/v1/diag`) whose numbers become series.
-- It records its own health (heap, RSSI, requests, TLS handshakes) every
-  10 s.
-- Storage is RAM only: Gorilla-compressed raw points (about 2.7 bytes each
-  on real sensor data) in a shared pool that evicts the oldest block, plus
-  15-minute min/max/avg rollups for 3 days. Device tokens and scrape
-  targets persist in NVS.
-- The UI graphs any series over 15 minutes to 7 days (raw points or
-  buckets with a min/max band), shows the board's health, manages devices
-  and scrape targets, and has the **Format lab**.
+It is also the reference app for [miniframework](../../README.md), and the one to copy when you start your own.
 
-[API.md](API.md) · [DEPLOY_S2.md](DEPLOY_S2.md) · [the format findings](../../docs/FORMATS.md)
+## Install
 
-## Run on a PC
+On a PC, in `miniframework/`:
 
 ```sh
-cd miniframework
-make run-bundle        # http://127.0.0.1:8080, admin password "admin" unless HOUSEMETRICS_ADMIN_PASSWORD is set
-cd bench && uv run writer --url http://127.0.0.1:8080 --token admin --backfill 1d --live
+(cd web && npm ci)
+make run-bundle        # http://127.0.0.1:8080, password "admin"
 ```
 
-## Code
+For a board, follow [Install an app](../../docs/INSTALL.md) and then [DEPLOY.md](DEPLOY.md). It needs an
+[S2 Mini](../../../boards/BOARD_SKILL_ESP32_S2_MINI.md) or anything larger.
 
-| File | What |
-|---|---|
-| `src/messages.rs` | Every request/response message (`message!`) |
-| `src/api.rs` | Routes (`Service` impl) |
-| `src/views.rs` | Streamed responses: query results (rows/columns), benchmark rows |
-| `src/tsdb.rs`, `src/gorilla.rs` | The store and its compression |
-| `src/ingest.rs` | Influx lines, `WriteBatch`, JSON flattening |
-| `src/auth.rs` | Admin password and device tokens |
-| `src/scrape.rs` | Scrape targets |
-| `src/lib.rs` | Size profiles (`Profile::s2()`, `Profile::desktop()`) |
-| `src/bin/desktop.rs`, `src/bin/esp32.rs` | Wiring for each platform |
+## Use
+
+- **Dashboard** graphs any series over 15 minutes to 7 days, up to eight at once.
+- **Devices** makes a token for each board that pushes readings, and lists the boards to collect from.
+- **System** shows the collector's own health and log.
+- **Format lab** compares JSON with four binary formats on your board.
+
+Push a reading as an Influx line. It accepts any miniframework format too:
+
+```sh
+curl -H "Authorization: Bearer hm_..." -d 'temp,room=attic value=21.5' http://housemetrics.local/api/v1/write
+```
+
+[API](API.md) · [Choose what it collects](docs/scraping.md) · [What the format lab found](../../docs/FORMATS.md)
+
+## Prior art
+
+- **[Prometheus](https://prometheus.io/) with [Grafana](https://grafana.com/oss/grafana/)**, or
+  **[InfluxDB](https://www.influxdata.com/)**, are what to run if you have a real server: durable, queryable and with
+  alerts. housemetrics borrows Prometheus's scraping and InfluxDB's line format.
+- **[Gorilla](https://www.vldb.org/pvldb/vol8/p1816-teller.pdf)**, Facebook's in-memory store, is where its compression
+  comes from. Real sensor data takes about 2.7 bytes a point.
+
+## Limits
+
+- **Readings live in RAM.** A restart or power cut loses them. Tokens and collection targets survive.
+- It holds 64 series, with detailed points for as long as they fit and 15-minute summaries for three days.
+- Anyone on your network can read. Only writing needs a token.
+- It doesn't send alerts.

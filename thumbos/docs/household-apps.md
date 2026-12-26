@@ -1,14 +1,12 @@
 # Household applications and board accessories
 
-Sprints 58–73 · December 20, 2026
-
 Open Git Bash at the microcontroller repository root and run `./thumbos/fusuma`. Press **F10** to open the program menu. Select **Bot Manager** to manage the roster, or **SRE Monitor** to see fleet health. Both windows can be open together. Double-click a green entry in Program Manager to pick a specific board. Use **Discover** after powering up a board.
 
-The original three clients use the existing HTTPS APIs on the boards. [TownSquare now also renders the screens published by Mastomini](board-served.md#townsquare-on-mastomini--december-20). The desktop owns the windows, text editors, image decoding and charts. The existing web apps continue to work. All images on this page show offline sample data.
+The original three clients use the existing HTTPS APIs on the boards. [TownSquare now also renders the screens published by Mastomini](board-served.md#townsquare-on-mastomini). The desktop owns the windows, text editors, image decoding and charts. The existing web apps continue to work. All images on this page show offline sample data.
 
 ## Bot Manager · 62–63
 
-See the [household bot roadmap](program-manager.md#household-bot-roadmap) for planned work.
+See the [household bot roadmap](../spec/roadmap.md#household-bot-roadmap) for planned work.
 
 ![Bot Manager roster and details in the Windows 3.11 style](bots.png)
 
@@ -81,8 +79,6 @@ cargo clippy --locked --all-targets -- -D warnings
 **Contracts** uses the sibling Mastomini and Mastomini Bots checkouts plus Home Mail in this monorepo. It creates disposable local fixtures in `.local`, exercises the Mastomini OAuth and social routes in memory, loads all 17 bots and 389 settings from an empty in-memory bot service, and checks an outgoing MIME message with Home Mail's validator. It does not contact real services. The projects have separate lockfiles.
 
 **Desktop screens** runs with discovery disabled in a separate settings directory, captures all seven styles and 13 new windows, then restores a normal client build. The in-process test also renders all 13 windows in each style at 800×520 and 1280×800 and checks for failed or off-desktop windows.
-
-**Hardware during these sprints** was verified on Chonkster. For the newer Party and Mastomini checks see [board-served Shoji](board-served.md). See the [deployment receipt](p4.md). The [desktop overview](fusuma.md) explains window management and keyboard shortcuts. Live login and delivery on the household services remain to be checked when the boards are available.
 
 ## Household bot controls
 

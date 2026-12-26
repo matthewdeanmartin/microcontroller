@@ -1,6 +1,6 @@
 # Shoji Media Player
 
-See [sprints 28–29](wifi.md) for simultaneous playback tests and direct File Manager access.
+See [the Wi-Fi guide](wifi.md) for simultaneous playback tests and direct File Manager access.
 
 The P4 reads compressed video from its SD card and serves it over Wi-Fi. The viewing device handles decoding. The Windows helper verifies the board's HTTPS certificate and relays the response to a browser on this PC. It never serves the source folder. USB can locate Chonkster after an address change. Video bytes travel over the network.
 
@@ -74,33 +74,3 @@ The Windows relay binds to loopback only and allows GET and HEAD for the player,
 | `PUT /api/sync/{id}` | Uploader | Stage a piece, verify and publish at the end |
 
 IDs are URL-safe Base64 encodings of one validated filename. Keep request logs private. There is no network delete or overwrite endpoint.
-
-## Hardware verification
-
-On December 19, 2026, sustained Wi-Fi uploads exposed SD CRC and timeout errors in four-bit mode. The P4 shares an SDMMC controller between its C6 radio and the removable card. The working setup uses one-bit SD, four-bit C6, a common 20 MHz clock, aligned I/O and 4 MiB upload batches buffered in PSRAM.
-
-The interrupted transfer resumed at byte 67,895,296. Upload throughput averaged about 4.85 Mbit/s before verification. Chonkster read all 378,873,213 bytes from SD, matched the SHA-256 digest and published one file. After the application update, discovery worked over mDNS once the radio was online. An immediate post-reset search can miss the board. Allow time for Wi-Fi to reconnect.
-
-Edge played a 1280 × 720 MP4 lasting 48 minutes 24 seconds. Its average bitrate was 1.04 Mbit/s. The first timed 8 MiB request delivered 4.97 Mbit/s including HTTPS setup. Tests compared byte ranges at the start, middle and end against the source. Playback advanced five seconds in 8.2 seconds from the first click, then five seconds in 5.9 seconds after seeking to 55%.
-
-A second run measured 5.41 Mbit/s over 8 MiB. After seeking, a 60-second playback sample took 60.028 seconds with zero buffering events and one dropped frame. This measures a single viewer on this LAN. The [two-viewer test](wifi.md) followed this run. Full-length playback and direct phone playback remain untested.
-
-To repeat the checks, install Playwright Core with Edge available and run these from `thumbos` with `playwright-core` on the Node module path.
-
-```bash
-make check
-make build
-node tests/player.cjs --fixture
-CARGO_TARGET_DIR=target/desktop cargo test --locked --lib live_media_discovery -- --ignored
-node tests/player.cjs --minute
-```
-
-The fixture runs without hardware. The final two tests require a running P4. The player, streaming stress and heap tests default to the shared library. Put the corresponding source in `NAS_MEDIA/Public`. Pass `--private` to the Node scripts to opt in to the restricted library instead. The minute check needs a minute of video after the seek. It runs muted and headless. Only fixture data is used for screenshots.
-
-![Player at phone width with sample titles](player-mobile.png)
-
-## Shared reference video · December 19, 2026
-
-A copy of `tears_of_steel_720p.mp4` lives in `C:\github\NAS_MEDIA\Public`. The original remains at the top level. The video is shared with the viewer account. The transfer paused after three packet checksum failures while the Wi-Fi benchmark was running. It resumed from 52,428,800 bytes on the next firmware, using 128 KiB packets. The board checked the entire 76,435,802-byte file before publishing it. The public listing contained just this file. The SD file list showed Media and did not show Restricted.
-
-The muted Edge test reported 862 × 360 and 734 seconds despite the filename. It checked ranges from the start, middle and end against the PC copy. HTTP range responses delivered 2.37 Mbit/s over 1 MiB and 1.89 Mbit/s over 8 MiB including TLS setup. Reaching five seconds of playback took 10.85 seconds. Seeking to 55% and playing five more seconds took 10.11 seconds. Pause and stop both worked.

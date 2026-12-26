@@ -102,7 +102,7 @@ A UI builder could declare a File menu, New Folder, Upload and Exit commands, a 
 
 ## Roadmap and success criterion
 
-**December 2026 update.** The following is the original sequence. The P4 now runs the USB application with flash storage. The S3 serves both Angular and a Shoji Documents endpoint. Follow the [revised roadmap](../docs/household.md#revised-roadmap) for the next milestones.
+**December 2026 update.** The following is the original sequence. The P4 now runs the USB application with flash storage. The S3 serves both Angular and a Shoji Documents endpoint. Follow the [revised roadmap](../docs/household.md#later-ideas) for the next milestones.
 
 The original sequence was identify hardware, build a Windows simulator and renderer, prove remote widgets and reconnect, run on hardware, add SD-backed files, run independent jobs, prove another window system, then add WebDAV and measure performance. The desktop-first request moved simulated storage and a second display ahead of flashing. The [ten-sprint record](sprints.md) distinguishes delivered work from these goals.
 

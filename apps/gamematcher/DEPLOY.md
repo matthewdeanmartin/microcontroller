@@ -26,13 +26,11 @@ deploy script refuses any board whose MAC or flash size differs.
 
 ## Rules
 
-1. **`make flash` erases everything.** Use it for the first install (the
-   repave from minicloud, authorized by the owner on October 17, 2026) and
+1. **`make flash` erases everything.** Use it for the first install and
    never again unless the partition table changes.
 2. **`make update` for every later change.** It reads the board's partition
    table first and refuses unless it is exactly Game Matcher's.
-3. **Agents ask before flashing.** The owner said yes to the Sprint 0 repave;
-   each later flash is its own question.
+3. **Agents ask before flashing.** Each flash is its own question.
 4. **Claim admin immediately after a first install.** Whoever submits the
    setup form first becomes admin. Open http://gamematcher.local/ yourself
    right after flashing (or build with `GAMEMATCHER_SETUP_CODE`).
@@ -42,7 +40,7 @@ deploy script refuses any board whose MAC or flash size differs.
 [The board guide](../../miniframework/docs/BOARDS.md) explains the commands every app shares.
 
 ```sh
-cd gamematcher
+cd apps/gamematcher
 make certs                         # once
 make firmware                      # TRANSPORT=http2 default; GATE=1 only for the gate
 make flash PORT=COM17              # first install
@@ -77,18 +75,3 @@ the chain and hostname; never substitute `-k`. By IP, add
   `gm_commits`, `gm_last_commit_bytes`, `gm_max_commit_bytes` (housemetrics can scrape it).
 - `/.well-known/ops/health`: miniframework `ops` checks plus Game Matcher's
   `store.slot`, `store.accounts`, `store.games` (read by mastomini-bots' `sre`).
-
-## Deployments
-
-### 2026-10-19: ops health endpoint (SRE sprint 0)
-
-- Owner attached the board for this flash. COM17, composite and esptool base
-  MAC `ac:eb:e6:1e:13:40`, 8 MB flash. `make check` passed.
-- `make update`: app 2,408,576 / 2,621,440 bytes (91.9%), written at
-  `0x10000` only, hash verified. No backup (owner's choice; slow USB).
-- Before: build `4b10110+`, setup done, `clock_synced: false`. After: build
-  `6f335bf`, setup done, clock synced, HTTP and strict HTTPS (household CA,
-  `--ssl-no-revoke`) status 200 at `192.168.1.163`.
-- Health all `ok`: 88 KiB internal free (lowest 56 KiB), largest block
-  55 KiB, −66 dBm, snapshot slot current, 2/32 accounts, 6/256 games.
-- Logs: `.local/ops-deploy-*.log`.

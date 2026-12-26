@@ -226,7 +226,7 @@ See `mastomini/mastomini_rs/DEPLOY.md`; no bot was activated.
 flash hash, strict TLS and all seven UI assets passed. Health is ok at one
 minute: 34 KiB internal free, minimum 30 KiB, zero allocation failures.
 Approval-required restart is advertised but was not executed. Receipt baseline
-`housemetrics-v2.local=6f335bf+`; see `apps/housemetrics/DEPLOY_S2.md`.
+`housemetrics-v2.local=6f335bf+`; see `apps/housemetrics/DEPLOY.md`.
 Update configured SRE target/collector URLs to the new name before use;
 bot settings and enable flags were not changed during deployment.
 
@@ -279,7 +279,7 @@ work are recorded under **Sprint 1** below):
 5. **Cosmetic.** `Check::usage` prints raw numbers ("507904 of 31251120128"
    for the SD card): round bytes to KiB/MiB/GiB. NanaCoin's health reports
    `build: dev`: its `Config` sets no build fingerprint.
-6. **Records.** Update `DEPLOY_S2.md` (the S2 that runs housemetrics now),
+6. **Records.** Update `DEPLOY.md` (the S2 that runs housemetrics now),
    nanacoin's runbook (S2 bank retired) and homelab's `seed-manifest.json`.
 
 ### Earlier October 19 follow-up: initial findings and guard fix
@@ -304,7 +304,7 @@ work are recorded under **Sprint 1** below):
 - Removed the dead `minicloud.local` managed scrape from the source config;
   it is removed on the next deployment's startup reconciliation. No live
   collector configuration was changed.
-- Updated `DEPLOY_S2.md`, NanaCoin's `DEPLOY.md`, and homelab seeds. Removed
+- Updated `DEPLOY.md`, NanaCoin's `DEPLOY.md`, and homelab seeds. Removed
   retired `minicloud.local`, `nanacoin-s2.local`, and the currently unused
   `housemetrics-v2.local` seeds. The board registry still describes the old
   primary/test-bed arrangement; reconcile it with the permanent role before

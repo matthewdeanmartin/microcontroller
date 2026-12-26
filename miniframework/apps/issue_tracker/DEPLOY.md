@@ -4,7 +4,7 @@ One board: an ESP32-S3 N16R8 DevKitC-1, MAC `a4:cb:8f:d5:21:88`, at `ops-api.loc
 (192.168.1.165). It holds the household's issues.
 
 [The board guide](../../docs/BOARDS.md) explains the commands. What was installed before is in
-[DEPLOY_LOG.md](DEPLOY_LOG.md).
+[the deployment log](spec/deploy-log.md).
 
 ## Update over Wi-Fi (the normal way)
 
