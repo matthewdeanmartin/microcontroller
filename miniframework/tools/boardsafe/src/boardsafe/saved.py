@@ -76,7 +76,7 @@ def save(board: Board, port: str, layout: Layout, folder: Path, about: int, new:
     def read(at: int, size: int) -> bytes:
         with tempfile.TemporaryDirectory(prefix='boardsafe-') as temp:
             path = Path(temp) / 'part.bin'
-            esptool(board, port, '--before', 'no_reset', '--after', 'no_reset',
+            esptool(board, port, '--before', board.between, '--after', 'no_reset',
                     'read_flash', hex(at), hex(size), str(path))
             return path.read_bytes()
 
@@ -120,8 +120,8 @@ def undo(board: Board, port: str, path: Path, others: list[Board]) -> None:
         raise SystemExit(f'{path} does not fit the application partition. Nothing was written.')
     if 'otadata' in layout:
         _, _, at, length = layout['otadata']
-        esptool(board, port, '--before', 'no_reset', '--after', 'no_reset', 'erase_region', hex(at), hex(length))
-    esptool(board, port, '--before', 'no_reset', '--after', board.after, 'write_flash', hex(offset), str(path))
+        esptool(board, port, '--before', board.between, '--after', 'no_reset', 'erase_region', hex(at), hex(length))
+    esptool(board, port, '--before', board.between, '--after', board.after, 'write_flash', hex(offset), str(path))
     print(f'{board.id} has its earlier application back: {path.name}. Check https://{board.hostname}/.')
 
 

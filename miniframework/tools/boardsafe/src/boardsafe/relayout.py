@@ -94,7 +94,7 @@ def relayout(board: Board, port: str, image: Path, bootloader: Path, table_file:
         return False
 
     def tool(*args: str, last: bool = False) -> None:
-        esptool(board, port, '--before', 'no_reset', '--after', board.after if last else 'no_reset', *args)
+        esptool(board, port, '--before', board.between, '--after', board.after if last else 'no_reset', *args)
 
     backup_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')

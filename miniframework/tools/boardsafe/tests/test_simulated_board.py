@@ -123,6 +123,27 @@ def test_undo_puts_back_the_app_that_was_running(world, tmp_path, slot):
     assert chip.flash[0x110000:].startswith(b'eleven members, 26 transactions')
 
 
+@pytest.mark.parametrize('between', ['no_reset', 'default_reset'])
+def test_later_steps_reconnect_the_way_the_board_needs(world, tmp_path, between):
+    board, attach = world
+    board = replace(board, between=between)
+    chip = Chip(board.layout())
+    chip.put(0x10000, built(b'old'))
+    seen, run = [], chip.esptool
+
+    def watch(board, port, *args, **options):
+        seen.append(args[args.index('--before') + 1])
+        return run(board, port, *args, **options)
+    chip.esptool = watch
+    attach(chip)
+    update(board, 'COM1', board.image(), [board], save_dir=tmp_path / 'saves')
+    saved.undo(board, 'COM1', saved.newest(board, tmp_path / 'saves'), [board])
+    # An update and an undo each open with `before`; everything else is `between`.
+    assert set(seen) == {'default_reset', between}
+    assert seen.count('no_reset') == (len(seen) - 2 if between == 'no_reset' else 0)
+    assert chip.flash[0x110000:].startswith(b'eleven members, 26 transactions')
+
+
 def test_a_half_written_app_does_not_hide_the_last_good_copy(world, tmp_path):
     board, attach = world
     chip = attach(Chip(board.layouts()[1]))

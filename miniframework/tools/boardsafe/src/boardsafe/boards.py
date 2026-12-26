@@ -56,6 +56,9 @@ class Board:
     #: esptool ``--before`` for a session's first command. Native-USB boards
     #: (the S2) have no reset bridge: an operator puts them in download mode.
     before: str = 'default_reset'
+    #: esptool ``--before`` for the commands after that. The P4 revision 3.2 does
+    #: not answer a second connection until it is reset into download mode again.
+    between: str = 'no_reset'
     #: esptool ``--after`` for a session's last command. Some boards' native USB
     #: stays in download mode after a normal reset: use ``watchdog_reset`` there.
     after: str = 'hard_reset'

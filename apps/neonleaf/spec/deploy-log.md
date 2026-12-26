@@ -2,6 +2,11 @@
 
 What was installed on the reader, and what was checked.
 
+## Latest framework, December 25, 2026
+
+App-only update over COM16, app and framework `1e30770087`, 2,223,712 bytes. USB status showed the same 5 books, page 16 and card as before.
+Wi-Fi was out of range, so the network probe did not run.
+
 ## Commissioning on 20 December 2026
 
 COM16, MAC `28:84:85:88:ce:28`. The app-only image was 1,747,360 bytes. The verified SHA-256 was `281262a35d4a89e8b80de1681948846e07312a9a48769111c6b6b696e73519de`. The touch controller reported 0xB6 and the frame counter advanced when a 1,902-byte story was uploaded in two chunks over USB. After reset all three titles remained on the shelf. The six host tests, browser regression and Shoji guest-screen test passed against the local service. The desk Wi-Fi scan saw the target at -91 dBm and the device had no IP at the last check. Physical taps and a live HTTPS connection still need confirmation.

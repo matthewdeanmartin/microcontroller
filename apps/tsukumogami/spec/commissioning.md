@@ -26,3 +26,9 @@ The COM15 upgrade staged a 3,271,744-byte application and a 3,052,231-byte speec
 Windows speech through the PC speaker triggered WAKE, TIME and then a confirmed USB mute. Repeated starts and stops worked. Stopping the heartbeat closed the microphone in 10.16 seconds. The desktop received a test notice with the microphone muted. Ten host signal tests and the on-board synthetic detector check passed. These tests do not establish performance with any real smoke alarm. Gmail routing was tested with a mock transport. The address and any credentials remain local.
 
 The separate COM18 prototype board was restored and all 32 MiB verified against its factory image. Its serial adapter is excluded from the Tsuku panel.
+
+## Latest framework • 26 December 2026
+
+App-only update over COM15, app and framework `1e30770087`, 3,296,000 bytes. The first attempts stopped before writing: this P4 revision (3.2)
+does not answer a second esptool connection without a reset, so `boards.py` now sets `between='default_reset'`. Snapshot 18 and the armed
+provider key survived, and `make check-tsuku` and `make probe` passed. The board still has the layout without a coredump partition.

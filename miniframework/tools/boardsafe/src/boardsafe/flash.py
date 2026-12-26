@@ -176,8 +176,8 @@ def update(board: Board, port: str, image: Path, others: Iterable[Board], dry_ru
         save(board, port, layout, save_dir, size, Path(image).read_bytes())
     if 'otadata' in layout:
         _, _, at, length = layout['otadata']
-        esptool(board, port, '--before', 'no_reset', '--after', 'no_reset', 'erase_region', hex(at), hex(length))
-    esptool(board, port, '--before', 'no_reset', '--after', board.after, 'write_flash', hex(offset), str(image))
+        esptool(board, port, '--before', board.between, '--after', 'no_reset', 'erase_region', hex(at), hex(length))
+    esptool(board, port, '--before', board.between, '--after', board.after, 'write_flash', hex(offset), str(image))
     print(f'Application updated on {board.id}. Open https://{board.hostname}/ after restart.')
     if save_dir:
         print('If it misbehaves, `make undo` puts the previous application back.')

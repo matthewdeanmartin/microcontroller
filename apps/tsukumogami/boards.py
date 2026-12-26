@@ -14,5 +14,5 @@ BOARDS = {
         hostname='tsuku.local', mac='e8:f6:0a:e8:1d:6e', target_dir='C:/tku',
         binary='tsukumogami', partitions='partitions.csv',
         older_partitions=('partitions-v2.csv',),
-        web_dir='', root=ROOT, cert='tsuku', ca='certs/household-ca.crt'),
+        web_dir='', root=ROOT, between='default_reset', cert='tsuku', ca='certs/household-ca.crt'),
 }
