@@ -2,7 +2,7 @@
 
 Kotodama gives the household boards a voice through a Windows PC. The Rust service runs in the signed-in user's audio session, serves its browser and Shoji screens over household HTTPS, and speaks locally using Windows SAPI. There is no cloud inference, audio upload, transcription or microphone access here.
 
-[No-solder shopping list](SHOPPING.md) · [Tsuku](../tsukumogami/README.md) · [Kikimimi](../kikimimi/README.md)
+[No-solder shopping list](spec/shopping.md) · [Tsuku](../tsukumogami/README.md) · [Kikimimi](../kikimimi/README.md)
 
 ## Use it
 

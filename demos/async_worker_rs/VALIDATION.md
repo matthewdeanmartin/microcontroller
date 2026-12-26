@@ -18,7 +18,7 @@
   NIST query to `129.6.15.28:123`, stratum 1, **78 ms UDP round trip**.
   These are one-run observations, not performance guarantees.
 
-## Hardware deployment and runtime — 2026-09-26 (local)
+## Hardware deployment and runtime â€” 2026-09-26 (local)
 
 Installed on the attached ESP32-S2FNR2 rev 1.0, MAC `80:65:99:f0:1c:9c`.
 The user explicitly authorized skipping the backup because there was no
@@ -41,7 +41,7 @@ The board joined Wi-Fi and served **http://192.168.1.157/**:
   **21 ms upstream round trip**, with a server transmit timestamp.
 
 Several earlier TCP connection attempts timed out. A three-packet ping saw
-33% loss, with successful replies taking 140–245 ms. Later HTTP requests
+33% loss, with successful replies taking 140â€“245 ms. Later HTTP requests
 succeeded. These observations show intermittent LAN connectivity; the cause
 has not been isolated. Heap, stack margins, long-running stability, browser
 rendering, and multi-client load have not been measured.

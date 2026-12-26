@@ -30,7 +30,7 @@ python -m pip install mpremote esptool
 
 ## The firmware file
 
-Already downloaded to `hello_wifi_py/firmware/`. Newer versions come from
+Already downloaded to `demos/hello_wifi_py/firmware/`. Newer versions come from
 <https://micropython.org/download/ESP32_GENERIC_S2/>.
 
 One binary covers boards with and without PSRAM — it detects what is attached
@@ -53,7 +53,7 @@ one that appears when the board is plugged in is the board.
 **3. Run the script:**
 
 ```powershell
-cd C:\github\microcontroller\hello_wifi_py
+cd C:\github\microcontroller\demos\hello_wifi_py
 .\flash_micropython.ps1 -Port COM4
 ```
 

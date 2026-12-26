@@ -66,7 +66,7 @@ It confirms before erasing, finds the firmware itself, and prints the next step.
 
 Tap **RESET**. The board now runs MicroPython and will re-enumerate on a
 different COM port — see the C project's docs on
-[the COM port shuffle](../docs/basic_setup/the_board.md#the-com-port-moves).
+[the COM port shuffle](../../docs/basic_setup/the_board.md#the-com-port-moves).
 
 ## Deploy your code
 

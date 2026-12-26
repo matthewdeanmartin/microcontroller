@@ -97,7 +97,7 @@ before the response is sent.
 | Flash | 8 MiB (probed; the listing says 4) |
 | Base MAC | `ac:eb:e6:1e:13:40` (currently minicloud) |
 | Screen | ST7789 172 × 320, RGB LED on GPIO8, BOOT button, microSD slot (unused) |
-| Board notes | [BOARD_SKILL_ESP32_C6_LCD_1_47.md](../../BOARD_SKILL_ESP32_C6_LCD_1_47.md) |
+| Board notes | [BOARD_SKILL_ESP32_C6_LCD_1_47.md](../../boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md) |
 
 The C6 is **tighter than the S2 in RAM** (no PSRAM at all). The S2 was dropped
 because of TLS/OAuth pressure, and the C6 has the same problem, partly worse.

@@ -5,7 +5,7 @@ Edit, preview, deploy.
 ## 1. Preview on your PC
 
 ```powershell
-cd C:\github\microcontroller\hello_wifi_py
+cd C:\github\microcontroller\demos\hello_wifi_py
 python dev_server.py
 ```
 

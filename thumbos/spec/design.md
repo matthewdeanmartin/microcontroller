@@ -39,7 +39,7 @@ Windows today, other display hosts later
   Windows simulator today  |  ESP-IDF / FreeRTOS on the future device
 ```
 
-The Windows native process dials the simulator. The simulator accepts connections as the network listener and serves the small Web display bootstrap page. It is the graphical client. File Manager lives inside that client. Each display has its own session. They share the same files and drive policy. A full desktop replacement, generic widget tree and arbitrary application loader are future work. [Shoji/1](protocol.md) is a deliberately small File Manager vocabulary.
+The Windows native process dials the simulator. The simulator accepts connections as the network listener and serves the small Web display bootstrap page. It is the graphical client. File Manager lives inside that client. Each display has its own session. They share the same files and drive policy. A full desktop replacement, generic widget tree and arbitrary application loader are future work. [Shoji/1](../docs/protocol.md) is a deliberately small File Manager vocabulary.
 
 Imagine a window containing a directory tree, a table with name, size and modification time, a toolbar and a status bar. The device offers actions and a page of rows. The server picks fonts, geometry, scrollbars, keyboard or touch controls, and native or custom drawing. Hover, window movement, cached scrolling, menu navigation and editing an unsubmitted field should stay local. Open, save, directory changes, application launches and job starts require the device. Ultimately stable row IDs and revision numbers should replace name-based commands for multi-user scenarios.
 
@@ -53,7 +53,7 @@ Keep widgets (buttons, lists, trees, fields), window management (placement, focu
 * **Modern** would use scalable controls and modern typography. Shoji Web already explores this design.
 * **Tile** would serve keyboard-driven administration and simultaneous device monitors.
 * **Terminal** could offer box-drawing menus and a Norton Commander or Turbo Pascal feel.
-* **Web** runs in a browser without a native install. The first implementation is an embedded HTML/CSS/JavaScript display adapter for the same Rust client. See [comparison](browser.md).
+* **Web** runs in a browser without a native install. The first implementation is an embedded HTML/CSS/JavaScript display adapter for the same Rust client. See [comparison](../docs/browser.md).
 
 A longer-term goal is one display connected to many boards at once. File Manager and Downloads might live on Chonkster, a temperature chart on HouseMetrics and a wallet or history on NanaCoin. Give each board a clear identity, independent permissions and a failure boundary. Existing miniframework apps could offer a Shoji interface alongside their web pages. No cross-board clipboard or file transfer without explicit user intent.
 
@@ -102,7 +102,7 @@ A UI builder could declare a File menu, New Folder, Upload and Exit commands, a 
 
 ## Roadmap and success criterion
 
-**December 2026 update.** The following is the original sequence. The P4 now runs the USB application with flash storage. The S3 serves both Angular and a Shoji Documents endpoint. Follow the [revised roadmap](household.md#revised-roadmap) for the next milestones.
+**December 2026 update.** The following is the original sequence. The P4 now runs the USB application with flash storage. The S3 serves both Angular and a Shoji Documents endpoint. Follow the [revised roadmap](../docs/household.md#revised-roadmap) for the next milestones.
 
 The original sequence was identify hardware, build a Windows simulator and renderer, prove remote widgets and reconnect, run on hardware, add SD-backed files, run independent jobs, prove another window system, then add WebDAV and measure performance. The desktop-first request moved simulated storage and a second display ahead of flashing. The [ten-sprint record](sprints.md) distinguishes delivered work from these goals.
 

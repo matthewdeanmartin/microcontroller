@@ -22,7 +22,7 @@ activate the toolchain. Dot-source it so the variables stick:
 Then set your WiFi credentials:
 
 ```powershell
-cd C:\github\microcontroller\hello_wifi
+cd C:\github\microcontroller\demos\hello_wifi
 idf.py menuconfig
 ```
 

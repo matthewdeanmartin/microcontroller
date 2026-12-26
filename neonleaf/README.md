@@ -58,7 +58,7 @@ Open **Settings → Presets** on the screen and tap a name to apply it immediate
 
 Each choice copies the 16 setting values, so accounts, reading history and book positions remain unchanged. All eight work without optional font packs. The display menus stay portrait.
 
-See [roadmap](docs/roadmap.md) for the family library and morning edition.
+See [roadmap](spec/roadmap.md) for the family library and morning edition.
 
 ## On the device
 
@@ -128,7 +128,7 @@ Use the catalogue at `/.well-known/miniframework`, health at `/.well-known/ops/h
 
 The panel runs independently of association. It polls the CST816D at address 0x15 over GPIO48/47 and writes RGB565 over SPI to the ST7789 on GPIO38/39/42/45 with backlight on GPIO1. GPIO0 is left alone. The 153,600-byte frame and active text use PSRAM. The reader redraws on view changes and while the tide clock is active.
 
-See [Waveshare’s schematics and examples](https://docs.waveshare.com/ESP32-S3-Touch-LCD-2/Resources-And-Documents) and [the board record](../BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md).
+See [Waveshare’s schematics and examples](https://docs.waveshare.com/ESP32-S3-Touch-LCD-2/Resources-And-Documents) and [the board record](../boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md).
 
 ## Commissioning on 20 December 2026
 

@@ -72,4 +72,4 @@ For a standalone browser session use `./thumbos/run.ps1 -BrowserOnly` and open t
 
 ![Shoji Web connected to the simulator](docs/web.png)
 
-Read the [design and feasibility study](docs/design.md), [sprint log and tests](docs/sprints.md), [wire contract](docs/protocol.md), [browser comparison](docs/browser.md) and [Chonkster probe](docs/hardware.md).
+Read the [design and feasibility study](spec/design.md), [sprint log and tests](spec/sprints.md), [wire contract](docs/protocol.md), [browser comparison](docs/browser.md) and [Chonkster probe](docs/hardware.md).

@@ -36,7 +36,7 @@ See [VALIDATION.md](VALIDATION.md) for measured results and intermittent LAN tim
 In Git Bash:
 
 ```bash
-cd /c/github/microcontroller/async_worker_rs
+cd /c/github/microcontroller/demos/async_worker_rs
 make run
 # Open http://127.0.0.1:8080
 make test
@@ -73,12 +73,12 @@ win: `WORKER_WIFI_SSID` / `WORKER_WIFI_PASSWORD`, then their generic
 nearest first:
 
 1. `.env`, then `config.py` in this project.
-2. `../archive/nanacoin_rs/.env`.
-3. `../archive/nanacoin_web/config.py`.
+2. `../../archive/nanacoin_rs/.env`.
+3. `../../archive/nanacoin_web/config.py`.
 4. `../hello_wifi_py/config.py`.
-5. `../secret_messages/config.py`.
+5. `../../secret_messages/config.py`.
 6. `../hello_wifi_s3_py/config.py`.
-7. `../../mastomini/mastomini_rs/.env`.
+7. `../../../mastomini/mastomini_rs/.env`.
 
 Files accept literal `KEY=value` or `KEY="value"` / `KEY='value'` lines,
 with optional `export`. They are parsed, never executed. Quoted values

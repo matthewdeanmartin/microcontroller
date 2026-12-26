@@ -109,7 +109,7 @@ for hobby deployment. Automated tests and the completed rollback drills are
 the accepted evidence for now; power-loss behavior remains unverified.
 
 The temporary home is the Waveshare ESP32-S3-Touch-LCD-2, MAC
-`28:84:85:88:ce:28` (see `microcontroller/BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md`).
+`28:84:85:88:ce:28` (see `microcontroller/boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md`).
 The screen is not used. A P4 replaces it later: a new `boards.py` entry, layout and MAC.
 
 ## Commands (Git Bash, in `miniframework/`)

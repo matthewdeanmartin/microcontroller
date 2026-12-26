@@ -1,13 +1,13 @@
-# Board Skill — ESP32-S2 Mini (S2FNR2 / S2FN4R2)
+# ESP32-S2 Mini (S2FNR2 / S2FN4R2)
 
-Working notes for the small cheap S2, the companion to
-[`BOARD_SKILL_ESP32_S3_N16R8.md`](BOARD_SKILL_ESP32_S3_N16R8.md). Everything
-here was **measured on the hardware**.
+For anyone with this small, cheap board. Everything here was **measured on one
+DiGiYes ESP32-S2 Mini V1.0.0**. Replace `COMn` with your own port.
 
-The long-form tutorial for this board is `docs/basic_setup/` — read
-[the board](docs/basic_setup/the_board.md) for the full explanation of native
-USB and bootloader mode. This file is the quick reference and, more usefully,
-**the part that says which of the two boards a job belongs on**.
+New to it? Start with the [setup guide](../docs/basic_setup/index.md);
+[its board page](../docs/basic_setup/the_board.md) explains native USB and
+bootloader mode in full. This page is the quick reference, and it says which
+jobs suit this board and which suit the
+[S3 N16R8](BOARD_SKILL_ESP32_S3_N16R8.md).
 
 ---
 
@@ -16,7 +16,7 @@ USB and bootloader mode. This file is the quick reference and, more usefully,
 Ask the chip; do not trust the listing or the label Windows puts on it.
 
 ```powershell
-python -m esptool --port COM4 chip-id
+python -m esptool --port COMn chip-id
 ```
 
 ```text
@@ -25,7 +25,7 @@ Features:           Wi-Fi, Single Core, 240MHz, Embedded Flash 4MB,
                     Embedded PSRAM 2MB
 Crystal frequency:  40MHz
 USB mode:           USB-OTG
-MAC:                80:65:99:f0:7b:68
+MAC:                (yours)
 ```
 
 | Property | Value |
@@ -36,7 +36,6 @@ MAC:                80:65:99:f0:7b:68
 | PSRAM | **2MB embedded** |
 | Radio | WiFi 2.4GHz b/g/n — **no Bluetooth** |
 | USB | Native USB-OTG only — **no bridge chip** |
-| MAC (this unit) | `80:65:99:f0:7b:68` |
 
 `FNR2` and `FN4R2` both appear on these boards; the numbers that matter —
 4MB flash, 2MB PSRAM, single core — are the same.
@@ -45,7 +44,7 @@ MAC:                80:65:99:f0:7b:68
 
 ## Which board for which job
 
-The two boards in this project are not interchangeable, and the differences are
+The two boards are not interchangeable, and the differences are
 large enough to decide the architecture rather than just the build flags.
 
 | | **S2 Mini** | **S3-N16R8** |
@@ -82,7 +81,7 @@ presented by whatever firmware is running — and it disappears and re-enumerate
 on every reset, every flash, and every crash.
 
 This is the single biggest day-to-day difference from the S3, where the CH343
-bridge holds a stable COM8 no matter what the chip is doing.
+bridge holds one stable port no matter what the chip is doing.
 
 Consequences worth internalising:
 
@@ -101,8 +100,8 @@ Find it, rather than assuming:
 [System.IO.Ports.SerialPort]::GetPortNames()
 ```
 
-COM3 on this machine is the motherboard's Intel AMT SOL port and is always
-present. Ignore it. The port that *appears* is the board.
+Some PCs always list a port of their own, such as Intel AMT's. The port that
+*appears* when you plug in is the board.
 
 To see it with its identity attached:
 
@@ -113,7 +112,7 @@ Get-PnpDevice -PresentOnly |
 ```
 
 `-PresentOnly` matters. Without it Windows lists every ESP32 ever plugged into
-this machine, all with status `Unknown`, which reads exactly like a board that
+the PC, all with status `Unknown`, which reads exactly like a board that
 is connected and misbehaving. Several minutes were lost to that.
 
 ---
@@ -229,8 +228,8 @@ S3 image, and not a SPIRAM_OCT variant, both of which will flash "successfully"
 and leave a board that never boots.
 
 ```powershell
-python -m esptool --port COM4 --chip esp32s2 erase-flash
-python -m esptool --port COM4 --chip esp32s2 write-flash 0x1000 ESP32_GENERIC_S2-*.bin
+python -m esptool --port COMn --chip esp32s2 erase-flash
+python -m esptool --port COMn --chip esp32s2 write-flash 0x1000 ESP32_GENERIC_S2-*.bin
 ```
 
 The port will have moved between those two commands. Re-check it.
@@ -240,7 +239,7 @@ The port will have moved between those two commands. Re-check it.
 ## Quick reference
 
 ```powershell
-# What ports exist right now (COM3 is the motherboard, ignore it)
+# What ports exist right now
 [System.IO.Ports.SerialPort]::GetPortNames()
 
 # What is actually plugged in
@@ -249,7 +248,7 @@ Get-PnpDevice -PresentOnly |
   Select-Object FriendlyName, Status | Format-Table -AutoSize
 
 # Which chip is it really
-python -m esptool --port COM4 chip-id
+python -m esptool --port COMn chip-id
 
 # Bootloader: hold BOOT(0), tap RST, release BOOT
 ```
@@ -264,3 +263,7 @@ python -m esptool --port COM4 chip-id
 | "ESP32-S2" with a yellow bang | the JTAG interface, not the serial one |
 | Every ESP32 listed as `Unknown` | missing `-PresentOnly` |
 | Flashed fine, never boots | wrong MicroPython variant for the chip |
+
+---
+
+[My units of this model](my-boards.md#s2-minis).

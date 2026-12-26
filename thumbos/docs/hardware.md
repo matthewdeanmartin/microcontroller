@@ -26,7 +26,7 @@ The tool reset the board after the probe. Additional reset-and-listen checks at 
 * [P4 configuration in miniframework](../../miniframework/crates/miniframework/src/esp/mod.rs) provides a dual-core configuration with remote Wi-Fi. The ESP-IDF project must supply the right pins and components.
 * The neighboring mastomini checkout has `mastomini_rs/boards/p4/sdkconfig.defaults` for a Meshnology/Waveshare ESP32-P4-WIFI6 with 32 MiB PSRAM and 32 MiB flash. Its `mastomini_rs/components/p4-network/sd_card.c` mounts a TF card on slot 0 with power via LDO 4 while the C6 uses slot 1. It disables auto-format. Treat those as clues about a different board.
 * The P4 needs a companion for Wi-Fi. [Espressif's P4 reference design](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4-function-ev-board/user_guide.html) illustrates a C6-based arrangement.
-* [S3 N16R8](../../BOARD_SKILL_ESP32_S3_N16R8.md) is a plausible 8 MiB PSRAM standard desktop target. [S2 Mini](../../BOARD_SKILL_ESP32_S2_MINI.md) could target lighter applications. [C6 LCD](../../BOARD_SKILL_ESP32_C6_LCD_1_47.md) has an interesting onboard card socket. Smaller devices could serve a calculator, calendar or configuration tool. These are proposed targets with no Shoji firmware yet.
+* [S3 N16R8](../../boards/BOARD_SKILL_ESP32_S3_N16R8.md) is a plausible 8 MiB PSRAM standard desktop target. [S2 Mini](../../boards/BOARD_SKILL_ESP32_S2_MINI.md) could target lighter applications. [C6 LCD](../../boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md) has an interesting onboard card socket. Smaller devices could serve a calculator, calendar or configuration tool. These are proposed targets with no Shoji firmware yet.
 
 ## Before moving to hardware
 

@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| Model | Waveshare ESP32-C6-LCD-1.47, **non-Touch** ([board notes](../BOARD_SKILL_ESP32_C6_LCD_1_47.md)) |
+| Model | Waveshare ESP32-C6-LCD-1.47, **non-Touch** ([board notes](../boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md)) |
 | Chip | ESP32-C6FH8, one RISC-V core, 512 KiB SRAM, no PSRAM |
 | Flash | 8 MiB (probed) |
 | Base MAC | `ac:eb:e6:1e:13:40` (formerly minicloud) |

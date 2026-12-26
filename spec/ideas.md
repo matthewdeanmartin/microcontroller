@@ -2,20 +2,11 @@
 
 Collected 2026-10-19 while deploying the SRE bot's sprint 0. Nothing here is
 scheduled; the SRE bot's sprints live in
-`microcontroller/miniframework/spec/OPS.md`.
+[OPS.md](../miniframework/spec/OPS.md).
 
 ## The boards, and what an S2 is good for
 
-| Board                | Chip                                    | Runs                                                                |
-|----------------------|-----------------------------------------|---------------------------------------------------------------------|
-| mastomini            | ESP32-S3 N16R8                          | the household Mastodon server                                       |
-| mastomini-bots       | ESP32-S3 N16R8                          | the bot farm, including `sre`                                       |
-| nanacoin             | ESP32-S3 N16R8                          | the bank                                                            |
-| gamematcher          | ESP32-C6 (no PSRAM, app space 92% full) | game nights                                                         |
-| meritledger          | ESP32-S3 Touch LCD 1.47, SD card        | the practice ledger                                                 |
-| housemetrics         | ESP32-S2 Mini                           | metrics in RAM (original board `…:7b:68`, currently offline)        |
-| housemetrics #2      | ESP32-S2 Mini `80:65:99:f0:1c:9c`       | was the nanacoin-s2 test bank; reflashed to housemetrics 2026-10-19 |
-| three new LCD boards | —                                       | intended as notification boards                                     |
+[My boards](../boards/my-boards.md) lists what each one runs.
 
 An S2 (one 240 MHz core, 2 MiB PSRAM, 4 MiB flash, no screen, buttons the
 owner would rather not press) suits work that holds little or no state,
@@ -104,3 +95,13 @@ answer. It will never hold a large app.
 - **Local time server.** NIST wins.
 - **A single status LED.** The LCD boards cover it.
 - **A Redis-style cache.** Slower than hitting the board directly.
+
+## Small web apps for any board
+
+From the old README roadmap, easiest first. No sensors, no soldering.
+
+- **Countdown or status sign.** "Days until X", "bins go out tomorrow", a clock.
+- **Chore rota.** Checkboxes that reset weekly.
+- **Household dashboard.** Weather, transit times and other public APIs on one page, fetched on a timer.
+- **Durable secret_messages.** It holds 50 messages in RAM, and a reboot clears them. Write them to flash.
+- **A live web demo of housemetrics or Shoji**, with made-up data, for the GitHub Pages site.

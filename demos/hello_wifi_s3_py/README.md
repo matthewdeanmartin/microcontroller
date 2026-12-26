@@ -4,7 +4,7 @@ MicroPython on an **ESP32-S3-N16R8** — a live system dashboard served over WiF
 with the on-board RGB LED as a status indicator.
 
 The board serves JSON; the browser draws the charts. See
-[the docs](../docs/esp32s3/) for the reasoning.
+[the docs](../../docs/esp32s3/) for the reasoning.
 
 | | |
 |---|---|
@@ -98,7 +98,7 @@ CDN, and neither can you if this LAN has no internet.
 This board currently reads **-78 dBm (marginal)**. It works, but mDNS lookups
 drop occasionally under load; addressing it by IP is reliable where
 `esp32s3.local` is not. Moving the board is the fix — see
-[signal and placement](../docs/micropython/signal_and_placement.md).
+[signal and placement](../../docs/micropython/signal_and_placement.md).
 
 ## Reflashing MicroPython
 

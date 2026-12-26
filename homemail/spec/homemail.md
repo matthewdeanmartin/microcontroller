@@ -4,7 +4,7 @@ Pronounced **Home Mail**. A household member can send a note from Thunderbird on
 
 ## Application boundary
 
-Keep the Rust package, desktop and ESP-IDF entry points, browser project, board configuration, partition table, build commands and protocol tests under `./homemail/`. Keep this specification and its [sprint plan](homemail-sprints.md) in the requested top-level spec directory. Give the app its own manifests and build entry point so extracting it means moving one source tree and rebinding its framework dependency.
+Keep the Rust package, desktop and ESP-IDF entry points, browser project, board configuration, partition table, build commands and protocol tests under `./homemail/`. Keep this specification and its [sprint plan](sprints.md) in this folder. Give the app its own manifests and build entry point so extracting it means moving one source tree and rebinding its framework dependency.
 
 Use the local miniframework as a dependency for HTTPS, bundled static files, browser sessions and board services. Build the Angular client under `homemail/web/` and serve its compiled assets from the S3. Keep SMTP, IMAP, POP3, MIME handling, account policy and the mailbox store in homemail. The mail listeners use ordinary TLS sockets. All clients share a Rust mailbox store and authenticate with the same household account.
 
@@ -41,5 +41,5 @@ Reserve space for metadata, recovery and reclamation before accepting writes. On
 
 ## Local design references
 
-- Mailpit separates message listings from message detail. Use that split to make inbox refresh independent of attachment size. [List handler](../../REFERENCE/mailpit/server/apiv1/messages.go) · [Message handler](../../REFERENCE/mailpit/server/apiv1/message.go)
-- The framework supplies desktop and board web serving. The issue tracker provides examples of journal recovery and a flash mount. Mail durability and mount-failure behavior follow the rules above. [Framework](../miniframework/README.md) · [Journal](../miniframework/apps/issue_tracker/src/store.rs) · [Flash mount](../miniframework/apps/issue_tracker/src/bin/esp32.rs)
+- Mailpit separates message listings from message detail. Use that split to make inbox refresh independent of attachment size. [List handler](../../../REFERENCE/mailpit/server/apiv1/messages.go) · [Message handler](../../../REFERENCE/mailpit/server/apiv1/message.go)
+- The framework supplies desktop and board web serving. The issue tracker provides examples of journal recovery and a flash mount. Mail durability and mount-failure behavior follow the rules above. [Framework](../../miniframework/README.md) · [Journal](../../miniframework/apps/issue_tracker/src/store.rs) · [Flash mount](../../miniframework/apps/issue_tracker/src/bin/esp32.rs)

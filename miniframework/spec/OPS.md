@@ -275,7 +275,7 @@ work are recorded under **Sprint 1** below):
    `minicloud.local`, which was repaved into gamematcher. It fails every 30 s.
 4. **Hostname clash.** If the original housemetrics board returns, both claim
    `housemetrics.local`. Give the S2 its own hostname when it gets its own
-   role (see `C:\github\IDEAS.md`: auditor, crawler).
+   role (see [the ideas list](../../spec/ideas.md): auditor, crawler).
 5. **Cosmetic.** `Check::usage` prints raw numbers ("507904 of 31251120128"
    for the SD card): round bytes to KiB/MiB/GiB. NanaCoin's health reports
    `build: dev`: its `Config` sets no build fingerprint.
@@ -523,7 +523,7 @@ scrape targets until its storage budget is reviewed.
 - Close the open items above, mastomini's thresholds first.
 - **Per-board thresholds:** each app sets `Config::ops` from measurements, not
   the framework defaults. The calibration source is housemetrics history (or
-  the load/threshold calibrator in `C:\github\IDEAS.md`).
+  the load/threshold calibrator in [the ideas list](../../spec/ideas.md)).
 - Run sprint 0 for about two weeks, then tune thresholds until a quiet morning
   is really quiet.
 - **Planned restart with a recorded reason** (framework, built locally):

@@ -3,14 +3,14 @@
 A one-shot test of the new Waveshare ESP32-P4-WIFI6 microphone over its programming cable. From the repository root in Git Bash on this Windows PC, run
 
 ```bash
-make -C p4-ear listen
+make -C demos/p4-ear listen
 ```
 
 Wait for the countdown, then speak or clap near the board. It takes four seconds of mono audio. The PC starts playing it about five seconds after the first sample, once the microphone is closed. This avoids a feedback loop. Turn up the Windows output yourself if needed. The program leaves Windows volume and mute settings alone.
 
-- `make -C p4-ear probe` checks for a device at the codec address without opening the microphone.
-- `python -X utf8 p4-ear/listen.py --chime` adds two short notes from the PC during capture to test the acoustic path. Build the image first if needed.
-- `make -C p4-ear build` compiles the RAM image with the local ESP-IDF 5.5.3 installation. The Makefile builds it on demand. The PC side uses Windows Python 3.12, esptool 5.4, pyserial and NumPy.
+- `make -C demos/p4-ear probe` checks for a device at the codec address without opening the microphone.
+- `python -X utf8 demos/p4-ear/listen.py --chime` adds two short notes from the PC during capture to test the acoustic path. Build the image first if needed.
+- `make -C demos/p4-ear build` compiles the RAM image with the local ESP-IDF 5.5.3 installation. The Makefile builds it on demand. The PC side uses Windows Python 3.12, esptool 5.4, pyserial and NumPy.
 
 ## Boundaries
 

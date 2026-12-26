@@ -2,7 +2,7 @@
 
 Tsuku is a Rust agent that lives on a dedicated ESP32-P4. It serves a browser journal at [tsuku.local](https://tsuku.local/) and supplies its own forms to Shoji. The CPU on the board executes the graph, dispatches tools, records history, schedules wake-ups and accounts for model use. Inference uses OpenRouter when armed. The Windows build shares the runtime and keeps a separate journal.
 
-[Roadmap and sixteen sprints](docs/roadmap.md) · [Operations and trust](docs/operations.md) · [Paid model comparison](docs/model-trials.md) · [Runtime](src/engine.rs) · [Seed personality](SOUL.md)
+[Roadmap and sixteen sprints](spec/roadmap.md) · [Operations and trust](docs/operations.md) · [Paid model comparison](docs/model-trials.md) · [Runtime](src/engine.rs) · [Seed personality](SOUL.md)
 
 ## Ears
 

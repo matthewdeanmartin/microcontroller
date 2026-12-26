@@ -1,15 +1,14 @@
-# Board Skill — ESP32-S3-N16R8
+# ESP32-S3-N16R8
 
-Working notes for this specific board, written from a session that took it from
-"just plugged in" to serving a live system dashboard. Everything here was
-**measured on the hardware**, not taken from a datasheet. Where a claim came
-from a listing or an assumption and turned out wrong, that is recorded too —
-the wrong turns are the useful part.
+For anyone with this board. Everything here was **measured on one unit**, a
+DevKitC-1 style board with two USB ports, not taken from a datasheet. The
+measurements used MicroPython and the
+[`hello_wifi_s3_py`](../demos/hello_wifi_s3_py/README.md) dashboard. Where a
+claim from a listing or an assumption turned out wrong, that is recorded too.
+Replace `COMn` with your bridge port and `<board-ip>` with your board's address.
 
-Companion to [`BOARD_SKILL_ESP32_S2_MINI.md`](BOARD_SKILL_ESP32_S2_MINI.md),
-which carries the same kind of notes for the small 4MB S2 — including the table
-that decides **which of the two boards a job belongs on**. The long-form S2
-tutorial is in `docs/basic_setup/`. The two boards differ more than their names
+The [S2 Mini page](BOARD_SKILL_ESP32_S2_MINI.md) has the table that decides
+**which of the two boards a job belongs on**. They differ more than their names
 suggest.
 
 The short version: this board has the RAM, so it runs anything with a working
@@ -28,8 +27,7 @@ stays put.
 | Flash | 16MB (quad lines, per eFuse) |
 | PSRAM | **8MB octal**, embedded, AP_3v3 |
 | Radio | WiFi 2.4GHz b/g/n + **BT 5 (LE)** |
-| Unique ID / MAC | `aca7042c2c04` |
-| RGB LED | one WS2812 on **GPIO48** |
+| RGB LED | one WS2812 on **GPIO48**. A plain GPIO write can't drive it |
 | Firmware | MicroPython 1.29.0, `ESP32_GENERIC_S3-SPIRAM_OCT` |
 | Build | `MicroPython-1.29.0-xtensa-IDFv5.5.2-with-newlib4.3.0` |
 | `.mpy` format | 11014 |
@@ -38,7 +36,7 @@ stays put.
 Ask the chip rather than trusting a listing:
 
 ```powershell
-python -m esptool --port COM8 --chip esp32s3 flash-id
+python -m esptool --port COMn --chip esp32s3 flash-id
 ```
 
 ```text
@@ -56,13 +54,13 @@ had.
 
 | Port | VID | Device | Behaviour |
 |---|---|---|---|
-| **COM8** | `1A86` | USB-Enhanced-SERIAL CH343 | **stable**, always present |
-| COM10 | `303A` | native USB-CDC on the S3 | moves on every reboot |
+| **the bridge** | `1A86` | USB-Enhanced-SERIAL CH343 | **stable**, always present |
+| the native port | `303A` | native USB-CDC on the S3 | moves on every reboot |
 
 The CH343 is a **separate chip**. It enumerates on power regardless of what the
 S3 is doing, and it drives BOOT/RESET over RTS/DTR.
 
-**Use the bridge port (COM8) for everything**: flashing, deploying, REPL.
+**Use the bridge port for everything**: flashing, deploying, REPL.
 
 Two consequences:
 
@@ -88,8 +86,8 @@ No driver install was needed on Windows 11; both were inbox.
 ## Flashing
 
 ```powershell
-python -m esptool --chip esp32s3 --port COM8 erase-flash
-python -m esptool --chip esp32s3 --port COM8 --baud 460800 write-flash -z 0x0 firmware.bin
+python -m esptool --chip esp32s3 --port COMn erase-flash
+python -m esptool --chip esp32s3 --port COMn --baud 460800 write-flash -z 0x0 firmware.bin
 ```
 
 Note `esptool` v5 renamed the subcommands: `erase-flash` / `write-flash`, with
@@ -114,7 +112,7 @@ plain build   gc.mem_free() ->   167,328     (~167KB)
 OCT build     gc.mem_free() -> 8,318,880     (~8.3MB)
 ```
 
-**This board arrived misconfigured**, running the plain build on MicroPython
+**Yours may arrive misconfigured.** This one came running the plain build on MicroPython
 1.19.1 (June 2022). It was not faulty — 8MB of PSRAM was sitting there switched
 off. Reflashing changed everything:
 
@@ -351,7 +349,7 @@ port stayed locked.
 
 ### 4. The second port is the recovery route
 
-When COM8 was locked, **COM10 still worked** and was used to reset the board.
+When the bridge port was locked, **the native port still worked** and was used to reset the board.
 This is the one situation where the native USB port earns its keep. Having both
 cables plugged in is worth it for this alone.
 
@@ -422,8 +420,9 @@ cache rather than erroring when refusing.
 
 ## Signal
 
-This board reads **-77 to -81 dBm (marginal)** where it currently sits, on
-channel 11 at 20dBm TX, with 29 visible APs competing.
+The unit measured here read **-77 to -81 dBm (marginal)** on channel 11 at 20dBm
+TX, with 29 visible APs competing. That depends on where the board sits, but the
+effects are typical.
 
 RSSI is the **downlink only** — how well the board hears the router. It says
 nothing about whether the board's replies get back, and that is the weaker
@@ -431,11 +430,11 @@ direction: the router has a real antenna and mains power, the board has a trace
 on a PCB.
 
 Practical effect: **mDNS is the first thing to fail.** A dozen rapid requests to
-`esp32s3.local` lost two; the same dozen to `192.168.1.158` lost none. The
+`esp32s3.local` lost two; the same dozen to its IP address lost none. The
 server was fine both times — name resolution was not.
 
-Fixes, in order: move the board; failing that, a DHCP reservation on
-`ac:a7:04:2c:2c:04` and address it by IP.
+Fixes, in order: move the board; failing that, a DHCP reservation for its
+MAC, and address it by IP.
 
 ---
 
@@ -443,23 +442,23 @@ Fixes, in order: move the board; failing that, a DHCP reservation on
 
 ```powershell
 # identify
-python -m esptool --port COM8 --chip esp32s3 flash-id
+python -m esptool --port COMn --chip esp32s3 flash-id
 
 # flash (note offset 0x0 and the OCT build)
-python -m esptool --chip esp32s3 --port COM8 erase-flash
-python -m esptool --chip esp32s3 --port COM8 --baud 460800 `
+python -m esptool --chip esp32s3 --port COMn erase-flash
+python -m esptool --chip esp32s3 --port COMn --baud 460800 `
   write-flash -z 0x0 firmware\ESP32_GENERIC_S3-SPIRAM_OCT-*.bin
 
 # deploy app files (~3 seconds)
-.\deploy.ps1 -Port COM8
+.\deploy.ps1 -Port COMn
 
 # REPL  (Ctrl+] to exit)
-python -m mpremote connect COM8 repl
+python -m mpremote connect COMn repl
 
 # health check without a cable
-curl http://192.168.1.158/api/stats
-curl http://192.168.1.158/api/files     # volumes + file tree
-curl http://192.168.1.158/api/static    # data sheet, queried from the device
+curl http://<board-ip>/api/stats
+curl http://<board-ip>/api/files     # volumes + file tree
+curl http://<board-ip>/api/static    # data sheet, queried from the device
 ```
 
 Sanity check after any reflash — if `mem_free` is not ~8.3MB, the PSRAM build
@@ -471,3 +470,7 @@ gc.collect()
 print(gc.mem_free(), machine.freq(), os.uname().machine)
 # 8318880 240000000 Generic ESP32S3 module with Octal-SPIRAM with ESP32-S3
 ```
+
+---
+
+[My units of this model](my-boards.md#s3-n16r8).

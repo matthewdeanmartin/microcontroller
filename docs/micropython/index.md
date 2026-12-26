@@ -38,7 +38,7 @@ neither matters.
 Preview on your PC, no board needed:
 
 ```powershell
-cd C:\github\microcontroller\hello_wifi_py
+cd C:\github\microcontroller\demos\hello_wifi_py
 python dev_server.py
 ```
 

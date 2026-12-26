@@ -43,12 +43,12 @@ battery measurement reported by this firmware.
 ## Build and deploy on this Windows workspace
 
 ```powershell
-cd C:\github\microcontroller\screen_info
+cd C:\github\microcontroller\demos\screen_info
 .\build.ps1
 .\deploy.ps1 -Port COM17
 ```
 
-The helpers activate the repository's existing `../idf-env.ps1`. Wi-Fi
+The helpers activate the repository's existing `../../idf-env.ps1`. Wi-Fi
 credentials come from `SCREEN_INFO_WIFI_SSID` / `SCREEN_INFO_WIFI_PASSWORD`,
 or an ignored `config.py` here, then the existing `hello_wifi_s3_py/config.py`
 or `hello_wifi_py/config.py`. Credentials are parsed as literal assignments,
@@ -58,7 +58,7 @@ printed. Wi-Fi credentials are embedded in the local firmware binary.
 For the serial POST log/IP:
 
 ```powershell
-. ..\idf-env.ps1
+. ..\..\idf-env.ps1
 idf.py -p COM17 monitor
 ```
 
@@ -109,7 +109,7 @@ format anything. The original complete 8 MB factory image is backed up locally
 as ignored `factory-backup.bin` before deployment. To restore that image:
 
 ```powershell
-. ..\idf-env.ps1
+. ..\..\idf-env.ps1
 python -m esptool --chip esp32c6 --port COM17 write_flash 0 factory-backup.bin
 ```
 

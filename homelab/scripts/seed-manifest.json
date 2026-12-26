@@ -1,6 +1,6 @@
 [
-  {"host":"esp32.local","sources":["../hello_wifi_py/main.py"]},
-  {"host":"esp32s3.local","sources":["../hello_wifi_s3_py/main.py"]},
+  {"host":"esp32.local","sources":["../demos/hello_wifi_py/main.py"]},
+  {"host":"esp32s3.local","sources":["../demos/hello_wifi_s3_py/main.py"]},
   {"host":"secrets.local","sources":["../secret_messages/main.py"]},
   {"host":"housemetrics.local","sources":["../miniframework/apps/housemetrics/boards.py"]},
   {"host":"mastomini.local","sources":["../miniframework/apps/housemetrics/config/scrapes.json","../../mastomini/mastomini_rs/DEPLOY.md"]},

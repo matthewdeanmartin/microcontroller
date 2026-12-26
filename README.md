@@ -63,7 +63,7 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [`thumbos`](thumbos/) | Fusuma, the Windows desktop client for the boards, and firmware for the Chonkster file server (`chonkster.local`). |
 | [`thumbos/shoji-ui`](thumbos/shoji-ui/) | Lets a board describe its own desktop screens. Most of the apps above use it. |
 | [`kikimimi`](kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
-| [`p4-ear`](p4-ear/) | One-shot microphone test for the P4 board. |
+| [`p4-ear`](demos/p4-ear/) | One-shot microphone test for the P4 board. |
 | [`homelab`](homelab/) | Angular directory of everything on the home network. |
 | [`mailbox`](mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
 
@@ -71,27 +71,26 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 
 | Project | What it is |
 |---|---|
-| [`async_worker_rs`](async_worker_rs/) | Rust on the S2 Mini: HTTP 202 job tokens, polling and a bounded background worker. |
-| [`hello_wifi`](hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
-| [`hello_wifi_py`](hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
-| [`hello_wifi_s3_py`](hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
+| [`async_worker_rs`](demos/async_worker_rs/) | Rust on the S2 Mini: HTTP 202 job tokens, polling and a bounded background worker. |
+| [`hello_wifi`](demos/hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
+| [`hello_wifi_py`](demos/hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
+| [`hello_wifi_s3_py`](demos/hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
 | [`secret_messages`](secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
-| [`screen_info`](screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
+| [`screen_info`](demos/screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
 | [`archive`](archive/) | Retired NanaCoin code, including the TinyGo version, kept for reference. |
 
 ## Boards
 
 | Board | Chip | Notable |
 |---|---|---|
-| [DiGiYes ESP32-S2 Mini](BOARD_SKILL_ESP32_S2_MINI.md) | ESP32-S2 | 4 MB flash, 2 MB PSRAM, native USB only |
-| [ESP32-S3-N16R8](BOARD_SKILL_ESP32_S3_N16R8.md) | ESP32-S3 | 16 MB flash, 8 MB PSRAM, dual-core, BLE |
-| [Waveshare S3 Touch LCD 2](BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md) | ESP32-S3 | 240×320 touch screen |
-| [Waveshare S3 Touch LCD 1.47](BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) | ESP32-S3 | Small touch screen, no RGB LED |
-| [Waveshare C6 LCD 1.47](BOARD_SKILL_ESP32_C6_LCD_1_47.md) | ESP32-C6 | 8 MB flash, no PSRAM, 172×320 screen, Wi-Fi 6 |
-| Waveshare ESP32-P4-WIFI6 | ESP32-P4 | The fastest and roomiest. No board page here yet. |
+| [DiGiYes ESP32-S2 Mini](boards/BOARD_SKILL_ESP32_S2_MINI.md) | ESP32-S2 | 4 MB flash, 2 MB PSRAM, native USB only |
+| [ESP32-S3-N16R8](boards/BOARD_SKILL_ESP32_S3_N16R8.md) | ESP32-S3 | 16 MB flash, 8 MB PSRAM, dual-core, BLE |
+| [Waveshare S3 Touch LCD 2](boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_2.md) | ESP32-S3 | 240×320 touch screen |
+| [Waveshare S3 Touch LCD 1.47](boards/BOARD_SKILL_ESP32_S3_TOUCH_LCD_1_47.md) | ESP32-S3 | Small touch screen, no RGB LED |
+| [Waveshare C6 LCD 1.47](boards/BOARD_SKILL_ESP32_C6_LCD_1_47.md) | ESP32-C6 | 4 or 8 MB flash, no PSRAM, 172×320 screen, Wi-Fi 6 |
+| [Waveshare ESP32-P4-WIFI6](boards/BOARD_SKILL_ESP32_P4_WIFI6.md) | ESP32-P4 | The fastest and roomiest: 32 MB flash, 32 MB PSRAM |
 
-Which physical board runs which app, with hardware addresses:
-[first group](thumbos/docs/household-boards.md), [second group](thumbos/docs/household-boards-2.md).
+These pages are for anyone with the same board. [My boards](boards/my-boards.md) lists which of mine runs what.
 
 ## Docs
 
@@ -107,51 +106,12 @@ Full write-up in [`docs/`](docs/) — build with `cd docs && make serve`.
 ## Quick start
 
 ```powershell
-cd hello_wifi_py
+cd demos/hello_wifi_py
 python dev_server.py          # preview at localhost:8000, no board needed
 .\deploy.ps1 -Port COM6       # push to the board, ~3 seconds
 ```
 
 Then <http://esp32.local>.
-
-## Roadmap
-
-Ideas for useful home-server applications, roughly easiest first. All are
-web-only — no sensors, no soldering.
-
-### Family message board — ~~done~~, see [`secret_messages`](secret_messages/)
-
-Built, with per-recipient encryption on top. The one part not done is
-persistence: it holds 50 messages in RAM and a reboot clears them. Writing to
-flash is the obvious next step, and the reason to want it.
-
-### Household dashboard
-
-One page pulling together a few things worth glancing at — weather, transit
-times, whatever APIs are handy. The board fetches on a timer and caches.
-
-Teaches outbound HTTP and JSON parsing, which opens up every public API.
-
-### Chore / rota tracker
-
-Checkboxes that reset weekly. A small state machine, and a natural step up from
-a static status page.
-
-### Countdown / status sign
-
-"Days until X", "bins go out tomorrow", a clock. Low effort, and nicer as a
-dedicated always-on page than as a phone app.
-
-### Uptime monitor
-
-The board pings your other services and shows what is up. A pleasing inversion —
-the tiny thing watching the big things — and a natural extension of
-`hello_wifi_py/watch.ps1`.
-
-### LAN pastebin — ~~done~~, folded into [`secret_messages`](secret_messages/)
-
-Paste on one device, read it on another. It ended up with accounts after all,
-because "only these people can read it" turned out to be the interesting part.
 
 ## Constraints worth remembering
 

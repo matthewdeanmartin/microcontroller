@@ -114,7 +114,7 @@ Detected flash size: 16MB
 
 ## The dashboard
 
-[`hello_wifi_s3_py`](https://github.com/matthewdeanmartin/microcontroller/tree/main/hello_wifi_s3_py) serves a live system dashboard.
+[`hello_wifi_s3_py`](https://github.com/matthewdeanmartin/microcontroller/tree/main/demos/hello_wifi_s3_py) serves a live system dashboard.
 The design rule is the one the constraint dictates:
 
 **The board serves data. The browser does the work.**
@@ -137,7 +137,7 @@ week should not be a load source.
 ## The RGB LED
 
 One WS2812 on GPIO48 — confirmed from the factory demo that shipped on the
-board, preserved at `hello_wifi_s3_py/reference/factory_neopixel_demo.py`
+board, preserved at `demos/hello_wifi_s3_py/reference/factory_neopixel_demo.py`
 rather than guessed from a datasheet.
 
 | Colour | State |
