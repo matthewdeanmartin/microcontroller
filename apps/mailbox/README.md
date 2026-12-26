@@ -11,7 +11,7 @@ page ── POST messages ──► mailbox ◄── POST sync ── board
      ◄─ GET messages ────         ── messages ──►
 ```
 
-No app here uses it yet.
+[Party](https://github.com/matthewdeanmartin/partylocal) uses it to take RSVPs from people outside the house.
 
 ## Install
 
