@@ -1,5 +1,10 @@
 # Home Mail deployment log
 
+## December 25, 2026 · Latest framework
+
+App-only update over COM24, app and framework `c66c09ec57`, 2,477,888 bytes. The storage code is unchanged since December 20.
+SMTP, IMAP and POP3 greeted over TLS, and `/setup` answered 409, so the owner's account is still on the volume. The strict probe passed.
+
 ## December 20, 2026
 
 Thunderbird 160 account verification has been tested on the S3 with SSL/TLS, Normal Password and a username ending in `@homemail.local`. One cold run took 50.6 seconds from client startup through IMAP verification. A repeat took 5.7 seconds.

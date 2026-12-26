@@ -3,6 +3,10 @@
 What was installed when, and what was found. Newest entries are near the top. The commands in old
 entries may no longer exist; [DEPLOY.md](../DEPLOY.md) has the current ones.
 
+## December 25, 2026 · Latest framework
+
+Over Wi-Fi, app and framework `c66c09e`, from `ota_0` to `ota_1`. It passed the trial minute and the strict probe.
+
 ## December 20, 2026 · Board-served Issue Tracker
 
 COM14 identified the active S3 as `a4:cb:8f:d5:21:88`. The signed 1,864,122-byte update bundle installed version `0.1.0+865aba3+-20261220143511` from ota_1 into ota_0. The trial minute passed. The strict web probe matched seven assets, the Windows Shoji viewer followed all three filters and the existing SRE integration still passed. The single issue was visible before and after. No test writes were made to the live tracker.
