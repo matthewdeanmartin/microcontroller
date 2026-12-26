@@ -2,6 +2,10 @@
 
 Newest first, then the first installation. MACs and addresses are as they were on each date.
 
+## December 25, 2026: latest framework
+
+App-only update over COM10, app and framework `460d20df33`, 1,720,672 bytes. The board restarted without RST. The strict probe passed.
+
 ## October 28, 2026: original collector repurposed
 
 The owner repurposed `80:65:99:f0:7b:68` as the ops.local Angular host.

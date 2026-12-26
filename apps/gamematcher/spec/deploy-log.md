@@ -2,6 +2,11 @@
 
 ## Deployments
 
+### 2026-12-25: latest framework
+
+App-only update over COM9, app and framework `460d20df33`, 2,524,896 of 2,621,440 bytes (96.3%). Every record loaded, with 3 accounts
+and 6 games as before. The strict probe passed.
+
 ### 2026-10-19: ops health endpoint (SRE sprint 0)
 
 - Owner attached the board for this flash. COM17, composite and esptool base

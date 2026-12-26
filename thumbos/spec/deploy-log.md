@@ -3,6 +3,11 @@
 What was installed on the household boards in the December 2026 Shoji round. Chonkster's own updates are in
 [docs/p4.md](../docs/p4.md).
 
+## December 25, 2026: Chonkster, no change
+
+`make deploy` over COM4 wrote and verified an image identical to the December 20 one (SHA-256 `1627f33a...f91c289`). Chonkster's
+firmware doesn't use miniframework, so a framework update has nothing for it.
+
 ## December 20, 2026: Chonkster, Issue Tracker, NanaCoin, Merit Ledger
 
 | Device | Verified identity | Result |
