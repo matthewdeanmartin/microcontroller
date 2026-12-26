@@ -1,6 +1,6 @@
 // Turns a built Angular app into `assets.rs` for an app to `include!`.
 //
-//   node tools/bundle-web.mjs <dist/browser dir> <output dir> [url prefix, such as /app]
+//   node tools/bundle-web.mjs <dist/browser dir> <output dir> [url prefix, such as app]
 //
 // Every file is stored gzip-compressed only (level 9): browsers always
 // accept gzip, and on a 4 MiB board flash is the scarce thing. The server
@@ -13,7 +13,12 @@ import { extname, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const [input, output] = process.argv.slice(2, 4).map((p) => p && resolve(p));
-const prefix = process.argv[4] ?? '';
+// Without a leading slash: Git Bash would turn /app into C:/Program Files/Git/app.
+const prefix = process.argv[4] ? '/' + process.argv[4].replace(/^\//, '') : '';
+if (!/^(\/[\w-]+)*$/.test(prefix)) {
+  console.error(`Not a URL prefix: ${process.argv[4]}. Write it without a leading slash, such as app.`);
+  process.exit(2);
+}
 if (!input || !output) {
   console.error('Usage: node tools/bundle-web.mjs <dist/browser dir> <output dir> [url prefix]');
   process.exit(2);
