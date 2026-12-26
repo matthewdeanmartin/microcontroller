@@ -76,7 +76,7 @@ nearest first:
 2. `../../archive/nanacoin_rs/.env`.
 3. `../../archive/nanacoin_web/config.py`.
 4. `../hello_wifi_py/config.py`.
-5. `../../secret_messages/config.py`.
+5. `../../apps/secret_messages/config.py`.
 6. `../hello_wifi_s3_py/config.py`.
 7. `../../../mastomini/mastomini_rs/.env`.
 

@@ -22,11 +22,11 @@ They all have the same board commands (`make firmware`, `update`, `undo`, `probe
 | [`housemetrics`](miniframework/apps/housemetrics/) | Collects and graphs readings from the other boards. The framework's reference app. | S2 Mini | `housemetrics.local` |
 | [`issue_tracker`](miniframework/apps/issue_tracker/) | Issues for the house; the SRE bot files them. | S3 | `ops-api.local` |
 | [`ops_web`](miniframework/apps/ops_web/) | Serves the issue tracker's site. | S2 Mini | `ops.local` |
-| [`gamematcher`](gamematcher/) | Plans game nights: post a plan, tick games and times. | Waveshare C6 LCD | `gamematcher.local` |
-| [`homemail`](homemail/) | Household mail over SMTP and IMAP, with a small webmail. | S3 | `homemail.local` |
-| [`neonleaf`](neonleaf/) | A pocket e-reader. Wi-Fi is optional. | Waveshare S3 Touch LCD 2 | `neonleaf.local` |
-| [`tsukumogami`](tsukumogami/) | Tsuku, an agent that keeps a journal and runs tools. | P4 | `tsuku.local` |
-| [`kotodama`](kotodama/) | Speaks announcements for the boards. | Windows PC | `kotodama.local` |
+| [`gamematcher`](apps/gamematcher/) | Plans game nights: post a plan, tick games and times. | Waveshare C6 LCD | `gamematcher.local` |
+| [`homemail`](apps/homemail/) | Household mail over SMTP and IMAP, with a small webmail. | S3 | `homemail.local` |
+| [`neonleaf`](apps/neonleaf/) | A pocket e-reader. Wi-Fi is optional. | Waveshare S3 Touch LCD 2 | `neonleaf.local` |
+| [`tsukumogami`](apps/tsukumogami/) | Tsuku, an agent that keeps a journal and runs tools. | P4 | `tsuku.local` |
+| [`kotodama`](apps/kotodama/) | Speaks announcements for the boards. | Windows PC | `kotodama.local` |
 
 ### In their own repos
 
@@ -62,10 +62,10 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [`miniframework`](miniframework/) | HTTP, HTTPS and HTTP/2 server, Wi-Fi, storage, sessions, health checks, signed updates and board tools. |
 | [`thumbos`](thumbos/) | Fusuma, the Windows desktop client for the boards, and firmware for the Chonkster file server (`chonkster.local`). |
 | [`thumbos/shoji-ui`](thumbos/shoji-ui/) | Lets a board describe its own desktop screens. Most of the apps above use it. |
-| [`kikimimi`](kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
+| [`kikimimi`](apps/kikimimi/) | Wake word and voice commands for Tsuku, with a Windows panel. |
 | [`p4-ear`](demos/p4-ear/) | One-shot microphone test for the P4 board. |
-| [`homelab`](homelab/) | Angular directory of everything on the home network. |
-| [`mailbox`](mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
+| [`homelab`](apps/homelab/) | Angular directory of everything on the home network. |
+| [`mailbox`](apps/mailbox/) | Cloudflare Worker that holds messages from the internet until a board collects them. No app uses it yet. |
 
 ## Earlier experiments
 
@@ -75,7 +75,7 @@ tests; [`miniframework/AGENTS.md`](miniframework/AGENTS.md) has the rules.
 | [`hello_wifi`](demos/hello_wifi/) | C and ESP-IDF. A status page over Wi-Fi. |
 | [`hello_wifi_py`](demos/hello_wifi_py/) | MicroPython. The same page, with a local preview and a 3-second deploy. |
 | [`hello_wifi_s3_py`](demos/hello_wifi_s3_py/) | MicroPython on the S3. A live system dashboard and an RGB status light. |
-| [`secret_messages`](secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
+| [`secret_messages`](apps/secret_messages/) | MicroPython. A household pastebin that encrypts each message for its readers. |
 | [`screen_info`](demos/screen_info/) | C and ESP-IDF on the Waveshare C6 LCD. A live screen and LAN dashboard. |
 | [`archive`](archive/) | Retired NanaCoin code, including the TinyGo version, kept for reference. |
 

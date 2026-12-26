@@ -6,7 +6,7 @@ edition="2024"
 debug=0
 [dependencies]
 mastobots={package="mastomini_bots",path="../../../../mastomini/mastomini_bots",default-features=false}
-homemail={path="../../../homemail",default-features=false}
+homemail={path="../../../apps/homemail",default-features=false}
 serde_json="1"
 mastomini={package="mastomini_rs",path="../../../../mastomini/mastomini_rs",default-features=false}
 base64="0.22"

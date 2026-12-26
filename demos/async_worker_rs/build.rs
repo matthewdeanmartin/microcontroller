@@ -46,7 +46,7 @@ fn main() {
         "../../archive/nanacoin_rs/.env",
         "../../archive/nanacoin_web/config.py",
         "../hello_wifi_py/config.py",
-        "../../secret_messages/config.py",
+        "../../apps/secret_messages/config.py",
         "../hello_wifi_s3_py/config.py",
         "../../../mastomini/mastomini_rs/.env",
     ];

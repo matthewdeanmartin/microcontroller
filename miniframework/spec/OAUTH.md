@@ -6,7 +6,7 @@ and the browser follows a ticket (`start` → `poll` → `callback` → `poll`),
 than the callback request waiting on a worker as sketched below. `Fetch` gained
 `send` (any method, headers, body) on the board and the desktop (HTTPS via rustls
 under `desktop-tls`). First user:
-[Game Matcher](../../gamematcher/spec/02-accounts-auth.md).
+[Game Matcher](../../apps/gamematcher/spec/02-accounts-auth.md).
 
 ## Why
 

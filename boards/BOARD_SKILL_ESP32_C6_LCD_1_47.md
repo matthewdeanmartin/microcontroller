@@ -109,5 +109,5 @@ wait a few seconds between tries, and keep the screen usable meanwhile.
 
 ---
 
-[My units of this model](my-boards.md#c6-lcd-147-acebe61e1340). In this repo, [Game Matcher](../gamematcher/README.md) and
+[My units of this model](my-boards.md#c6-lcd-147-acebe61e1340). In this repo, [Game Matcher](../apps/gamematcher/README.md) and
 [`screen_info`](../demos/screen_info/README.md) run on it.

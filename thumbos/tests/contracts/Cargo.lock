@@ -499,9 +499,14 @@ dependencies = [
  "httparse",
  "log",
  "miniz_oxide 0.8.9",
+ "pbkdf2",
  "ryu",
  "sha2",
 ]
+
+[[package]]
+name = "miniframework-build"
+version = "0.1.0"
 
 [[package]]
 name = "minimal-lexical"
@@ -569,7 +574,7 @@ dependencies = [
  "hmac",
  "log",
  "miniframework",
- "pbkdf2",
+ "miniframework-build",
  "sha2",
 ]
 

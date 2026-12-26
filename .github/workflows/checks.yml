@@ -55,16 +55,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: microcontroller/mailbox/.nvmrc
+          node-version-file: microcontroller/apps/mailbox/.nvmrc
           package-manager-cache: false
       - name: Install
-        working-directory: microcontroller/mailbox
+        working-directory: microcontroller/apps/mailbox
         run: make install
       - name: Check
-        working-directory: microcontroller/mailbox
+        working-directory: microcontroller/apps/mailbox
         run: make check
       - name: Audit runtime packages
-        working-directory: microcontroller/mailbox
+        working-directory: microcontroller/apps/mailbox
         run: make audit
 
   gamematcher:
@@ -83,10 +83,10 @@ jobs:
           node-version: 26
           package-manager-cache: false
       - name: Install the UI's packages
-        working-directory: microcontroller/gamematcher/ui
+        working-directory: microcontroller/apps/gamematcher/ui
         run: npm ci
       - name: Check
-        working-directory: microcontroller/gamematcher
+        working-directory: microcontroller/apps/gamematcher
         run: make check
 
   homemail:
@@ -105,12 +105,12 @@ jobs:
           node-version: 26
           package-manager-cache: false
       - name: Build the webmail
-        working-directory: microcontroller/homemail/web
+        working-directory: microcontroller/apps/homemail/web
         run: |
           npm ci
           npm run build
       - name: Format, lint and test
-        working-directory: microcontroller/homemail
+        working-directory: microcontroller/apps/homemail
         run: |
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
@@ -128,10 +128,10 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
       - name: Make throwaway owner keys
-        working-directory: microcontroller/neonleaf
+        working-directory: microcontroller/apps/neonleaf
         run: python3 scripts/identity.py
       - name: Format, lint and test
-        working-directory: microcontroller/neonleaf
+        working-directory: microcontroller/apps/neonleaf
         run: |
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
@@ -149,7 +149,7 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
       - name: Format, lint and test
-        working-directory: microcontroller/tsukumogami
+        working-directory: microcontroller/apps/tsukumogami
         run: |
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
@@ -186,7 +186,7 @@ jobs:
         shell: bash
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy && rustup default "$RUST_VERSION"
       - name: Format, lint and test
-        working-directory: microcontroller/kotodama
+        working-directory: microcontroller/apps/kotodama
         shell: bash
         run: |
           cargo fmt --check

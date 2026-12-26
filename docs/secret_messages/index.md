@@ -59,7 +59,7 @@ wrong.
 No board needed:
 
 ```powershell
-cd C:\github\microcontroller\secret_messages
+cd C:\github\microcontroller\apps\secret_messages
 python dev_server.py
 ```
 

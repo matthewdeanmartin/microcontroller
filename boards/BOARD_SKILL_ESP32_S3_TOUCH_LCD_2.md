@@ -100,4 +100,4 @@ bootloader always answers.
 
 ---
 
-[My units of this model](my-boards.md#s3-touch-lcd-2-28848588ce28). In this repo, [Neonleaf](../neonleaf/README.md) runs on it.
+[My units of this model](my-boards.md#s3-touch-lcd-2-28848588ce28). In this repo, [Neonleaf](../apps/neonleaf/README.md) runs on it.
