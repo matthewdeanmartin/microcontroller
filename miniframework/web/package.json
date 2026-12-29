@@ -9,7 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p projects/housemetrics/tsconfig.app.json --noEmit"
   },
-  "packageManager": "npm@12.0.2",
+  "packageManager": "npm@12.2.3",
   "dependencies": {
     "@angular/common": "^22.2.0",
     "@angular/compiler": "^22.2.0",

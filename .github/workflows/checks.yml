@@ -34,6 +34,9 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
+      - name: Install the latest npm
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/microcontroller/.github/npm.sh"
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
@@ -57,6 +60,9 @@ jobs:
         with:
           node-version-file: microcontroller/apps/mailbox/.nvmrc
           package-manager-cache: false
+      - name: Install the latest npm
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/microcontroller/.github/npm.sh"
       - name: Install
         working-directory: microcontroller/apps/mailbox
         run: make install
@@ -82,6 +88,9 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
+      - name: Install the latest npm
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/microcontroller/.github/npm.sh"
       - name: Install the UI's packages
         working-directory: microcontroller/apps/gamematcher/ui
         run: npm ci
@@ -104,6 +113,9 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
+      - name: Install the latest npm
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/microcontroller/.github/npm.sh"
       - name: Build the webmail
         working-directory: microcontroller/apps/homemail/web
         run: |
